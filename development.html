@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-20">
+<meta name="dcterms.date" content="2026-12-02">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>4&nbsp; Development Workflow – Shiny Python App-Packages</title>
@@ -728,7 +728,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-11-20</p>
+      <p class="date">2026-12-02</p>
     </div>
   </div>
   
@@ -846,7 +846,7 @@ flowchart TB
     Edit(["&lt;strong&gt;i. Edit&lt;/strong&gt;&lt;br/&gt;save a file"])
     What{"What&lt;br/&gt;changed?"}
 
-    subgraph Respond["&lt;strong&gt;ii. Respond to the change&lt;/strong&gt;"]
+    subgraph Respond["&lt;strong&gt;ii. Respond to changes&lt;/strong&gt;"]
         subgraph NoAction["&lt;strong&gt;No action&lt;/strong&gt;"]
             Code("nothing to do&lt;br/&gt;(editable install)")
             Reload("&lt;code&gt;--reload&lt;/code&gt;&lt;br/&gt;restarts the app")
@@ -905,7 +905,7 @@ flowchart TB
 <li><p><code>--reload</code> is what makes the next import happen right away</p></li>
 <li><p><code>shiny run --reload</code> watches the folder that holds <code>app.py</code> and restarts the app whenever a watched file changes</p></li>
 </ul>
-<p>Because <code>app.py</code> and <code>utils.py</code> both live in <code>src/pyap/</code>, saving either one triggers a restart, and the browser tab refreshes itself when the new app is ready.</p>
+<p>Because <code>app.py</code>, <code>utils.py</code>, and both Shiny modules live in <code>src/pyap/</code>, saving any of them triggers a restart, and the browser tab refreshes itself when the new app is ready.</p>
 <p>We can see this with a small edit to <code>scatter_plot()</code> in <code>src/pyap/utils.py</code>. With the app running, we’ll simulate adding a grid to the plot just before the call to <code>plt.tight_layout()</code>.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">

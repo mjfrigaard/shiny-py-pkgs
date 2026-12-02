@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-20">
+<meta name="dcterms.date" content="2026-12-02">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>3&nbsp; Python Packages – Shiny Python App-Packages</title>
@@ -733,7 +733,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-11-20</p>
+      <p class="date">2026-12-02</p>
     </div>
   </div>
   
@@ -791,7 +791,8 @@ flowchart TB
 </ul>
 <p>The names of an import package and a distribution package usually match, but they don’t have to. For example, we install <a href="https://scikit-learn.org/">scikit-learn</a> with <code>pip install scikit-learn</code>, but we import it with <code>import sklearn</code>. Shiny keeps them the same (<code>pip install shiny</code> and <code>import shiny</code>), and so will <code>pyap</code>.</p>
 <p>Distributions come in two formats. A source distribution (or sdist) is a <code>.tar.gz</code> archive of the project’s source files, and a wheel is a pre-built <code>.whl</code> archive that can be installed without a build step.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> We saw both in the <code>dist/</code> folder at the end of the <a href="./whole_game.html">Whole Game</a> chapter.</p>
-<p>By these definitions, the <code>02.3_proj-app</code> branch holds two <em>modules</em> (<code>app.py</code> and <code>utils.py</code>) and <em>no packages</em> of either kind. By the end of this chapter, it will hold one import package (<code>pyap</code>) that <code>uv</code> can build into a distribution (also <code>pyap</code>).</p>
+<p>The word <em>module</em> now means two different things. A Python module is any <code>.py</code> file, and a Shiny module is a UI and server function pair like the ones we wrote in the <a href="./shiny.html">Shiny for Python</a> chapter. <code>mod_var_input.py</code> is both: a Python module that holds a Shiny module. In this chapter, <em>module</em> means a Python module unless it says otherwise.</p>
+<p>By these definitions, the <code>02.3_proj-app</code> branch holds four <em>modules</em> (<code>app.py</code>, <code>utils.py</code>, <code>mod_var_input.py</code>, and <code>mod_scatter_display.py</code>) and <em>no packages</em> of either kind. By the end of this chapter, it will hold one import package (<code>pyap</code>) that <code>uv</code> can build into a distribution (also <code>pyap</code>).</p>
 </section>
 <section id="anatomy-of-an-app-package" class="level3" data-number="3.1.2">
 <h3 data-number="3.1.2" class="anchored" data-anchor-id="anatomy-of-an-app-package"><span class="header-section-number">3.1.2</span> Anatomy of an app-package</h3>
@@ -985,9 +986,11 @@ flowchart LR
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>│   └── settings.json</span>
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>├── app.py</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>└── utils.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>├── mod_scatter_display.py</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>├── mod_var_input.py</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>└── utils.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="adding-project-metadata" class="level3" data-number="3.3.1">
 <h3 data-number="3.3.1" class="anchored" data-anchor-id="adding-project-metadata"><span class="header-section-number">3.3.1</span> Adding project metadata</h3>
@@ -1054,10 +1057,12 @@ flowchart LR
 <span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>│   └── settings.json</span>
 <span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
 <span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>├── app.py</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>├── utils.py</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>├── mod_scatter_display.py</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>├── mod_var_input.py</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>├── utils.py</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <section id="pinning-python" class="level3" data-number="3.4.1">
 <h3 data-number="3.4.1" class="anchored" data-anchor-id="pinning-python"><span class="header-section-number">3.4.1</span> Pinning Python</h3>
@@ -1250,8 +1255,10 @@ flowchart TB
 <span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>│   └── pyap/</span>
 <span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>│       ├── __init__.py</span>
 <span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>│       ├── app.py</span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>│       ├── mod_scatter_display.py</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>│       ├── mod_var_input.py</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>R packages need two things to be packages: a <code>DESCRIPTION</code> file with the mandatory fields and an <code>R/</code> folder. A Python package needs three: a <code>pyproject.toml</code> with <code>name</code> and <code>version</code>, a <code>[build-system]</code> table, and an import package for the backend to build. We already have the first, so the sections below add the other two.</p>
 <section id="adding-a-build-system" class="level3" data-number="3.6.1">
@@ -1280,22 +1287,28 @@ flowchart TB
 </section>
 <section id="moving-the-code-into-srcpyap" class="level3" data-number="3.6.2">
 <h3 data-number="3.6.2" class="anchored" data-anchor-id="moving-the-code-into-srcpyap"><span class="header-section-number">3.6.2</span> Moving the code into <code>src/pyap/</code></h3>
-<p>Next, we’ll create the package folder and move both modules into it:</p>
+<p>Next, we’ll create the package folder and move all four modules into it:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> src/pyap</span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> app.py utils.py src/pyap/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mv</span> app.py mod_var_input.py mod_scatter_display.py utils.py src/pyap/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>src/pyap/</code> needs an <code>__init__.py</code> file to be an import package. Python runs <code>__init__.py</code> the first time <code>pyap</code> is imported, so anything defined or imported in it is available as <code>pyap.&lt;name&gt;</code>. We don’t need to expose anything yet, so the file only holds a docstring describing the package:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""A Shiny for Python app-package."""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Putting the package under <code>src/</code> (instead of a <code>pyap/</code> folder at the project root) means Python can only import <code>pyap</code> after it’s installed, not just because it happens to be in the working directory. The <a href="./src_layout.html">src/ Layout</a> chapter explains why this protects our tests, and the <a href="./flat_layout.html">Flat Layout</a> chapter covers the alternative.</p>
 </section>
 <section id="updating-imports" class="level3" data-number="3.6.3">
 <h3 data-number="3.6.3" class="anchored" data-anchor-id="updating-imports"><span class="header-section-number">3.6.3</span> Updating imports</h3>
-<p><code>app.py</code> imported <code>scatter_plot()</code> with <code>from utils import scatter_plot</code>, which worked because <code>utils.py</code> was in the same folder as <code>app.py</code>. Inside a package, modules import each other using the full package path:</p>
+<p><code>app.py</code> imported the Shiny modules with <code>from mod_var_input import ...</code>, and <code>mod_scatter_display.py</code> imported <code>scatter_plot()</code> with <code>from utils import scatter_plot</code>. Both worked because every file was in the same folder as <code>app.py</code>. Inside a package, modules import each other using the full package path. The imports at the top of <code>src/pyap/app.py</code> become:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with: uv run shiny run src/pyap/app.py</span></span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui, render, reactive</span>
-<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The rest of <code>app.py</code> (including <code>import pandas as pd</code>) is unchanged, and so is <code>utils.py</code>. <code>pandas</code>, <code>matplotlib</code>, and <code>shiny</code> are installed distributions, so they’re imported by name exactly as before. Only imports of our own code change.</p>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_ui, var_input_server</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_scatter_display <span class="im">import</span> scatter_display_ui, scatter_display_server</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>And the import at the top of <code>src/pyap/mod_scatter_display.py</code> becomes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> module, render, ui</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The rest of each file is unchanged, and <code>utils.py</code> and <code>mod_var_input.py</code> don’t import any of our own code, so they don’t change at all. <code>pandas</code>, <code>matplotlib</code>, and <code>shiny</code> are installed distributions, so they’re imported by name exactly as before. Only imports of our own code change.</p>
 <div id="co_box_why_not_keep_from_utils_import" class="cell" data-execution_count="6">
 <div class="callout callout-style-default callout-warning no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="true" aria-label="Toggle callout">
@@ -1325,23 +1338,23 @@ flowchart TB
 <section id="installing-in-editable-mode" class="level3" data-number="3.6.5">
 <h3 data-number="3.6.5" class="anchored" data-anchor-id="installing-in-editable-mode"><span class="header-section-number">3.6.5</span> Installing in editable mode</h3>
 <p>With a build system and an import package in place, <code>uv sync</code> now installs <code>pyap</code> itself along with its dependencies:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Resolved 45 packages in 411ms</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///home/path/to/projects/apps/python/pyap                                 </span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>Prepared 1 package in 10ms</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>Installed 1 package in 0.96ms</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a> + pyap==0.1.0 (from file:///home/path/to/projects/apps/python/pyap)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>Resolved 45 packages in 411ms</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///home/path/to/projects/apps/python/pyap                                 </span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>Prepared 1 package in 10ms</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>Installed 1 package in 0.96ms</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a> + pyap==0.1.0 (from file:///home/path/to/projects/apps/python/pyap)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>uv</code> installs the project in editable mode by default. An editable install points Python at the files in <code>src/pyap/</code> instead of copying them into <code>.venv/</code>, so changes to the code are picked up the next time <code>pyap</code> is imported (without reinstalling).<a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a> We only need to sync again when <code>pyproject.toml</code> changes. The <code>pyap</code> entry in <code>uv.lock</code> changes from a <code>virtual</code> source to an <code>editable</code> one:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[package]]</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"pyap"</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="dt">version</span> <span class="op">=</span> <span class="st">"0.1.0"</span></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a><span class="dt">source</span> <span class="op">=</span> <span class="op">{ </span><span class="dt">editable</span><span class="op"> =</span> <span class="st">"."</span><span class="op"> }</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[[package]]</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"pyap"</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="dt">version</span> <span class="op">=</span> <span class="st">"0.1.0"</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a><span class="dt">source</span> <span class="op">=</span> <span class="op">{ </span><span class="dt">editable</span><span class="op"> =</span> <span class="st">"."</span><span class="op"> }</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The import that failed in the previous branch now works, and <code>__file__</code> shows Python is reading <code>pyap</code> from our source folder:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap; print(pyap.__file__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap; print(pyap.__file__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>/path/to/pyap/src/pyap/__init__.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>/path/to/pyap/src/pyap/__init__.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div id="co_box_editable_installs_in_the_posit_docs" class="cell" data-execution_count="7">
 <div class="callout callout-style-default callout-note no-icon callout-titled">
@@ -1367,7 +1380,7 @@ flowchart TB
 <section id="running-the-app" class="level3" data-number="3.6.6">
 <h3 data-number="3.6.6" class="anchored" data-anchor-id="running-the-app"><span class="header-section-number">3.6.6</span> Running the app</h3>
 <p>The app now lives at <code>src/pyap/app.py</code>, so we pass that path to <code>shiny run</code>. We’ll run it from the project root, so <code>movies.csv</code> is found:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run <span class="at">--reload</span> <span class="at">--launch-browser</span> src/pyap/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run <span class="at">--reload</span> <span class="at">--launch-browser</span> src/pyap/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The app looks and behaves exactly as it did in the <code>02.3_proj-app</code> branch.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">

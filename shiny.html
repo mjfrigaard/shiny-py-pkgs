@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-20">
+<meta name="dcterms.date" content="2026-12-02">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>2&nbsp; Shiny for Python – Shiny Python App-Packages</title>
@@ -703,7 +703,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#requirements.txt" id="toc-requirements.txt" class="nav-link" data-scroll-target="#requirements.txt"><span class="header-section-number">2.5.1</span> requirements.txt</a></li>
   <li><a href="#ide-settings" id="toc-ide-settings" class="nav-link" data-scroll-target="#ide-settings"><span class="header-section-number">2.5.2</span> IDE settings</a></li>
   </ul></li>
-  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">2.6</span> Recap</a></li>
+  <li><a href="#modules" id="toc-modules" class="nav-link" data-scroll-target="#modules"><span class="header-section-number">2.6</span> Modules</a>
+  <ul>
+  <li><a href="#input-module" id="toc-input-module" class="nav-link" data-scroll-target="#input-module"><span class="header-section-number">2.6.1</span> Input module</a></li>
+  <li><a href="#output-module" id="toc-output-module" class="nav-link" data-scroll-target="#output-module"><span class="header-section-number">2.6.2</span> Output module</a></li>
+  <li><a href="#calling-the-modules" id="toc-calling-the-modules" class="nav-link" data-scroll-target="#calling-the-modules"><span class="header-section-number">2.6.3</span> Calling the modules</a></li>
+  </ul></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">2.7</span> Recap</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/shiny.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -724,7 +730,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-11-20</p>
+      <p class="date">2026-12-02</p>
     </div>
   </div>
   
@@ -1316,11 +1322,13 @@ flowchart TB
 <span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>│   └── settings.json</span>
 <span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
 <span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>├── app.py</span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
-<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>├── requirements.txt</span>
-<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>└── utils.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>├── mod_scatter_display.py</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>├── mod_var_input.py</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>├── requirements.txt</span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>└── utils.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The app code (<code>app.py</code>, <code>utils.py</code>, and <code>movies.csv</code>) is unchanged. The branch adds <code>requirements.txt</code> and <code>.vscode/settings.json</code>, and it updates <code>README.md</code> and <code>.gitignore</code>.</p>
+<p>The branch adds <code>requirements.txt</code> and <code>.vscode/settings.json</code>, and it updates <code>README.md</code> and <code>.gitignore</code>. It also splits the UI and server code in <code>app.py</code> into two Shiny modules (<code>mod_var_input.py</code> and <code>mod_scatter_display.py</code>), which we’ll cover after the project files. <code>utils.py</code> and <code>movies.csv</code> are unchanged.</p>
 <section id="requirements.txt" class="level3" data-number="2.5.1">
 <h3 data-number="2.5.1" class="anchored" data-anchor-id="requirements.txt"><span class="header-section-number">2.5.1</span> requirements.txt</h3>
 <p><code>requirements.txt</code> lists the packages the app depends on, one per line:</p>
@@ -1370,15 +1378,236 @@ flowchart TB
 </div>
 </section>
 </section>
-<section id="recap" class="level2" data-number="2.6">
-<h2 data-number="2.6" class="anchored" data-anchor-id="recap"><span class="header-section-number">2.6</span> Recap</h2>
+<section id="modules" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="modules"><span class="header-section-number">2.6</span> Modules</h2>
+<p><code>app.py</code> holds every input, output, and reactive in the app. That’s manageable with seven inputs and one plot. Each new feature, though, adds more ids to the same flat namespace, and an id used twice breaks the app without an obvious error. Shiny modules solve this problem. A module groups a piece of UI with the server code that drives it. It also gives every id inside the module a prefix (a <em>namespace</em>), so the id can’t collide with ids elsewhere in the app.<a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a></p>
+<p>The <code>02.3_proj-app</code> branch splits the movies app into two modules: an input module for the sidebar controls and an output module for the scatter plot. The diagram below shows how the pieces connect:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'neutral', 'themeVariables': { 'fontFamily': 'monospace', "fontSize":"14px"}}}%%
+
+flowchart TB
+    App["&lt;code&gt;app.py&lt;/code&gt;&lt;br/&gt;app_ui and server()"]
+    VarUI["&lt;code&gt;var_input_ui('vars')&lt;/code&gt;&lt;br/&gt;sidebar inputs"]
+    VarServer["&lt;code&gt;var_input_server('vars')&lt;/code&gt;&lt;br/&gt;returns &lt;code&gt;selected&lt;/code&gt;"]
+    ScatUI["&lt;code&gt;scatter_display_ui('plot')&lt;/code&gt;&lt;br/&gt;plot output"]
+    ScatServer["&lt;code&gt;scatter_display_server('plot')&lt;/code&gt;&lt;br/&gt;renders the plot"]
+    Utils["&lt;code&gt;scatter_plot()&lt;/code&gt;&lt;br/&gt;utils.py"]
+
+    App --&gt; VarUI
+    App --&gt; ScatUI
+    App --&gt; VarServer
+    App --&gt; ScatServer
+    VarServer --&gt;|"var_inputs"| ScatServer
+    ScatServer --&gt; Utils
+</pre>
+</div>
+<p></p><figcaption> Modules in the movies app</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Each module is a pair of functions in its own file: a UI function decorated with <code>@module.ui</code> and a server function decorated with <code>@module.server</code>. The same id (<code>"vars"</code> or <code>"plot"</code>) links the two halves when <code>app.py</code> calls them.</p>
+<section id="input-module" class="level3" data-number="2.6.1">
+<h3 data-number="2.6.1" class="anchored" data-anchor-id="input-module"><span class="header-section-number">2.6.1</span> Input module</h3>
+<p><code>mod_var_input.py</code> holds the sidebar inputs and the reactive calculations that read them:</p>
+<div id="2a45251c" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>show/hide mod_var_input.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> module, reactive, ui</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="at">@module.ui</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> var_input_ui():</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.TagList(</span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>        ui.input_select(</span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y"</span>,</span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Y-axis:"</span>,</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a>            choices<span class="op">=</span>{</span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"imdb_rating"</span>: <span class="st">"IMDB rating"</span>,</span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>                <span class="st">"imdb_num_votes"</span>: <span class="st">"IMDB number of votes"</span>,</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a>                <span class="st">"critics_score"</span>: <span class="st">"Critics Score"</span>,</span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a>                <span class="st">"audience_score"</span>: <span class="st">"Audience Score"</span>,</span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>                <span class="st">"runtime"</span>: <span class="st">"Runtime"</span>,</span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>            selected<span class="op">=</span><span class="st">"audience_score"</span>,</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a>        ui.input_select(</span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>            <span class="st">"x"</span>,</span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a>            <span class="st">"X-axis:"</span>,</span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a>            choices<span class="op">=</span>{</span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a>                <span class="st">"imdb_rating"</span>: <span class="st">"IMDB rating"</span>,</span>
+<span id="cb40-24"><a href="#cb40-24" aria-hidden="true" tabindex="-1"></a>                <span class="st">"imdb_num_votes"</span>: <span class="st">"IMDB number of votes"</span>,</span>
+<span id="cb40-25"><a href="#cb40-25" aria-hidden="true" tabindex="-1"></a>                <span class="st">"critics_score"</span>: <span class="st">"Critics Score"</span>,</span>
+<span id="cb40-26"><a href="#cb40-26" aria-hidden="true" tabindex="-1"></a>                <span class="st">"audience_score"</span>: <span class="st">"Audience Score"</span>,</span>
+<span id="cb40-27"><a href="#cb40-27" aria-hidden="true" tabindex="-1"></a>                <span class="st">"runtime"</span>: <span class="st">"Runtime"</span>,</span>
+<span id="cb40-28"><a href="#cb40-28" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb40-29"><a href="#cb40-29" aria-hidden="true" tabindex="-1"></a>            selected<span class="op">=</span><span class="st">"critics_score"</span>,</span>
+<span id="cb40-30"><a href="#cb40-30" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb40-31"><a href="#cb40-31" aria-hidden="true" tabindex="-1"></a>        ui.input_select(</span>
+<span id="cb40-32"><a href="#cb40-32" aria-hidden="true" tabindex="-1"></a>            <span class="st">"z"</span>,</span>
+<span id="cb40-33"><a href="#cb40-33" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Color by:"</span>,</span>
+<span id="cb40-34"><a href="#cb40-34" aria-hidden="true" tabindex="-1"></a>            choices<span class="op">=</span>{</span>
+<span id="cb40-35"><a href="#cb40-35" aria-hidden="true" tabindex="-1"></a>                <span class="st">"title_type"</span>: <span class="st">"Title Type"</span>,</span>
+<span id="cb40-36"><a href="#cb40-36" aria-hidden="true" tabindex="-1"></a>                <span class="st">"genre"</span>: <span class="st">"Genre"</span>,</span>
+<span id="cb40-37"><a href="#cb40-37" aria-hidden="true" tabindex="-1"></a>                <span class="st">"mpaa_rating"</span>: <span class="st">"MPAA Rating"</span>,</span>
+<span id="cb40-38"><a href="#cb40-38" aria-hidden="true" tabindex="-1"></a>                <span class="st">"critics_rating"</span>: <span class="st">"Critics Rating"</span>,</span>
+<span id="cb40-39"><a href="#cb40-39" aria-hidden="true" tabindex="-1"></a>                <span class="st">"audience_rating"</span>: <span class="st">"Audience Rating"</span>,</span>
+<span id="cb40-40"><a href="#cb40-40" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb40-41"><a href="#cb40-41" aria-hidden="true" tabindex="-1"></a>            selected<span class="op">=</span><span class="st">"mpaa_rating"</span>,</span>
+<span id="cb40-42"><a href="#cb40-42" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb40-43"><a href="#cb40-43" aria-hidden="true" tabindex="-1"></a>        ui.input_slider(<span class="st">"alpha"</span>, <span class="st">"Alpha:"</span>, <span class="bu">min</span><span class="op">=</span><span class="fl">0.0</span>, <span class="bu">max</span><span class="op">=</span><span class="fl">1.0</span>, value<span class="op">=</span><span class="fl">0.4</span>, step<span class="op">=</span><span class="fl">0.05</span>),</span>
+<span id="cb40-44"><a href="#cb40-44" aria-hidden="true" tabindex="-1"></a>        ui.input_slider(<span class="st">"size"</span>, <span class="st">"Size:"</span>, <span class="bu">min</span><span class="op">=</span><span class="dv">1</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">5</span>, value<span class="op">=</span><span class="dv">3</span>),</span>
+<span id="cb40-45"><a href="#cb40-45" aria-hidden="true" tabindex="-1"></a>        ui.input_text(</span>
+<span id="cb40-46"><a href="#cb40-46" aria-hidden="true" tabindex="-1"></a>            <span class="st">"plot_title"</span>,</span>
+<span id="cb40-47"><a href="#cb40-47" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Plot title"</span>,</span>
+<span id="cb40-48"><a href="#cb40-48" aria-hidden="true" tabindex="-1"></a>            placeholder<span class="op">=</span><span class="st">"Enter text to be used as plot title"</span>,</span>
+<span id="cb40-49"><a href="#cb40-49" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb40-50"><a href="#cb40-50" aria-hidden="true" tabindex="-1"></a>        ui.input_action_button(<span class="st">"update_plot_title"</span>, <span class="st">"Update plot title"</span>),</span>
+<span id="cb40-51"><a href="#cb40-51" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb40-52"><a href="#cb40-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-53"><a href="#cb40-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-54"><a href="#cb40-54" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>
+<span id="cb40-55"><a href="#cb40-55" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> var_input_server(<span class="bu">input</span>, output, session):</span>
+<span id="cb40-56"><a href="#cb40-56" aria-hidden="true" tabindex="-1"></a>    <span class="co"># only updates title when button is clicked, runs on init with empty string</span></span>
+<span id="cb40-57"><a href="#cb40-57" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb40-58"><a href="#cb40-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.event</span>(<span class="bu">input</span>.update_plot_title, ignore_none<span class="op">=</span><span class="va">False</span>, ignore_init<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb40-59"><a href="#cb40-59" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> plot_title():</span>
+<span id="cb40-60"><a href="#cb40-60" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">input</span>.plot_title().title()</span>
+<span id="cb40-61"><a href="#cb40-61" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-62"><a href="#cb40-62" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb40-63"><a href="#cb40-63" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> selected():</span>
+<span id="cb40-64"><a href="#cb40-64" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {</span>
+<span id="cb40-65"><a href="#cb40-65" aria-hidden="true" tabindex="-1"></a>            <span class="st">"x"</span>: <span class="bu">input</span>.x(),</span>
+<span id="cb40-66"><a href="#cb40-66" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y"</span>: <span class="bu">input</span>.y(),</span>
+<span id="cb40-67"><a href="#cb40-67" aria-hidden="true" tabindex="-1"></a>            <span class="st">"z"</span>: <span class="bu">input</span>.z(),</span>
+<span id="cb40-68"><a href="#cb40-68" aria-hidden="true" tabindex="-1"></a>            <span class="st">"alpha"</span>: <span class="bu">input</span>.alpha(),</span>
+<span id="cb40-69"><a href="#cb40-69" aria-hidden="true" tabindex="-1"></a>            <span class="st">"size"</span>: <span class="bu">input</span>.size(),</span>
+<span id="cb40-70"><a href="#cb40-70" aria-hidden="true" tabindex="-1"></a>            <span class="st">"title"</span>: plot_title(),</span>
+<span id="cb40-71"><a href="#cb40-71" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb40-72"><a href="#cb40-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-73"><a href="#cb40-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> selected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The inputs in <code>var_input_ui()</code> are the same ones we built in <code>app.py</code>, with the same ids (<code>"x"</code>, <code>"y"</code>, <code>"plot_title"</code>, and so on). We don’t add a prefix ourselves. The <code>@module.ui</code> decorator adds an <code>id</code> argument to the function, and when <code>app.py</code> calls <code>var_input_ui("vars")</code>, Shiny renames each input to <code>vars-x</code>, <code>vars-y</code>, and so on. This is also why <code>var_input_ui()</code> is defined without an <code>id</code> parameter: the decorator injects it.</p>
+<p><code>var_input_server()</code> reads the inputs with their short names (<code>input.x()</code>), because the <code>input</code> object inside a module server is already scoped to the module’s namespace. The title logic moved here unchanged (<code>@reactive.event()</code> on the button), and a second reactive calculation, <code>selected()</code>, collects every value the plot needs into a dictionary.</p>
+<p>The last line returns <code>selected</code> itself, not <code>selected()</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> selected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Returning the reactive calculation (instead of its current value) is what lets another module react to it. The server that receives <code>selected</code> calls it inside its own reactive code, so Shiny records the dependency and re-runs that code whenever an input changes.<a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a></p>
+</section>
+<section id="output-module" class="level3" data-number="2.6.2">
+<h3 data-number="2.6.2" class="anchored" data-anchor-id="output-module"><span class="header-section-number">2.6.2</span> Output module</h3>
+<p><code>mod_scatter_display.py</code> holds the plot output and the attribution text below it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> module, render, ui</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> utils <span class="im">import</span> scatter_plot</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a><span class="at">@module.ui</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_display_ui():</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.TagList(</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>        ui.output_plot(<span class="st">"scatterplot"</span>),</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>        ui.hr(),</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>        ui.p(</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>            ui.em(</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>                <span class="st">"The code for this Shiny application comes from "</span>,</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>                ui.a(</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"Building Web Applications with Shiny"</span>,</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>                    href<span class="op">=</span><span class="st">"https://rstudio-education.github.io/shiny-course/"</span>,</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>                ),</span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb42-20"><a href="#cb42-20" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb42-21"><a href="#cb42-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-22"><a href="#cb42-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-23"><a href="#cb42-23" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>
+<span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_display_server(<span class="bu">input</span>, output, session, df, var_inputs):</span>
+<span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.plot</span></span>
+<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> scatterplot():</span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>        vals <span class="op">=</span> var_inputs()</span>
+<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> scatter_plot(</span>
+<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a>            df<span class="op">=</span>df,</span>
+<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a>            x_var<span class="op">=</span>vals[<span class="st">"x"</span>],</span>
+<span id="cb42-31"><a href="#cb42-31" aria-hidden="true" tabindex="-1"></a>            y_var<span class="op">=</span>vals[<span class="st">"y"</span>],</span>
+<span id="cb42-32"><a href="#cb42-32" aria-hidden="true" tabindex="-1"></a>            col_var<span class="op">=</span>vals[<span class="st">"z"</span>],</span>
+<span id="cb42-33"><a href="#cb42-33" aria-hidden="true" tabindex="-1"></a>            alpha_var<span class="op">=</span>vals[<span class="st">"alpha"</span>],</span>
+<span id="cb42-34"><a href="#cb42-34" aria-hidden="true" tabindex="-1"></a>            size_var<span class="op">=</span>vals[<span class="st">"size"</span>],</span>
+<span id="cb42-35"><a href="#cb42-35" aria-hidden="true" tabindex="-1"></a>            title<span class="op">=</span>vals[<span class="st">"title"</span>],</span>
+<span id="cb42-36"><a href="#cb42-36" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>scatter_display_server()</code> takes two arguments after <code>input</code>, <code>output</code>, and <code>session</code>: the movies data (<code>df</code>) and the reactive returned by the input module (<code>var_inputs</code>). Inside <code>scatterplot()</code>, <code>var_inputs()</code> returns the dictionary of selected values, and the function passes them to <code>scatter_plot()</code> exactly as the old server did. The import changed too: <code>scatter_plot()</code> is now imported by the module that uses it, not by <code>app.py</code>.</p>
+</section>
+<section id="calling-the-modules" class="level3" data-number="2.6.3">
+<h3 data-number="2.6.3" class="anchored" data-anchor-id="calling-the-modules"><span class="header-section-number">2.6.3</span> Calling the modules</h3>
+<p>With the inputs and the plot in modules, <code>app.py</code> only builds the page and connects the two modules:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="annotated-cell-34"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-34-1"><a href="#annotated-cell-34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with: shiny run app.py</span></span>
+<span id="annotated-cell-34-2"><a href="#annotated-cell-34-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-3"><a href="#annotated-cell-34-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
+<span id="annotated-cell-34-4"><a href="#annotated-cell-34-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="annotated-cell-34-5"><a href="#annotated-cell-34-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-6"><a href="#annotated-cell-34-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mod_var_input <span class="im">import</span> var_input_ui, var_input_server</span>
+<span id="annotated-cell-34-7"><a href="#annotated-cell-34-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mod_scatter_display <span class="im">import</span> scatter_display_ui, scatter_display_server</span>
+<span id="annotated-cell-34-8"><a href="#annotated-cell-34-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-9"><a href="#annotated-cell-34-9" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> pd.read_csv(<span class="st">"movies.csv"</span>)</span>
+<span id="annotated-cell-34-10"><a href="#annotated-cell-34-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-11"><a href="#annotated-cell-34-11" aria-hidden="true" tabindex="-1"></a>app_ui <span class="op">=</span> ui.page_sidebar(</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-34" data-target-annotation="1">1</button><span id="annotated-cell-34-12" class="code-annotation-target"><a href="#annotated-cell-34-12" aria-hidden="true" tabindex="-1"></a>    ui.sidebar(var_input_ui(<span class="st">"vars"</span>)),</span>
+<span id="annotated-cell-34-13"><a href="#annotated-cell-34-13" aria-hidden="true" tabindex="-1"></a>    ui.p(</span>
+<span id="annotated-cell-34-14"><a href="#annotated-cell-34-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"These data were obtained from "</span>,</span>
+<span id="annotated-cell-34-15"><a href="#annotated-cell-34-15" aria-hidden="true" tabindex="-1"></a>        ui.a(<span class="st">"IMDB"</span>, href<span class="op">=</span><span class="st">"http://www.imdb.com/"</span>),</span>
+<span id="annotated-cell-34-16"><a href="#annotated-cell-34-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">" and "</span>,</span>
+<span id="annotated-cell-34-17"><a href="#annotated-cell-34-17" aria-hidden="true" tabindex="-1"></a>        ui.a(<span class="st">"Rotten Tomatoes"</span>, href<span class="op">=</span><span class="st">"https://www.rottentomatoes.com/"</span>),</span>
+<span id="annotated-cell-34-18"><a href="#annotated-cell-34-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"."</span>,</span>
+<span id="annotated-cell-34-19"><a href="#annotated-cell-34-19" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="annotated-cell-34-20"><a href="#annotated-cell-34-20" aria-hidden="true" tabindex="-1"></a>    ui.p(</span>
+<span id="annotated-cell-34-21"><a href="#annotated-cell-34-21" aria-hidden="true" tabindex="-1"></a>        <span class="ss">f"The data represent </span><span class="sc">{</span><span class="bu">len</span>(movies)<span class="sc">}</span><span class="ss"> randomly sampled movies "</span></span>
+<span id="annotated-cell-34-22"><a href="#annotated-cell-34-22" aria-hidden="true" tabindex="-1"></a>        <span class="st">"released between 1972 to 2014 in the United States."</span></span>
+<span id="annotated-cell-34-23"><a href="#annotated-cell-34-23" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-34" data-target-annotation="2">2</button><span id="annotated-cell-34-24" class="code-annotation-target"><a href="#annotated-cell-34-24" aria-hidden="true" tabindex="-1"></a>    scatter_display_ui(<span class="st">"plot"</span>),</span>
+<span id="annotated-cell-34-25"><a href="#annotated-cell-34-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="annotated-cell-34-26"><a href="#annotated-cell-34-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-27"><a href="#annotated-cell-34-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-28"><a href="#annotated-cell-34-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-34" data-target-annotation="3">3</button><span id="annotated-cell-34-29" class="code-annotation-target"><a href="#annotated-cell-34-29" aria-hidden="true" tabindex="-1"></a>    selected_vars <span class="op">=</span> var_input_server(<span class="st">"vars"</span>)</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-34" data-target-annotation="4">4</button><span id="annotated-cell-34-30" class="code-annotation-target"><a href="#annotated-cell-34-30" aria-hidden="true" tabindex="-1"></a>    scatter_display_server(<span class="st">"plot"</span>, df<span class="op">=</span>movies, var_inputs<span class="op">=</span>selected_vars)</span>
+<span id="annotated-cell-34-31"><a href="#annotated-cell-34-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-32"><a href="#annotated-cell-34-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="annotated-cell-34-33"><a href="#annotated-cell-34-33" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> App(app_ui, server)</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-34" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-34" data-code-lines="12" data-code-annotation="1">The input module’s UI, with the id <code>"vars"</code></span>
+</dd>
+<dt data-target-cell="annotated-cell-34" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-34" data-code-lines="24" data-code-annotation="2">The output module’s UI, with the id <code>"plot"</code></span>
+</dd>
+<dt data-target-cell="annotated-cell-34" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-34" data-code-lines="29" data-code-annotation="3">The same id (<code>"vars"</code>) links the input module’s server to its UI, and the server returns the <code>selected</code> reactive</span>
+</dd>
+<dt data-target-cell="annotated-cell-34" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-34" data-code-lines="30" data-code-annotation="4">The output module receives the data and the reactive from the input module</span>
+</dd>
+</dl>
+<p>The server is now two lines, and each one reads like a description of the app: collect the selected variables, then display the scatter plot. The data stay in <code>app.py</code> and are passed to the output module as an argument. This makes <code>scatter_display_server()</code> easy to test with any data frame, which we’ll do in the <a href="./test_modules.html">Testing Modules</a> chapter.</p>
+<p>We can confirm the modules work by running the app and changing the inputs, just as before:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb43"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="ex">shiny</span> run <span class="at">--reload</span> <span class="at">--launch-browser</span> app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The app looks and behaves the same. Opening the browser’s developer tools and inspecting the x axis dropdown shows its id is now <code>vars-x</code>, which tells us the namespace is in place.</p>
+</section>
+</section>
+<section id="recap" class="level2" data-number="2.7">
+<h2 data-number="2.7" class="anchored" data-anchor-id="recap"><span class="header-section-number">2.7</span> Recap</h2>
 <p>In this chapter we built the app we’ll use throughout the rest of the book, one branch at a time:</p>
 <ol type="1">
 <li><code>02.1_shiny-app</code>: the Old Faithful app introduced the Core API, with a UI object built from <code>ui</code> functions, a <code>server()</code> function with <code>@render</code> outputs, and <code>App()</code> to combine them.</li>
 <li><code>02.2_movies-app</code>: the movies app added dropdown, text, and button inputs, read data from <code>movies.csv</code>, moved the plotting code into <code>scatter_plot()</code> in <code>utils.py</code>, and used <code>@reactive.calc</code> and <code>@reactive.event()</code> to control when the title updates.</li>
-<li><code>02.3_proj-app</code>: the project gained a <code>requirements.txt</code> for its dependencies and a <code>.vscode/settings.json</code> for its editor configuration.</li>
+<li><code>02.3_proj-app</code>: the project gained a <code>requirements.txt</code> for its dependencies and a <code>.vscode/settings.json</code> for its editor configuration, and the UI and server code moved into an input module (<code>mod_var_input.py</code>) and an output module (<code>mod_scatter_display.py</code>).</li>
 </ol>
-<p>The project is still a folder of loose files, though. The data path depends on the working directory, <code>utils.py</code> is only importable from the same folder, and <code>requirements.txt</code> doesn’t pin exact versions. In the <a href="./packages.html">Packages</a> chapter we’ll start turning this project into an installable Python package.</p>
+<p>The project is still a folder of loose files, though. The data path depends on the working directory, <code>utils.py</code> and the modules are only importable from the same folder, and <code>requirements.txt</code> doesn’t pin exact versions. In the <a href="./packages.html">Packages</a> chapter we’ll start turning this project into an installable Python package.</p>
 
 
 </section>
@@ -1393,6 +1622,8 @@ flowchart TB
 <li id="fn6"><p>This is the reverse of a named vector in R’s <code>selectInput()</code>, where the names are the labels (<code>c("IMDB rating" = "imdb_rating")</code>).<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn7"><p>Together, these decorators do the same job as <code>eventReactive(input$update_plot_title, ..., ignoreNULL = FALSE)</code> in R.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn8"><p><code>requirements.txt</code> fills a role similar to <code>renv.lock</code>, although <code>renv.lock</code> records exact versions and these entries are only lower bounds.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn9"><p>Modules in Shiny for Python play the same role as <code>NS()</code> and <code>moduleServer()</code> in R. The <a href="https://shiny.posit.co/py/docs/modules.html">Shiny for Python modules article</a> covers them in more detail (choose the Core syntax).<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn10"><p>In R, <code>mod_var_input_server()</code> returns a list of <code>reactive()</code> expressions. Returning one reactive calculation that holds a dictionary does the same job with a single object.<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section>
 

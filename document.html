@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-11-20">
+<meta name="dcterms.date" content="2026-12-02">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>5&nbsp; Documentation – Shiny Python App-Packages</title>
@@ -694,6 +694,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#module-docstrings" id="toc-module-docstrings" class="nav-link" data-scroll-target="#module-docstrings"><span class="header-section-number">5.3.4</span> Module docstrings</a>
   <ul class="collapse">
   <li><a href="#server-docstring" id="toc-server-docstring" class="nav-link" data-scroll-target="#server-docstring"><span class="header-section-number">5.3.4.1</span> <code>server</code> docstring</a></li>
+  <li><a href="#shiny-module-docstrings" id="toc-shiny-module-docstrings" class="nav-link" data-scroll-target="#shiny-module-docstrings"><span class="header-section-number">5.3.4.2</span> Shiny module docstrings</a></li>
   </ul></li>
   <li><a href="#the-package-docstring" id="toc-the-package-docstring" class="nav-link" data-scroll-target="#the-package-docstring"><span class="header-section-number">5.3.5</span> The package docstring</a></li>
   <li><a href="#confirming-the-docstrings" id="toc-confirming-the-docstrings" class="nav-link" data-scroll-target="#confirming-the-docstrings"><span class="header-section-number">5.3.6</span> Confirming the docstrings</a></li>
@@ -739,7 +740,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-11-20</p>
+      <p class="date">2026-12-02</p>
     </div>
   </div>
   
@@ -942,7 +943,7 @@ flowchart LR
 <p>The docstrings in this section (and the <code>pdoc</code> site in the next one) are on the <code>05.1_pdoc</code> branch. Check it out to follow along, and sync the environment:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 05.1_pdoc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The branch adds docstrings to all three modules in <code>src/pyap/</code>, adds <code>pdoc</code> to the <code>dev</code> dependency group (<code>pyproject.toml</code> and <code>uv.lock</code>), and adds <code>docs/</code> to <code>.gitignore</code>. The project structure is below:</p>
+<p>The branch adds docstrings to all five modules in <code>src/pyap/</code>, adds <code>pdoc</code> to the <code>dev</code> dependency group (<code>pyproject.toml</code> and <code>uv.lock</code>), and adds <code>docs/</code> to <code>.gitignore</code>. The project structure is below:</p>
 <div style="font-style: italic;">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pyap/</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>├── .gitignore</span>
@@ -956,8 +957,10 @@ flowchart LR
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>│   └── pyap/</span>
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>│       ├── __init__.py</span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>│       ├── app.py</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>│       ├── mod_scatter_display.py</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>│       ├── mod_var_input.py</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Unlike <code>roxygen2</code>, which generates <code>.Rd</code> files in <code>man/</code>, docstrings add no files to the package. Documentation in Python lives <em>inside</em> the files we already have, which is why the tree looks exactly like the one from the <code>04_dev</code> branch.</p>
 <section id="pep-257-basics" class="level3" data-number="5.3.1">
@@ -984,7 +987,7 @@ flowchart LR
 <section id="function-docstrings" class="level3" data-number="5.3.3">
 <h3 data-number="5.3.3" class="anchored" data-anchor-id="function-docstrings"><span class="header-section-number">5.3.3</span> Function docstrings</h3>
 <p>A NumPy style function docstring has a summary line, an extended description, and a series of sections. The summary line and description for <code>scatter_plot()</code> are below:</p>
-<div id="67ffd6d8" class="cell" data-execution_count="3">
+<div id="4a77aa87" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>show/hide summary and description</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1002,7 +1005,7 @@ flowchart LR
 <section id="parameters" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="parameters"><code>Parameters</code></h4>
 <p>Parameters need one entry per argument, written as <code>name : type</code> with the description indented below it. Optional arguments add <code>optional</code> after the type.</p>
-<div id="3166774f" class="cell" data-execution_count="4">
+<div id="1290ef24" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>show/hide Parameters section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1033,7 +1036,7 @@ flowchart LR
 <section id="returns" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="returns"><code>Returns</code></h4>
 <p>The <code>Returns</code> section should include the type of the returned object and a short description. <code>scatter_plot()</code> returns the figure rather than drawing it, which is what <code>@render.plot</code> expects.</p>
-<div id="6983bd68" class="cell" data-execution_count="5">
+<div id="f9885081" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>show/hide Returns section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1049,7 +1052,7 @@ flowchart LR
 <section id="notes" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="notes"><code>Notes</code></h4>
 <p><code>Notes</code> can be any details that don’t belong to a single argument. The <code>tab10</code> limit is easy to miss until a column has more than ten categories.</p>
-<div id="fb3e30ce" class="cell" data-execution_count="6">
+<div id="1d22add7" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>show/hide Notes section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1065,7 +1068,7 @@ flowchart LR
 <section id="examples" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="examples"><code>Examples</code></h4>
 <p>Like <code>@examples</code> in <code>roxygen2</code>, the <code>Examples</code> section holds code a reader can paste into the console, written in the <code>&gt;&gt;&gt;</code> prompt format.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
-<div id="da767ceb" class="cell" data-execution_count="7">
+<div id="9bf97fdb" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>show/hide Examples section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1082,7 +1085,7 @@ flowchart LR
 </div>
 <p>I’ve written the descriptions from the reader’s side of the function. <code>col_var</code> doesn’t just say “column for color”; it also says what happens to missing values, because that’s the question someone debugging a sparse plot will have. This is the same advice I gave for <code>@param</code> in the R book: include the type and what the argument does.</p>
 <p>The full docstring for <code>scatter_plot()</code> is below:</p>
-<div id="1adef7b1" class="cell" data-execution_count="8">
+<div id="63aac2a8" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>show/hide full scatter_plot() docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># in src/pyap/utils.py</span></span>
@@ -1160,7 +1163,7 @@ flowchart LR
 <section id="module-docstrings" class="level3" data-number="5.3.4">
 <h3 data-number="5.3.4" class="anchored" data-anchor-id="module-docstrings"><span class="header-section-number">5.3.4</span> Module docstrings</h3>
 <p>A module docstring describes the file as a whole. It must be the first statement in the file, above the imports.</p>
-<div id="23e6939b" class="cell" data-execution_count="10">
+<div id="8897100e" class="cell" data-execution_count="10">
 <details open="" class="code-fold">
 <summary>show/hide scatter plot module docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Plotting utilities for the pyap movies app.</span></span>
@@ -1175,112 +1178,151 @@ flowchart LR
 </details>
 </div>
 <p><code>src/pyap/app.py</code> gets a module docstring too. The <code># Run with:</code> comment can stay on the first line, because comments aren’t statements; the docstring is still the first statement in the file:</p>
-<div id="80a86f04" class="cell" data-execution_count="11">
+<div id="6bd2610e" class="cell" data-execution_count="11">
 <details open="" class="code-fold">
 <summary>show/hide app module docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with: uv run shiny run src/pyap/app.py</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co">"""Shiny app for exploring the movies data.</span></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">Defines the UI (`app_ui`), the server function (`server()`), and the</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">`app` object that `shiny run` looks for. The data are read from</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">`movies.csv` in the working directory when this module is imported.</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui, render, reactive</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co">`app` object that `shiny run` looks for. The sidebar inputs come from</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="co">`pyap.mod_var_input` and the plot from `pyap.mod_scatter_display`. The</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co">data are read from `movies.csv` in the working directory when this</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="co">module is imported.</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, ui</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_ui, var_input_server</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_scatter_display <span class="im">import</span> scatter_display_ui, scatter_display_server</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>The last sentence is a deliberate warning, because reading <code>movies.csv</code> at import time is the behavior that will trip up <code>pdoc</code> below, and the docstring is the right place to tell readers about it until the <a href="./data.html">Data</a> chapter changes it.</p>
 <section id="server-docstring" class="level4" data-number="5.3.4.1">
 <h4 data-number="5.3.4.1" class="anchored" data-anchor-id="server-docstring"><span class="header-section-number">5.3.4.1</span> <code>server</code> docstring</h4>
-<p>The <code>server()</code> function also gets a short docstring. Shiny passes it three objects, so the <code>Parameters</code> section names their types and lists the inputs and outputs the function uses:</p>
-<div id="13440d97" class="cell" data-execution_count="12">
+<p>The <code>server()</code> function also gets a short docstring. Shiny passes it three objects, so the <code>Parameters</code> section names their types. The modules read their own inputs and render their own outputs, so the description says how <code>server()</code> connects them instead of listing ids:</p>
+<div id="76db43f5" class="cell" data-execution_count="12">
 <details open="" class="code-fold">
 <summary>show/hide server docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Server logic for the movies app.</span></span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">    input : shiny.Inputs</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="co">        Input values from the sidebar (`x`, `y`, `z`, `alpha`, `size`,</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">        `plot_title`, and `update_plot_title`).</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">    output : shiny.Outputs</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="co">        Outputs rendered by the app (`scatterplot`).</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="co">    session : shiny.Session</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="co">        The current user session.</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="co">    Calls the server function of each module with the same id used in</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="co">    `app_ui`, and passes the selected inputs from `var_input_server()`</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="co">    to `scatter_display_server()`.</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="co">    input : shiny.Inputs</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Inputs for the app (each module reads its own).</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="co">    output : shiny.Outputs</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="co">        Outputs for the app (each module renders its own).</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="co">    session : shiny.Session</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="co">        The current user session.</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The rest of <code>app.py</code> is unchanged. The functions defined inside <code>server()</code> (<code>new_plot_title()</code> and <code>scatterplot()</code>) are created each time a session starts, so documentation tools don’t see them; the existing comment above <code>new_plot_title()</code> is the right level of documentation for them.</p>
+<p>The rest of <code>app.py</code> is unchanged.</p>
+</section>
+<section id="shiny-module-docstrings" class="level4" data-number="5.3.4.2">
+<h4 data-number="5.3.4.2" class="anchored" data-anchor-id="shiny-module-docstrings"><span class="header-section-number">5.3.4.2</span> Shiny module docstrings</h4>
+<p>The Shiny modules get the same treatment. Each file gets a module docstring, and each UI and server function gets a NumPy style docstring. We document each function as we wrote it, not as it’s called. <code>@module.server</code> adds an <code>id</code> argument when we call <code>var_input_server("vars")</code>, but the function we defined takes <code>input</code>, <code>output</code>, and <code>session</code>, so those are the parameters in its docstring:</p>
+<div id="e9799eeb" class="cell" data-execution_count="13">
+<details open="" class="code-fold">
+<summary>show/hide var_input_server() docstring</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> var_input_server(<span class="bu">input</span>, output, session):</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Collect the sidebar inputs into one reactive value.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">    input : shiny.Inputs</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="co">        Inputs from `var_input_ui()` (`x`, `y`, `z`, `alpha`, `size`,</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co">        `plot_title`, and `update_plot_title`).</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="co">    output : shiny.Outputs</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co">        Unused; this module has no outputs.</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">    session : shiny.Session</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="co">        The current user session.</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co">    -------</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="co">    shiny.reactive.Calc</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co">        A reactive calculation that returns a dict with the keys `x`,</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="co">        `y`, `z`, `alpha`, `size`, and `title`. The title only changes</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="co">        when the `update_plot_title` button is clicked.</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The <code>Returns</code> section matters most here. Any code that calls <code>var_input_server()</code> gets back a reactive calculation, not a dictionary. It also needs to know which keys the dictionary holds once the calculation is called. <code>scatter_display_server()</code> documents its two extra arguments (<code>df</code> and <code>var_inputs</code>) the same way, and the UI functions describe the inputs or outputs they create.</p>
+<p>The functions defined inside the module servers (<code>plot_title()</code>, <code>selected()</code>, and <code>scatterplot()</code>) are created each time a session starts. Documentation tools don’t see them, so the existing comment above <code>plot_title()</code> is the right level of documentation for them.</p>
 </section>
 </section>
 <section id="the-package-docstring" class="level3" data-number="5.3.5">
 <h3 data-number="5.3.5" class="anchored" data-anchor-id="the-package-docstring"><span class="header-section-number">5.3.5</span> The package docstring</h3>
 <p>The docstring in <code>src/pyap/__init__.py</code> is the first thing a reader sees in <code>help(pyap)</code> and on the front page of a documentation site. We’ll keep the summary line from the <a href="./packages.html">Python Packages</a> chapter and add a short description that points to the modules:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""A Shiny for Python app-package.</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">`pyap` packages the movies review app as an installable Python package.</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">The app (UI, server, and the `app` object) lives in `pyap.app`, and the</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">plotting code it calls lives in `pyap.utils`.</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""A Shiny for Python app-package.</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co">`pyap` packages the movies review app as an installable Python package.</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co">The app (UI, server, and the `app` object) lives in `pyap.app`, the</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co">Shiny modules live in `pyap.mod_var_input` and `pyap.mod_scatter_display`,</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co">and the plotting code they call lives in `pyap.utils`.</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>A package docstring is a good place for orientation, not detail. The function level docstrings carry the specifics, and the package docstring tells the reader where to look for them.<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a></p>
 </section>
 <section id="confirming-the-docstrings" class="level3" data-number="5.3.6">
 <h3 data-number="5.3.6" class="anchored" data-anchor-id="confirming-the-docstrings"><span class="header-section-number">5.3.6</span> Confirming the docstrings</h3>
 <p>Docstrings are part of the source code, so the editable install picks them up without a sync (this is the No action path from the <a href="./development.html#the-edit-run-check-loop">Development Workflow</a> chapter). A console that already imported <code>pyap.utils</code> still holds the old function, though, so we’ll restart it (or start a new one with <code>uv run python</code>) and call <code>help()</code> again:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">help</span>(scatter_plot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> <span class="bu">help</span>(scatter_plot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>Help on function scatter_plot in module pyap.utils:</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title='')</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    Create a scatter plot colored by a categorical variable.</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    Draws one scatter layer per category in `col_var`, so each category</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    gets its own color and legend entry. Axis labels and the legend title</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    are built from the column names (underscores become spaces, and each</span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    word is capitalized).</span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    Parameters</span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    ----------</span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    df : pandas.DataFrame</span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        Data containing the columns named in `x_var`, `y_var`, and</span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>        `col_var`.</span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    x_var : str</span>
-<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>        Name of the numeric column mapped to the x axis.</span>
-<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>    y_var : str</span>
-<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>        Name of the numeric column mapped to the y axis.</span>
-<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>    col_var : str</span>
-<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>        Name of the categorical column used to color the points. Rows</span>
-<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        with a missing value in this column are not plotted.</span>
-<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    alpha_var : float</span>
-<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>        Point transparency, from 0 (transparent) to 1 (opaque).</span>
-<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a>    size_var : float</span>
-<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a>        Point size. The marker area is `size_var ** 2 * 10`.</span>
-<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a>    title : str, optional</span>
-<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a>        Plot title. The default (an empty string) leaves the plot</span>
-<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a>        untitled.</span>
-<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a>    Returns</span>
-<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a>    -------</span>
-<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a>    matplotlib.figure.Figure</span>
-<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a>        The figure holding the scatter plot.</span>
-<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a>    Notes</span>
-<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a>    -----</span>
-<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a>    Colors come from the matplotlib `tab10` colormap, which repeats</span>
-<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a>    after ten categories.</span>
-<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a>    Examples</span>
-<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a>    --------</span>
-<span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; import pandas as pd</span>
-<span id="cb20-44"><a href="#cb20-44" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; from pyap.utils import scatter_plot</span>
-<span id="cb20-45"><a href="#cb20-45" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; movies = pd.read_csv("movies.csv")</span>
-<span id="cb20-46"><a href="#cb20-46" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; fig = scatter_plot(movies, "critics_score", "audience_score",</span>
-<span id="cb20-47"><a href="#cb20-47" aria-hidden="true" tabindex="-1"></a>    ...                    "mpaa_rating", 0.4, 3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>Help on function scatter_plot in module pyap.utils:</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title='')</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    Create a scatter plot colored by a categorical variable.</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    Draws one scatter layer per category in `col_var`, so each category</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    gets its own color and legend entry. Axis labels and the legend title</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    are built from the column names (underscores become spaces, and each</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    word is capitalized).</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    Parameters</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    ----------</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    df : pandas.DataFrame</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>        Data containing the columns named in `x_var`, `y_var`, and</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>        `col_var`.</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    x_var : str</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>        Name of the numeric column mapped to the x axis.</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>    y_var : str</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>        Name of the numeric column mapped to the y axis.</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    col_var : str</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        Name of the categorical column used to color the points. Rows</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>        with a missing value in this column are not plotted.</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>    alpha_var : float</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>        Point transparency, from 0 (transparent) to 1 (opaque).</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    size_var : float</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>        Point size. The marker area is `size_var ** 2 * 10`.</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>    title : str, optional</span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>        Plot title. The default (an empty string) leaves the plot</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>        untitled.</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>    Returns</span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>    -------</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>    matplotlib.figure.Figure</span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>        The figure holding the scatter plot.</span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>    Notes</span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a>    -----</span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a>    Colors come from the matplotlib `tab10` colormap, which repeats</span>
+<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a>    after ten categories.</span>
+<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a>    Examples</span>
+<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a>    --------</span>
+<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; import pandas as pd</span>
+<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; from pyap.utils import scatter_plot</span>
+<span id="cb21-45"><a href="#cb21-45" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; movies = pd.read_csv("movies.csv")</span>
+<span id="cb21-46"><a href="#cb21-46" aria-hidden="true" tabindex="-1"></a>    &gt;&gt;&gt; fig = scatter_plot(movies, "critics_score", "audience_score",</span>
+<span id="cb21-47"><a href="#cb21-47" aria-hidden="true" tabindex="-1"></a>    ...                    "mpaa_rating", 0.4, 3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The output should show the full NumPy style docstring below the signature. <code>help()</code> prints the sections as plain text; the underlined headings are what documentation tools look for when they turn the docstring into HTML.</p>
 </section>
@@ -1291,39 +1333,39 @@ flowchart LR
 <section id="adding-pdoc" class="level3" data-number="5.4.1">
 <h3 data-number="5.4.1" class="anchored" data-anchor-id="adding-pdoc"><span class="header-section-number">5.4.1</span> Adding <code>pdoc</code></h3>
 <p><code>pdoc</code> generates API documentation from a package’s docstrings with no configuration file. We only need it while developing <code>pyap</code>, so we’ll add it to the <code>dev</code> dependency group with <code>--dev</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="at">--dev</span> pdoc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="at">--dev</span> pdoc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>Resolved 50 packages in 310ms</span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>   Building pyap @ file:///path/to/pyap</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///path/to/pyap</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>Prepared 5 packages in 169ms</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>Uninstalled 1 package in 1ms</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>Installed 6 packages in 12ms</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a> + jinja2==3.1.6</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a> + markdown2==2.5.5</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a> + markupsafe==3.0.4</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a> + pdoc==16.0.0</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a> ~ pyap==0.1.0 (from file:///path/to/pyap)</span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a> + pygments==2.21.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>Resolved 50 packages in 310ms</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>   Building pyap @ file:///path/to/pyap</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///path/to/pyap</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>Prepared 5 packages in 169ms</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>Uninstalled 1 package in 1ms</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>Installed 6 packages in 12ms</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a> + jinja2==3.1.6</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a> + markdown2==2.5.5</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a> + markupsafe==3.0.4</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a> + pdoc==16.0.0</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a> ~ pyap==0.1.0 (from file:///path/to/pyap)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a> + pygments==2.21.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>uv add</code> updates <code>pyproject.toml</code>, <code>uv.lock</code>, and <code>.venv/</code> in one step. The new table in <code>pyproject.toml</code> is below:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependency-groups]</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dev</span> <span class="op">=</span> <span class="op">[</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pdoc&gt;=16.0.0"</span><span class="op">,</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependency-groups]</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dev</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pdoc&gt;=16.0.0"</span><span class="op">,</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Installing <code>pyap</code> never installs <code>pdoc</code>, because dependency groups aren’t part of the package metadata (we covered this in the <a href="./packages.html#dependency-groups">Python Packages</a> chapter).</p>
 </section>
 <section id="previewing-the-site" class="level3" data-number="5.4.2">
 <h3 data-number="5.4.2" class="anchored" data-anchor-id="previewing-the-site"><span class="header-section-number">5.4.2</span> Previewing the site</h3>
 <p><code>pdoc</code> takes the name of the package to document. With <code>uv run</code>, we’re sure it imports the editable install of <code>pyap</code> from <code>.venv/</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pdoc <span class="at">--docformat</span> numpy pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pdoc <span class="at">--docformat</span> numpy pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>pdoc server ready at http://localhost:8080</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>pdoc server ready at http://localhost:8080</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>This starts a local web server and opens the documentation in the browser. The <code>--docformat numpy</code> flag tells <code>pdoc</code> to read the <code>Parameters</code>, <code>Returns</code>, <code>Notes</code>, and <code>Examples</code> sections as NumPy style (without it, the underlined headings render as plain text). The package docstring becomes the landing page, and <code>pyap.app</code> and <code>pyap.utils</code> each get their own page. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop the server.</p>
+<p>This starts a local web server and opens the documentation in the browser. The <code>--docformat numpy</code> flag tells <code>pdoc</code> to read the <code>Parameters</code>, <code>Returns</code>, <code>Notes</code>, and <code>Examples</code> sections as NumPy style (without it, the underlined headings render as plain text). The package docstring becomes the landing page, and each module (<code>pyap.app</code>, <code>pyap.mod_scatter_display</code>, <code>pyap.mod_var_input</code>, and <code>pyap.utils</code>) gets its own page. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop the server.</p>
 <!-- TODO: screenshot of the pdoc page for pyap.utils (images/document-pdoc-utils.png) -->
 <p><code>pdoc</code> only documents public names. Anything that starts with an underscore is skipped, and if a module defines <code>__all__</code>, only the names it lists are included.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></p>
-<div id="co_box_pdoc_imports_pyap" class="cell" data-execution_count="13">
+<div id="co_box_pdoc_imports_pyap" class="cell" data-execution_count="14">
 <div class="callout callout-style-default callout-warning no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="true" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -1347,16 +1389,18 @@ flowchart LR
 <section id="writing-a-static-site" class="level3" data-number="5.4.3">
 <h3 data-number="5.4.3" class="anchored" data-anchor-id="writing-a-static-site"><span class="header-section-number">5.4.3</span> Writing a static site</h3>
 <p>To write the site to files instead of serving it, we pass an output folder with <code>-o</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pdoc <span class="at">--docformat</span> numpy <span class="at">-o</span> docs pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pdoc <span class="at">--docformat</span> numpy <span class="at">-o</span> docs pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>pdoc</code> writes one HTML page per module, plus an index page and a search index. The <code>docs/</code> folder should look like this:</p>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>docs/</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>├── index.html</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>├── pyap/</span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>│   ├── app.html</span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>│   └── utils.html</span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>├── pyap.html</span>
-<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>└── search.js</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>docs/</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>├── index.html</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>├── pyap/</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>│   ├── app.html</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>│   ├── mod_scatter_display.html</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>│   ├── mod_var_input.html</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>│   └── utils.html</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>├── pyap.html</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>└── search.js</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The pages are self contained, so opening <code>docs/index.html</code> in a browser shows the same site as the preview. The <code>05.1_pdoc</code> branch lists <code>docs/</code> in <code>.gitignore</code>, because the HTML can always be rebuilt from the docstrings. We’ll publish it in the <a href="./deploy.html">Deploy</a> section.</p>
 </section>
@@ -1365,132 +1409,138 @@ flowchart LR
 <h2 data-number="5.5" class="anchored" data-anchor-id="building-the-site-with-mkdocs"><span class="header-section-number">5.5</span> Building the site with <code>mkdocs</code></h2>
 <p><code>pdoc</code> is the simplest way to get from docstrings to HTML, but every page it builds comes from a docstring. When a package needs written guides alongside its reference pages, <a href="https://www.mkdocs.org/"><code>mkdocs</code></a> is a common next step. <code>mkdocs</code> builds a site from a folder of Markdown files, and the <a href="https://mkdocstrings.github.io/"><code>mkdocstrings</code></a> plugin inserts API documentation from docstrings into those pages.</p>
 <p>The two tools can’t share a project as it’s set up on <code>05.1_pdoc</code>, because they use <code>docs/</code> for opposite jobs. <code>pdoc -o docs</code> writes generated HTML into <code>docs/</code>, which is why that branch ignores the folder. <code>mkdocs</code> reads its Markdown sources from <code>docs/</code>, so the folder has to be committed. Rather than pointing one tool at a different folder, the <code>05.2_mkdocs</code> branch swaps <code>pdoc</code> out entirely. Check it out to follow along:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 05.2_mkdocs</span>
-<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 05.2_mkdocs</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This is the side branch from the diagram at the top of the chapter. It keeps every docstring from <code>05.1_pdoc</code>, and the main line of the book doesn’t continue from it.</p>
 <section id="swapping-the-dev-dependencies" class="level3" data-number="5.5.1">
 <h3 data-number="5.5.1" class="anchored" data-anchor-id="swapping-the-dev-dependencies"><span class="header-section-number">5.5.1</span> Swapping the dev dependencies</h3>
 <p><code>uv remove --dev</code> takes <code>pdoc</code> out of the <code>dev</code> group, and <code>uv add --dev</code> adds <code>mkdocs</code> and <code>mkdocstrings</code> (the <code>[python]</code> extra installs the Python handler for <code>mkdocstrings</code>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> remove <span class="at">--dev</span> pdoc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> remove <span class="at">--dev</span> pdoc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>Resolved 45 packages in 13ms</span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>   Building pyap @ file:///path/to/pyap</span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///path/to/pyap</span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>Prepared 1 package in 3ms</span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>Uninstalled 6 packages in 4ms</span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>Installed 1 package in 0.55ms</span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a> - jinja2==3.1.6</span>
-<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a> - markdown2==2.5.5</span>
-<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a> - markupsafe==3.0.4</span>
-<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a> - pdoc==16.0.0</span>
-<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a> ~ pyap==0.1.0 (from file:///path/to/pyap)</span>
-<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a> - pygments==2.21.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>Resolved 45 packages in 13ms</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>   Building pyap @ file:///path/to/pyap</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///path/to/pyap</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>Prepared 1 package in 3ms</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>Uninstalled 6 packages in 4ms</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>Installed 1 package in 0.55ms</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a> - jinja2==3.1.6</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a> - markdown2==2.5.5</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a> - markupsafe==3.0.4</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a> - pdoc==16.0.0</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a> ~ pyap==0.1.0 (from file:///path/to/pyap)</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a> - pygments==2.21.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="at">--dev</span> mkdocs <span class="st">"mkdocstrings[python]"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="at">--dev</span> mkdocs <span class="st">"mkdocstrings[python]"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>Resolved 62 packages in 321ms</span>
-<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>   Building pyap @ file:///path/to/pyap</span>
-<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///path/to/pyap</span>
-<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>Downloading mkdocs (3.7MiB)</span>
-<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a> Downloaded mkdocs</span>
-<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>Prepared 15 packages in 1.13s</span>
-<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>Uninstalled 1 package in 0.67ms</span>
-<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>Installed 17 packages in 5ms</span>
-<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a> + ghp-import==2.1.0</span>
-<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a> + griffelib==2.3.2</span>
-<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a> + jinja2==3.1.6</span>
-<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a> + markdown==3.11</span>
-<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a> + markupsafe==3.0.4</span>
-<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a> + mergedeep==1.3.4</span>
-<span id="cb32-15"><a href="#cb32-15" aria-hidden="true" tabindex="-1"></a> + mkdocs==1.6.1</span>
-<span id="cb32-16"><a href="#cb32-16" aria-hidden="true" tabindex="-1"></a> + mkdocs-autorefs==1.4.4</span>
-<span id="cb32-17"><a href="#cb32-17" aria-hidden="true" tabindex="-1"></a> + mkdocs-get-deps==0.2.2</span>
-<span id="cb32-18"><a href="#cb32-18" aria-hidden="true" tabindex="-1"></a> + mkdocstrings==1.0.7</span>
-<span id="cb32-19"><a href="#cb32-19" aria-hidden="true" tabindex="-1"></a> + mkdocstrings-python==2.0.9</span>
-<span id="cb32-20"><a href="#cb32-20" aria-hidden="true" tabindex="-1"></a> + pathspec==1.1.1</span>
-<span id="cb32-21"><a href="#cb32-21" aria-hidden="true" tabindex="-1"></a> ~ pyap==0.1.0 (from file:///path/to/pyap)</span>
-<span id="cb32-22"><a href="#cb32-22" aria-hidden="true" tabindex="-1"></a> + pymdown-extensions==12.2</span>
-<span id="cb32-23"><a href="#cb32-23" aria-hidden="true" tabindex="-1"></a> + pyyaml==6.0.3</span>
-<span id="cb32-24"><a href="#cb32-24" aria-hidden="true" tabindex="-1"></a> + pyyaml-env-tag==1.1</span>
-<span id="cb32-25"><a href="#cb32-25" aria-hidden="true" tabindex="-1"></a> + watchdog==6.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>Resolved 62 packages in 321ms</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>   Building pyap @ file:///path/to/pyap</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>      Built pyap @ file:///path/to/pyap</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>Downloading mkdocs (3.7MiB)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a> Downloaded mkdocs</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>Prepared 15 packages in 1.13s</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>Uninstalled 1 package in 0.67ms</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>Installed 17 packages in 5ms</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a> + ghp-import==2.1.0</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a> + griffelib==2.3.2</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a> + jinja2==3.1.6</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a> + markdown==3.11</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a> + markupsafe==3.0.4</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a> + mergedeep==1.3.4</span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a> + mkdocs==1.6.1</span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a> + mkdocs-autorefs==1.4.4</span>
+<span id="cb33-17"><a href="#cb33-17" aria-hidden="true" tabindex="-1"></a> + mkdocs-get-deps==0.2.2</span>
+<span id="cb33-18"><a href="#cb33-18" aria-hidden="true" tabindex="-1"></a> + mkdocstrings==1.0.7</span>
+<span id="cb33-19"><a href="#cb33-19" aria-hidden="true" tabindex="-1"></a> + mkdocstrings-python==2.0.9</span>
+<span id="cb33-20"><a href="#cb33-20" aria-hidden="true" tabindex="-1"></a> + pathspec==1.1.1</span>
+<span id="cb33-21"><a href="#cb33-21" aria-hidden="true" tabindex="-1"></a> ~ pyap==0.1.0 (from file:///path/to/pyap)</span>
+<span id="cb33-22"><a href="#cb33-22" aria-hidden="true" tabindex="-1"></a> + pymdown-extensions==12.2</span>
+<span id="cb33-23"><a href="#cb33-23" aria-hidden="true" tabindex="-1"></a> + pyyaml==6.0.3</span>
+<span id="cb33-24"><a href="#cb33-24" aria-hidden="true" tabindex="-1"></a> + pyyaml-env-tag==1.1</span>
+<span id="cb33-25"><a href="#cb33-25" aria-hidden="true" tabindex="-1"></a> + watchdog==6.0.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The <code>dev</code> group in <code>pyproject.toml</code> now lists the two new packages:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependency-groups]</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dev</span> <span class="op">=</span> <span class="op">[</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mkdocs&gt;=1.6.1"</span><span class="op">,</span></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mkdocstrings[python]&gt;=1.0.7"</span><span class="op">,</span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependency-groups]</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dev</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mkdocs&gt;=1.6.1"</span><span class="op">,</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mkdocstrings[python]&gt;=1.0.7"</span><span class="op">,</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="project-structure" class="level3" data-number="5.5.2">
 <h3 data-number="5.5.2" class="anchored" data-anchor-id="project-structure"><span class="header-section-number">5.5.2</span> Project structure</h3>
 <p>The branch adds an <code>mkdocs.yml</code> file at the project root and a <code>docs/index.md</code> page. The project structure is below:</p>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>pyap/</span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>├── .gitignore</span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>├── .python-version</span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>├── .vscode/</span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>│   └── settings.json</span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>├── docs/</span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>│   └── index.md</span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>├── mkdocs.yml</span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>├── src/</span>
-<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>│   └── pyap/</span>
-<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>│       ├── __init__.py</span>
-<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>│       ├── app.py</span>
-<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
-<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>pyap/</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>├── .gitignore</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>├── .python-version</span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>├── .vscode/</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>│   └── settings.json</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>├── docs/</span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>│   └── index.md</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>├── mkdocs.yml</span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>├── movies.csv</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>├── src/</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>│   └── pyap/</span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a>│       ├── __init__.py</span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>│       ├── app.py</span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>│       ├── mod_scatter_display.py</span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>│       ├── mod_var_input.py</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>docs/</code> is now source code for the site, so the branch removes <code>docs/</code> from <code>.gitignore</code> and adds <code>site/</code> (the folder <code>mkdocs build</code> writes to) in its place:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a># Documentation</span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>site/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a># Documentation</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>site/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="configuring-mkdocs.yml" class="level3" data-number="5.5.3">
 <h3 data-number="5.5.3" class="anchored" data-anchor-id="configuring-mkdocs.yml"><span class="header-section-number">5.5.3</span> Configuring <code>mkdocs.yml</code></h3>
 <p><code>mkdocs.yml</code> names the site and lists its plugins. The settings below keep the built in search, tell <code>mkdocstrings</code> to look for code in <code>src/</code>, and tell it to read NumPy style docstrings (the same job as the <code>--docformat numpy</code> flag we passed to <code>pdoc</code>):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">site_name</span><span class="kw">:</span><span class="at"> pyap</span></span>
-<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plugins</span><span class="kw">:</span></span>
-<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> search</span></span>
-<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">mkdocstrings</span><span class="kw">:</span></span>
-<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">handlers</span><span class="kw">:</span></span>
-<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">python</span><span class="kw">:</span></span>
-<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">paths</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">src</span><span class="kw">]</span></span>
-<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">options</span><span class="kw">:</span></span>
-<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">docstring_style</span><span class="kw">:</span><span class="at"> numpy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">site_name</span><span class="kw">:</span><span class="at"> pyap</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plugins</span><span class="kw">:</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> search</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">mkdocstrings</span><span class="kw">:</span></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">handlers</span><span class="kw">:</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">python</span><span class="kw">:</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">paths</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="at">src</span><span class="kw">]</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">options</span><span class="kw">:</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">docstring_style</span><span class="kw">:</span><span class="at"> numpy</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="writing-docsindex.md" class="level3" data-number="5.5.4">
 <h3 data-number="5.5.4" class="anchored" data-anchor-id="writing-docsindex.md"><span class="header-section-number">5.5.4</span> Writing <code>docs/index.md</code></h3>
-<p>Each Markdown file in <code>docs/</code> becomes a page. Inside a page, a line that starts with <code>:::</code> followed by an import path tells <code>mkdocstrings</code> to insert the documentation for that object. <code>docs/index.md</code> combines a short introduction with the reference for both modules:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb37"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># pyap</span></span>
-<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a>A Shiny for Python app-package for exploring the movies data.</span>
-<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a>::: pyap.utils</span>
-<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a>::: pyap.app</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each Markdown file in <code>docs/</code> becomes a page. Inside a page, a line that starts with <code>:::</code> followed by an import path tells <code>mkdocstrings</code> to insert the documentation for that object. <code>docs/index.md</code> combines a short introduction with the reference for each module:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># pyap</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>A Shiny for Python app-package for exploring the movies data.</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>::: pyap.utils</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>::: pyap.mod_var_input</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>::: pyap.mod_scatter_display</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a>::: pyap.app</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This is where <code>mkdocs</code> differs from <code>pdoc</code>. The prose at the top of the page is ours to write, and we decide which objects appear and in what order. A larger site would add more pages (installation, a tour of the app) and list them in a <code>nav</code> section of <code>mkdocs.yml</code>.</p>
 </section>
 <section id="previewing-and-building" class="level3" data-number="5.5.5">
 <h3 data-number="5.5.5" class="anchored" data-anchor-id="previewing-and-building"><span class="header-section-number">5.5.5</span> Previewing and building</h3>
 <p><code>mkdocs serve</code> starts a local web server for the site:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb38"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run mkdocs serve</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run mkdocs serve</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb39"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>INFO    -  Building documentation...</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>INFO    -  Cleaning site directory</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>INFO    -  Documentation built in 0.31 seconds</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>INFO    -  [12:29:18] Watching paths for changes: 'docs', 'mkdocs.yml'</span>
-<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a>INFO    -  [12:29:18] Serving on http://127.0.0.1:8000/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>INFO    -  Building documentation...</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>INFO    -  Cleaning site directory</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>INFO    -  Documentation built in 0.31 seconds</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>INFO    -  [12:29:18] Watching paths for changes: 'docs', 'mkdocs.yml'</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>INFO    -  [12:29:18] Serving on http://127.0.0.1:8000/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>The server prints the address to open in the browser, and it rebuilds the site when we save a change to <code>docs/</code> or <code>mkdocs.yml</code>. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to stop it.</p>
 <!-- TODO: screenshot of the mkdocs page for pyap (images/document-mkdocs-index.png) -->
 <p><code>mkdocs build</code> writes the finished site to <code>site/</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb40"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run mkdocs build</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run mkdocs build</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div style="font-style: italic;">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb41"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>INFO    -  Cleaning site directory</span>
-<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>INFO    -  Building documentation to directory: /path/to/pyap/site</span>
-<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>INFO    -  Documentation built in 0.23 seconds</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb42"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>INFO    -  Cleaning site directory</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>INFO    -  Building documentation to directory: /path/to/pyap/site</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>INFO    -  Documentation built in 0.23 seconds</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>mkdocstrings</code> reads the source files by default (the bottom route in the docstring diagram), so it never imports <code>pyap.app</code>. Unlike <code>pdoc</code>, it doesn’t need <code>movies.csv</code> to be found, and the build works from any folder that can see <code>mkdocs.yml</code>.</p>
 </section>
@@ -1541,7 +1591,7 @@ flowchart LR
 </tr>
 </tbody>
 </table>
-<p>The main line of the book stays with <code>pdoc</code>, because a package with two modules needs a reference, not a website. The chapters that follow build on <code>05.1_pdoc</code>. When <code>pyap</code> grows (or needs tutorials alongside the API reference), the docstrings we wrote in this chapter carry over unchanged, as <code>05.2_mkdocs</code> shows, because every tool reads the same strings.</p>
+<p>The main line of the book stays with <code>pdoc</code>, because a package with five modules needs a reference, not a website. The chapters that follow build on <code>05.1_pdoc</code>. When <code>pyap</code> grows (or needs tutorials alongside the API reference), the docstrings we wrote in this chapter carry over unchanged, as <code>05.2_mkdocs</code> shows, because every tool reads the same strings.</p>
 </section>
 </section>
 <section id="comparing-documentation-with-r" class="level2" data-number="5.7">
@@ -1607,7 +1657,7 @@ flowchart LR
 <ol type="1">
 <li>Docstrings are strings stored on Python objects as <code>__doc__</code>. <code>help()</code> and <code>pdoc</code> read them from the imported package, and editors and <code>mkdocstrings</code> read them from the source files.</li>
 <li>PEP 257 sets the basic shape (triple quotes, a one line summary in the imperative mood, a blank line, then details), and a convention sets the sections. We used NumPy style to match <code>pandas</code>, <code>numpy</code>, and <code>matplotlib</code>.</li>
-<li>05.1_pdoc: <code>scatter_plot()</code> and <code>server()</code> got full docstrings, <code>utils.py</code> and <code>app.py</code> got module docstrings, and <code>__init__.py</code> got a package docstring. <code>uv add --dev pdoc</code> added <code>pdoc</code> to the <code>dev</code> group, <code>uv run pdoc --docformat numpy pyap</code> previews the site, and <code>-o docs</code> writes it to an ignored <code>docs/</code> folder.</li>
+<li>05.1_pdoc: <code>scatter_plot()</code>, <code>server()</code>, and the Shiny module functions got full docstrings, every module got a module docstring, and <code>__init__.py</code> got a package docstring. <code>uv add --dev pdoc</code> added <code>pdoc</code> to the <code>dev</code> group, <code>uv run pdoc --docformat numpy pyap</code> previews the site, and <code>-o docs</code> writes it to an ignored <code>docs/</code> folder.</li>
 <li>05.2_mkdocs: a side branch that keeps the docstrings and swaps <code>pdoc</code> for <code>mkdocs</code> and <code>mkdocstrings</code>. <code>docs/</code> now holds committed Markdown sources (<code>docs/index.md</code>), <code>mkdocs.yml</code> configures the site, <code>site/</code> is ignored, and <code>uv run mkdocs serve</code> and <code>uv run mkdocs build</code> preview and build it.</li>
 </ol>
 <p><code>great-docs</code> is a third option for Quarto based sites, covered in a later chapter. <code>pdoc</code> also exposed the same problem the app has: importing <code>pyap.app</code> only works from the project root, because <code>movies.csv</code> is read from the working directory.</p>
