@@ -48,9 +48,11 @@ The names of an import package and a distribution package usually match, but the
 
 Distributions come in two formats. A source distribution (or sdist) is a `.tar.gz` archive of the project's source files, and a wheel is a pre-built `.whl` archive that can be installed without a build step.[^pkgs-dist-formats] We saw both in the `dist/` folder at the end of the [Whole Game](whole_game.qmd) chapter.
 
+The word *module* now means two different things. A Python module is any `.py` file, and a Shiny module is a UI and server function pair like the ones we wrote in the [Shiny for Python](shiny.qmd) chapter. `mod_var_input.py` is both: a Python module that holds a Shiny module. In this chapter, *module* means a Python module unless it says otherwise.
+
 [^pkgs-dist-formats]: An sdist is roughly the Python version of a bundled R package (the `.tar.gz` file from `devtools::build()`), and a wheel is roughly a binary package.
 
-By these definitions, the `02.3_proj-app` branch holds two *modules* (`app.py` and `utils.py`) and *no packages* of either kind. By the end of this chapter, it will hold one import package (`pyap`) that `uv` can build into a distribution (also `pyap`).
+By these definitions, the `02.3_proj-app` branch holds four *modules* (`app.py`, `utils.py`, `mod_var_input.py`, and `mod_scatter_display.py`) and *no packages* of either kind. By the end of this chapter, it will hold one import package (`pyap`) that `uv` can build into a distribution (also `pyap`).
 
 ### Anatomy of an app-package
 
@@ -273,6 +275,8 @@ pyap/
 │   └── settings.json
 ├── README.md
 ├── app.py
+├── mod_scatter_display.py
+├── mod_var_input.py
 ├── movies.csv
 ├── pyproject.toml
 └── utils.py
@@ -361,6 +365,8 @@ pyap/
 │   └── settings.json
 ├── README.md
 ├── app.py
+├── mod_scatter_display.py
+├── mod_var_input.py
 ├── movies.csv
 ├── pyproject.toml
 ├── utils.py
@@ -580,6 +586,8 @@ pyap/
 │   └── pyap/
 │       ├── __init__.py
 │       ├── app.py
+│       ├── mod_scatter_display.py
+│       ├── mod_var_input.py
 │       └── utils.py
 └── uv.lock
 ```
@@ -618,11 +626,11 @@ With this table in place, `uv` stops treating `pyap` as a non-package project. I
 
 ### Moving the code into `src/pyap/`
 
-Next, we'll create the package folder and move both modules into it:
+Next, we'll create the package folder and move all four modules into it:
 
 ```bash
 mkdir -p src/pyap
-mv app.py utils.py src/pyap/
+mv app.py mod_var_input.py mod_scatter_display.py utils.py src/pyap/
 ```
 
 `src/pyap/` needs an `__init__.py` file to be an import package. Python runs `__init__.py` the first time `pyap` is imported, so anything defined or imported in it is available as `pyap.<name>`. We don't need to expose anything yet, so the file only holds a docstring describing the package:
@@ -635,17 +643,27 @@ Putting the package under `src/` (instead of a `pyap/` folder at the project roo
 
 ### Updating imports
 
-`app.py` imported `scatter_plot()` with `from utils import scatter_plot`, which worked because `utils.py` was in the same folder as `app.py`. Inside a package, modules import each other using the full package path:
+`app.py` imported the Shiny modules with `from mod_var_input import ...`, and `mod_scatter_display.py` imported `scatter_plot()` with `from utils import scatter_plot`. Both worked because every file was in the same folder as `app.py`. Inside a package, modules import each other using the full package path. The imports at the top of `src/pyap/app.py` become:
 
 ```python
 # Run with: uv run shiny run src/pyap/app.py
-from shiny import App, ui, render, reactive
+
+from shiny import App, ui
 import pandas as pd
+
+from pyap.mod_var_input import var_input_ui, var_input_server
+from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server
+```
+
+And the import at the top of `src/pyap/mod_scatter_display.py` becomes:
+
+```python
+from shiny import module, render, ui
 
 from pyap.utils import scatter_plot
 ```
 
-The rest of `app.py` (including `import pandas as pd`) is unchanged, and so is `utils.py`. `pandas`, `matplotlib`, and `shiny` are installed distributions, so they're imported by name exactly as before. Only imports of our own code change.
+The rest of each file is unchanged, and `utils.py` and `mod_var_input.py` don't import any of our own code, so they don't change at all. `pandas`, `matplotlib`, and `shiny` are installed distributions, so they're imported by name exactly as before. Only imports of our own code change.
 
 ````{python}
 #| label: co_box_why_not_keep_from_utils_import

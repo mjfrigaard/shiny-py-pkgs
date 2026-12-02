@@ -736,6 +736,8 @@ pyap/
 │   └── settings.json
 ├── README.md
 ├── app.py
+├── mod_scatter_display.py
+├── mod_var_input.py
 ├── movies.csv
 ├── requirements.txt
 └── utils.py
@@ -743,7 +745,7 @@ pyap/
 
 :::
 
-The app code (`app.py`, `utils.py`, and `movies.csv`) is unchanged. The branch adds `requirements.txt` and `.vscode/settings.json`, and it updates `README.md` and `.gitignore`.
+The branch adds `requirements.txt` and `.vscode/settings.json`, and it updates `README.md` and `.gitignore`. It also splits the UI and server code in `app.py` into two Shiny modules (`mod_var_input.py` and `mod_scatter_display.py`), which we'll cover after the project files. `utils.py` and `movies.csv` are unchanged.
 
 ### requirements.txt
 
@@ -805,13 +807,240 @@ The `.gitignore` in the earlier branches listed `.vscode/`, so editor settings w
 )
 ````
 
+## Modules
+
+`app.py` holds every input, output, and reactive in the app. That's manageable with seven inputs and one plot. Each new feature, though, adds more ids to the same flat namespace, and an id used twice breaks the app without an obvious error. Shiny modules solve this problem. A module groups a piece of UI with the server code that drives it. It also gives every id inside the module a prefix (a *namespace*), so the id can't collide with ids elsewhere in the app.[^shiny-modules-r]
+
+[^shiny-modules-r]: Modules in Shiny for Python play the same role as `NS()` and `moduleServer()` in R. The [Shiny for Python modules article](https://shiny.posit.co/py/docs/modules.html) covers them in more detail (choose the Core syntax).
+
+The `02.3_proj-app` branch splits the movies app into two modules: an input module for the sidebar controls and an output module for the scatter plot. The diagram below shows how the pieces connect:
+
+```{mermaid}
+%%| fig-cap: 'Modules in the movies app'
+%%| fig-align: center
+%%{init: {'theme': 'neutral', 'themeVariables': { 'fontFamily': 'monospace', "fontSize":"14px"}}}%%
+
+flowchart TB
+    App["<code>app.py</code><br/>app_ui and server()"]
+    VarUI["<code>var_input_ui('vars')</code><br/>sidebar inputs"]
+    VarServer["<code>var_input_server('vars')</code><br/>returns <code>selected</code>"]
+    ScatUI["<code>scatter_display_ui('plot')</code><br/>plot output"]
+    ScatServer["<code>scatter_display_server('plot')</code><br/>renders the plot"]
+    Utils["<code>scatter_plot()</code><br/>utils.py"]
+
+    App --> VarUI
+    App --> ScatUI
+    App --> VarServer
+    App --> ScatServer
+    VarServer -->|"var_inputs"| ScatServer
+    ScatServer --> Utils
+```
+
+Each module is a pair of functions in its own file: a UI function decorated with `@module.ui` and a server function decorated with `@module.server`. The same id (`"vars"` or `"plot"`) links the two halves when `app.py` calls them.
+
+### Input module
+
+`mod_var_input.py` holds the sidebar inputs and the reactive calculations that read them:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide mod_var_input.py'
+from shiny import module, reactive, ui
+
+
+@module.ui
+def var_input_ui():
+    return ui.TagList(
+        ui.input_select(
+            "y",
+            "Y-axis:",
+            choices={
+                "imdb_rating": "IMDB rating",
+                "imdb_num_votes": "IMDB number of votes",
+                "critics_score": "Critics Score",
+                "audience_score": "Audience Score",
+                "runtime": "Runtime",
+            },
+            selected="audience_score",
+        ),
+        ui.input_select(
+            "x",
+            "X-axis:",
+            choices={
+                "imdb_rating": "IMDB rating",
+                "imdb_num_votes": "IMDB number of votes",
+                "critics_score": "Critics Score",
+                "audience_score": "Audience Score",
+                "runtime": "Runtime",
+            },
+            selected="critics_score",
+        ),
+        ui.input_select(
+            "z",
+            "Color by:",
+            choices={
+                "title_type": "Title Type",
+                "genre": "Genre",
+                "mpaa_rating": "MPAA Rating",
+                "critics_rating": "Critics Rating",
+                "audience_rating": "Audience Rating",
+            },
+            selected="mpaa_rating",
+        ),
+        ui.input_slider("alpha", "Alpha:", min=0.0, max=1.0, value=0.4, step=0.05),
+        ui.input_slider("size", "Size:", min=1, max=5, value=3),
+        ui.input_text(
+            "plot_title",
+            "Plot title",
+            placeholder="Enter text to be used as plot title",
+        ),
+        ui.input_action_button("update_plot_title", "Update plot title"),
+    )
+
+
+@module.server
+def var_input_server(input, output, session):
+    # only updates title when button is clicked, runs on init with empty string
+    @reactive.calc
+    @reactive.event(input.update_plot_title, ignore_none=False, ignore_init=False)
+    def plot_title():
+        return input.plot_title().title()
+
+    @reactive.calc
+    def selected():
+        return {
+            "x": input.x(),
+            "y": input.y(),
+            "z": input.z(),
+            "alpha": input.alpha(),
+            "size": input.size(),
+            "title": plot_title(),
+        }
+
+    return selected
+```
+
+The inputs in `var_input_ui()` are the same ones we built in `app.py`, with the same ids (`"x"`, `"y"`, `"plot_title"`, and so on). We don't add a prefix ourselves. The `@module.ui` decorator adds an `id` argument to the function, and when `app.py` calls `var_input_ui("vars")`, Shiny renames each input to `vars-x`, `vars-y`, and so on. This is also why `var_input_ui()` is defined without an `id` parameter: the decorator injects it.
+
+`var_input_server()` reads the inputs with their short names (`input.x()`), because the `input` object inside a module server is already scoped to the module's namespace. The title logic moved here unchanged (`@reactive.event()` on the button), and a second reactive calculation, `selected()`, collects every value the plot needs into a dictionary.
+
+The last line returns `selected` itself, not `selected()`:
+
+```python
+return selected
+```
+
+Returning the reactive calculation (instead of its current value) is what lets another module react to it. The server that receives `selected` calls it inside its own reactive code, so Shiny records the dependency and re-runs that code whenever an input changes.[^shiny-modules-return]
+
+[^shiny-modules-return]: In R, `mod_var_input_server()` returns a list of `reactive()` expressions. Returning one reactive calculation that holds a dictionary does the same job with a single object.
+
+### Output module
+
+`mod_scatter_display.py` holds the plot output and the attribution text below it:
+
+```python
+from shiny import module, render, ui
+
+from utils import scatter_plot
+
+
+@module.ui
+def scatter_display_ui():
+    return ui.TagList(
+        ui.output_plot("scatterplot"),
+        ui.hr(),
+        ui.p(
+            ui.em(
+                "The code for this Shiny application comes from ",
+                ui.a(
+                    "Building Web Applications with Shiny",
+                    href="https://rstudio-education.github.io/shiny-course/",
+                ),
+            )
+        ),
+    )
+
+
+@module.server
+def scatter_display_server(input, output, session, df, var_inputs):
+    @render.plot
+    def scatterplot():
+        vals = var_inputs()
+        return scatter_plot(
+            df=df,
+            x_var=vals["x"],
+            y_var=vals["y"],
+            col_var=vals["z"],
+            alpha_var=vals["alpha"],
+            size_var=vals["size"],
+            title=vals["title"],
+        )
+```
+
+`scatter_display_server()` takes two arguments after `input`, `output`, and `session`: the movies data (`df`) and the reactive returned by the input module (`var_inputs`). Inside `scatterplot()`, `var_inputs()` returns the dictionary of selected values, and the function passes them to `scatter_plot()` exactly as the old server did. The import changed too: `scatter_plot()` is now imported by the module that uses it, not by `app.py`.
+
+### Calling the modules
+
+With the inputs and the plot in modules, `app.py` only builds the page and connects the two modules:
+
+```python
+# Run with: shiny run app.py
+
+from shiny import App, ui
+import pandas as pd
+
+from mod_var_input import var_input_ui, var_input_server
+from mod_scatter_display import scatter_display_ui, scatter_display_server
+
+movies = pd.read_csv("movies.csv")
+
+app_ui = ui.page_sidebar(
+    ui.sidebar(var_input_ui("vars")), # <1>
+    ui.p(
+        "These data were obtained from ",
+        ui.a("IMDB", href="http://www.imdb.com/"),
+        " and ",
+        ui.a("Rotten Tomatoes", href="https://www.rottentomatoes.com/"),
+        ".",
+    ),
+    ui.p(
+        f"The data represent {len(movies)} randomly sampled movies "
+        "released between 1972 to 2014 in the United States."
+    ),
+    scatter_display_ui("plot"), # <2>
+)
+
+
+def server(input, output, session):
+    selected_vars = var_input_server("vars") # <3>
+    scatter_display_server("plot", df=movies, var_inputs=selected_vars) # <4>
+
+
+app = App(app_ui, server)
+```
+1. The input module's UI, with the id `"vars"`
+2. The output module's UI, with the id `"plot"`
+3. The same id (`"vars"`) links the input module's server to its UI, and the server returns the `selected` reactive
+4. The output module receives the data and the reactive from the input module
+
+The server is now two lines, and each one reads like a description of the app: collect the selected variables, then display the scatter plot. The data stay in `app.py` and are passed to the output module as an argument. This makes `scatter_display_server()` easy to test with any data frame, which we'll do in the [Testing Modules](test_modules.qmd) chapter.
+
+We can confirm the modules work by running the app and changing the inputs, just as before:
+
+```bash
+shiny run --reload --launch-browser app.py
+```
+
+The app looks and behaves the same. Opening the browser's developer tools and inspecting the x axis dropdown shows its id is now `vars-x`, which tells us the namespace is in place.
+
 ## Recap
 
 In this chapter we built the app we'll use throughout the rest of the book, one branch at a time:
 
 1. `02.1_shiny-app`: the Old Faithful app introduced the Core API, with a UI object built from `ui` functions, a `server()` function with `@render` outputs, and `App()` to combine them.
 2. `02.2_movies-app`: the movies app added dropdown, text, and button inputs, read data from `movies.csv`, moved the plotting code into `scatter_plot()` in `utils.py`, and used `@reactive.calc` and `@reactive.event()` to control when the title updates.
-3. `02.3_proj-app`: the project gained a `requirements.txt` for its dependencies and a `.vscode/settings.json` for its editor configuration.
+3. `02.3_proj-app`: the project gained a `requirements.txt` for its dependencies and a `.vscode/settings.json` for its editor configuration, and the UI and server code moved into an input module (`mod_var_input.py`) and an output module (`mod_scatter_display.py`).
 
-The project is still a folder of loose files, though. The data path depends on the working directory, `utils.py` is only importable from the same folder, and `requirements.txt` doesn't pin exact versions. In the [Packages](packages.qmd) chapter we'll start turning this project into an installable Python package.
+The project is still a folder of loose files, though. The data path depends on the working directory, `utils.py` and the modules are only importable from the same folder, and `requirements.txt` doesn't pin exact versions. In the [Packages](packages.qmd) chapter we'll start turning this project into an installable Python package.
 

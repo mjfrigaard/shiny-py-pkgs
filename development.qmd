@@ -118,7 +118,7 @@ flowchart TB
     Edit(["<strong>i. Edit</strong><br/>save a file"])
     What{"What<br/>changed?"}
 
-    subgraph Respond["<strong>ii. Respond to the change</strong>"]
+    subgraph Respond["<strong>ii. Respond to changes</strong>"]
         subgraph NoAction["<strong>No action</strong>"]
             Code("nothing to do<br/>(editable install)")
             Reload("<code>--reload</code><br/>restarts the app")
@@ -176,7 +176,7 @@ The editable install only matters the *next time* `pyap` is imported.
 
 * `shiny run --reload` watches the folder that holds `app.py` and restarts the app whenever a watched file changes
 
-Because `app.py` and `utils.py` both live in `src/pyap/`, saving either one triggers a restart, and the browser tab refreshes itself when the new app is ready.
+Because `app.py`, `utils.py`, and both Shiny modules live in `src/pyap/`, saving any of them triggers a restart, and the browser tab refreshes itself when the new app is ready.
 
 We can see this with a small edit to `scatter_plot()` in `src/pyap/utils.py`. With the app running, we'll simulate adding a grid to the plot just before the call to `plt.tight_layout()`.
 

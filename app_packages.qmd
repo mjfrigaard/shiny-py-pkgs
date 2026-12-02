@@ -36,7 +36,7 @@ The [Shiny for Python](shiny.qmd) chapter set up a virtual environment and built
 
 * `02.1_shiny-app`: the Core API (a UI object, a `server()` function with `@render` outputs, and `App()`)
 * `02.2_movies-app`: the movies app, with inputs, data from `movies.csv`, a `scatter_plot()` utility function, `@reactive.calc`, and `@reactive.event()`
-* `02.3_proj-app`: a `requirements.txt` file and shared editor settings in `.vscode/settings.json`
+* `02.3_proj-app`: a `requirements.txt` file, shared editor settings in `.vscode/settings.json`, and Shiny modules for the inputs (`mod_var_input.py`) and the plot (`mod_scatter_display.py`)
 
 :::
 
@@ -89,6 +89,8 @@ pyap/
 │   └── pyap/
 │       ├── __init__.py
 │       ├── app.py
+│       ├── mod_scatter_display.py
+│       ├── mod_var_input.py
 │       └── utils.py
 └── uv.lock
 ```

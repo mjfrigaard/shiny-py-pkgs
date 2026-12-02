@@ -205,7 +205,7 @@ git checkout 05.1_pdoc
 uv sync
 ```
 
-The branch adds docstrings to all three modules in `src/pyap/`, adds `pdoc` to the `dev` dependency group (`pyproject.toml` and `uv.lock`), and adds `docs/` to `.gitignore`. The project structure is below:
+The branch adds docstrings to all five modules in `src/pyap/`, adds `pdoc` to the `dev` dependency group (`pyproject.toml` and `uv.lock`), and adds `docs/` to `.gitignore`. The project structure is below:
 
 ::: {style="font-style: italic;"}
 
@@ -222,6 +222,8 @@ pyap/
 │   └── pyap/
 │       ├── __init__.py
 │       ├── app.py
+│       ├── mod_scatter_display.py
+│       ├── mod_var_input.py
 │       └── utils.py
 └── uv.lock
 ```
@@ -469,21 +471,24 @@ import pandas as pd
 """Shiny app for exploring the movies data.
 
 Defines the UI (`app_ui`), the server function (`server()`), and the
-`app` object that `shiny run` looks for. The data are read from
-`movies.csv` in the working directory when this module is imported.
+`app` object that `shiny run` looks for. The sidebar inputs come from
+`pyap.mod_var_input` and the plot from `pyap.mod_scatter_display`. The
+data are read from `movies.csv` in the working directory when this
+module is imported.
 """
 
-from shiny import App, ui, render, reactive
+from shiny import App, ui
 import pandas as pd
 
-from pyap.utils import scatter_plot
+from pyap.mod_var_input import var_input_ui, var_input_server
+from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server
 ```
 
 The last sentence is a deliberate warning, because reading `movies.csv` at import time is the behavior that will trip up `pdoc` below, and the docstring is the right place to tell readers about it until the [Data](data.qmd) chapter changes it.
 
 #### `server` docstring
 
-The `server()` function also gets a short docstring. Shiny passes it three objects, so the `Parameters` section names their types and lists the inputs and outputs the function uses:
+The `server()` function also gets a short docstring. Shiny passes it three objects, so the `Parameters` section names their types. The modules read their own inputs and render their own outputs, so the description says how `server()` connects them instead of listing ids:
 
 ```{python}
 #| eval: false
@@ -492,19 +497,57 @@ The `server()` function also gets a short docstring. Shiny passes it three objec
 def server(input, output, session):
     """Server logic for the movies app.
 
+    Calls the server function of each module with the same id used in
+    `app_ui`, and passes the selected inputs from `var_input_server()`
+    to `scatter_display_server()`.
+
     Parameters
     ----------
     input : shiny.Inputs
-        Input values from the sidebar (`x`, `y`, `z`, `alpha`, `size`,
-        `plot_title`, and `update_plot_title`).
+        Inputs for the app (each module reads its own).
     output : shiny.Outputs
-        Outputs rendered by the app (`scatterplot`).
+        Outputs for the app (each module renders its own).
     session : shiny.Session
         The current user session.
     """
 ```
 
-The rest of `app.py` is unchanged. The functions defined inside `server()` (`new_plot_title()` and `scatterplot()`) are created each time a session starts, so documentation tools don't see them; the existing comment above `new_plot_title()` is the right level of documentation for them.
+The rest of `app.py` is unchanged.
+
+#### Shiny module docstrings
+
+The Shiny modules get the same treatment. Each file gets a module docstring, and each UI and server function gets a NumPy style docstring. We document each function as we wrote it, not as it's called. `@module.server` adds an `id` argument when we call `var_input_server("vars")`, but the function we defined takes `input`, `output`, and `session`, so those are the parameters in its docstring:
+
+```{python}
+#| eval: false
+#| code-fold: show
+#| code-summary: 'show/hide var_input_server() docstring'
+@module.server
+def var_input_server(input, output, session):
+    """Collect the sidebar inputs into one reactive value.
+
+    Parameters
+    ----------
+    input : shiny.Inputs
+        Inputs from `var_input_ui()` (`x`, `y`, `z`, `alpha`, `size`,
+        `plot_title`, and `update_plot_title`).
+    output : shiny.Outputs
+        Unused; this module has no outputs.
+    session : shiny.Session
+        The current user session.
+
+    Returns
+    -------
+    shiny.reactive.Calc
+        A reactive calculation that returns a dict with the keys `x`,
+        `y`, `z`, `alpha`, `size`, and `title`. The title only changes
+        when the `update_plot_title` button is clicked.
+    """
+```
+
+The `Returns` section matters most here. Any code that calls `var_input_server()` gets back a reactive calculation, not a dictionary. It also needs to know which keys the dictionary holds once the calculation is called. `scatter_display_server()` documents its two extra arguments (`df` and `var_inputs`) the same way, and the UI functions describe the inputs or outputs they create.
+
+The functions defined inside the module servers (`plot_title()`, `selected()`, and `scatterplot()`) are created each time a session starts. Documentation tools don't see them, so the existing comment above `plot_title()` is the right level of documentation for them.
 
 ### The package docstring
 
@@ -514,8 +557,9 @@ The docstring in `src/pyap/__init__.py` is the first thing a reader sees in `hel
 """A Shiny for Python app-package.
 
 `pyap` packages the movies review app as an installable Python package.
-The app (UI, server, and the `app` object) lives in `pyap.app`, and the
-plotting code it calls lives in `pyap.utils`.
+The app (UI, server, and the `app` object) lives in `pyap.app`, the
+Shiny modules live in `pyap.mod_var_input` and `pyap.mod_scatter_display`,
+and the plotting code they call lives in `pyap.utils`.
 """
 ```
 
@@ -646,7 +690,7 @@ pdoc server ready at http://localhost:8080
 
 :::
 
-This starts a local web server and opens the documentation in the browser. The `--docformat numpy` flag tells `pdoc` to read the `Parameters`, `Returns`, `Notes`, and `Examples` sections as NumPy style (without it, the underlined headings render as plain text). The package docstring becomes the landing page, and `pyap.app` and `pyap.utils` each get their own page. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop the server.
+This starts a local web server and opens the documentation in the browser. The `--docformat numpy` flag tells `pdoc` to read the `Parameters`, `Returns`, `Notes`, and `Examples` sections as NumPy style (without it, the underlined headings render as plain text). The package docstring becomes the landing page, and each module (`pyap.app`, `pyap.mod_scatter_display`, `pyap.mod_var_input`, and `pyap.utils`) gets its own page. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop the server.
 
 <!-- TODO: screenshot of the pdoc page for pyap.utils (images/document-pdoc-utils.png) -->
 
@@ -688,6 +732,8 @@ docs/
 ├── index.html
 ├── pyap/
 │   ├── app.html
+│   ├── mod_scatter_display.html
+│   ├── mod_var_input.html
 │   └── utils.html
 ├── pyap.html
 └── search.js
@@ -805,6 +851,8 @@ pyap/
 │   └── pyap/
 │       ├── __init__.py
 │       ├── app.py
+│       ├── mod_scatter_display.py
+│       ├── mod_var_input.py
 │       └── utils.py
 └── uv.lock
 ```
@@ -836,7 +884,7 @@ plugins:
 
 ### Writing `docs/index.md`
 
-Each Markdown file in `docs/` becomes a page. Inside a page, a line that starts with `:::` followed by an import path tells `mkdocstrings` to insert the documentation for that object. `docs/index.md` combines a short introduction with the reference for both modules:
+Each Markdown file in `docs/` becomes a page. Inside a page, a line that starts with `:::` followed by an import path tells `mkdocstrings` to insert the documentation for that object. `docs/index.md` combines a short introduction with the reference for each module:
 
 ```markdown
 # pyap
@@ -844,6 +892,10 @@ Each Markdown file in `docs/` becomes a page. Inside a page, a line that starts 
 A Shiny for Python app-package for exploring the movies data.
 
 ::: pyap.utils
+
+::: pyap.mod_var_input
+
+::: pyap.mod_scatter_display
 
 ::: pyap.app
 ```
@@ -910,7 +962,7 @@ You don't have to choose a documentation site generator before writing docstring
 | Pages | API reference only | Markdown pages plus API reference | Quarto based site |
 | Reads docstrings by | Importing the package | Parsing source files (by default) | Covered in a later chapter |
 
-The main line of the book stays with `pdoc`, because a package with two modules needs a reference, not a website. The chapters that follow build on `05.1_pdoc`. When `pyap` grows (or needs tutorials alongside the API reference), the docstrings we wrote in this chapter carry over unchanged, as `05.2_mkdocs` shows, because every tool reads the same strings.
+The main line of the book stays with `pdoc`, because a package with five modules needs a reference, not a website. The chapters that follow build on `05.1_pdoc`. When `pyap` grows (or needs tutorials alongside the API reference), the docstrings we wrote in this chapter carry over unchanged, as `05.2_mkdocs` shows, because every tool reads the same strings.
 
 ## Comparing documentation with R
 
@@ -936,7 +988,7 @@ In this chapter we documented `pyap` on two branches, and the book's branches st
 
 1. Docstrings are strings stored on Python objects as `__doc__`. `help()` and `pdoc` read them from the imported package, and editors and `mkdocstrings` read them from the source files.
 2. PEP 257 sets the basic shape (triple quotes, a one line summary in the imperative mood, a blank line, then details), and a convention sets the sections. We used NumPy style to match `pandas`, `numpy`, and `matplotlib`.
-3. 05.1_pdoc: `scatter_plot()` and `server()` got full docstrings, `utils.py` and `app.py` got module docstrings, and `__init__.py` got a package docstring. `uv add --dev pdoc` added `pdoc` to the `dev` group, `uv run pdoc --docformat numpy pyap` previews the site, and `-o docs` writes it to an ignored `docs/` folder.
+3. 05.1_pdoc: `scatter_plot()`, `server()`, and the Shiny module functions got full docstrings, every module got a module docstring, and `__init__.py` got a package docstring. `uv add --dev pdoc` added `pdoc` to the `dev` group, `uv run pdoc --docformat numpy pyap` previews the site, and `-o docs` writes it to an ignored `docs/` folder.
 4. 05.2_mkdocs: a side branch that keeps the docstrings and swaps `pdoc` for `mkdocs` and `mkdocstrings`. `docs/` now holds committed Markdown sources (`docs/index.md`), `mkdocs.yml` configures the site, `site/` is ignored, and `uv run mkdocs serve` and `uv run mkdocs build` preview and build it.
 
 `great-docs` is a third option for Quarto based sites, covered in a later chapter. `pdoc` also exposed the same problem the app has: importing `pyap.app` only works from the project root, because `movies.csv` is read from the working directory.
