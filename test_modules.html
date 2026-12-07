@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -52,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,35 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#requiring-shiny-1.8.0" id="toc-requiring-shiny-1.8.0" class="nav-link active" data-scroll-target="#requiring-shiny-1.8.0"><span class="header-section-number">17.1</span> Requiring shiny 1.8.0</a></li>
+  <li><a href="#where-module-tests-fit" id="toc-where-module-tests-fit" class="nav-link" data-scroll-target="#where-module-tests-fit"><span class="header-section-number">17.2</span> Where module tests fit</a></li>
+  <li><a href="#the-wrapper-server" id="toc-the-wrapper-server" class="nav-link" data-scroll-target="#the-wrapper-server"><span class="header-section-number">17.3</span> The wrapper server</a></li>
+  <li><a href="#testing-returned-values" id="toc-testing-returned-values" class="nav-link" data-scroll-target="#testing-returned-values"><span class="header-section-number">17.4</span> Testing returned values</a>
+  <ul>
+  <li><a href="#testing-a-log-message" id="toc-testing-a-log-message" class="nav-link" data-scroll-target="#testing-a-log-message"><span class="header-section-number">17.4.1</span> Testing a log message</a></li>
+  </ul></li>
+  <li><a href="#testing-the-title-button" id="toc-testing-the-title-button" class="nav-link" data-scroll-target="#testing-the-title-button"><span class="header-section-number">17.5</span> Testing the title button</a>
+  <ul>
+  <li><a href="#values-the-sliders-never-send" id="toc-values-the-sliders-never-send" class="nav-link" data-scroll-target="#values-the-sliders-never-send"><span class="header-section-number">17.5.1</span> Values the sliders never send</a></li>
+  </ul></li>
+  <li><a href="#passing-reactive-inputs" id="toc-passing-reactive-inputs" class="nav-link" data-scroll-target="#passing-reactive-inputs"><span class="header-section-number">17.6</span> Passing reactive inputs</a>
+  <ul>
+  <li><a href="#testing-the-plot-output" id="toc-testing-the-plot-output" class="nav-link" data-scroll-target="#testing-the-plot-output"><span class="header-section-number">17.6.1</span> Testing the plot output</a></li>
+  <li><a href="#testing-the-error-path" id="toc-testing-the-error-path" class="nav-link" data-scroll-target="#testing-the-error-path"><span class="header-section-number">17.6.2</span> Testing the error path</a></li>
+  <li><a href="#testing-the-key-that-broke-the-app" id="toc-testing-the-key-that-broke-the-app" class="nav-link" data-scroll-target="#testing-the-key-that-broke-the-app"><span class="header-section-number">17.6.3</span> Testing the key that broke the app</a></li>
+  </ul></li>
+  <li><a href="#smoke-tests-for-create_app" id="toc-smoke-tests-for-create_app" class="nav-link" data-scroll-target="#smoke-tests-for-create_app"><span class="header-section-number">17.7</span> Smoke tests for <code>create_app()</code></a></li>
+  <li><a href="#running-the-module-tests" id="toc-running-the-module-tests" class="nav-link" data-scroll-target="#running-the-module-tests"><span class="header-section-number">17.8</span> Running the module tests</a></li>
+  <li><a href="#catching-the-bug" id="toc-catching-the-bug" class="nav-link" data-scroll-target="#catching-the-bug"><span class="header-section-number">17.9</span> Catching the bug</a></li>
+  <li><a href="#module-test-coverage" id="toc-module-test-coverage" class="nav-link" data-scroll-target="#module-test-coverage"><span class="header-section-number">17.10</span> Module test coverage</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">17.11</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_modules.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +726,851 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers testing Shiny for Python modules — the <code>ui</code> and <code>server</code> components of a module — using <code>shiny</code>’s test client and <code>pytest</code> fixtures.</p>
+<p>In the <a href="./test_tools.html">Test Tools</a> chapter, we moved shared setup into <code>tests/conftest.py</code>, added a test data file, captured log records with <code>caplog</code>, and stored snapshots with <code>syrupy</code>. Every test so far calls a plain function: <code>scatter_plot()</code>, <code>load_movies()</code>, <code>configure_logging()</code>, or <code>text_logo()</code>. None of them runs a module server. That gap is how the <code>KeyError: 'x'</code> from the <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter slipped past the unit tests on <code>14_test-suite</code>.</p>
+<div id="co_box_comparison_to_r_test_modules" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R module tests</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/test_modules.html">Testing modules</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know <code>sap</code> tests two module servers with <code>testServer()</code>: the value <code>mod_var_input_server()</code> returns, and the <code>inputs()</code> reactive and plot output inside <code>mod_scatter_display_server()</code>.</p>
+<p><code>pyap</code> tests all three module servers and the full app with <code>test_server()</code> from <code>shiny.testserver</code>. The calls line up like this:</p>
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>R</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>testServer(mod_var_input_server, expr = {...})</code></td>
+<td><code>with test_server(wrapper_server) as ts:</code></td>
+</tr>
+<tr class="even">
+<td><code>session$setInputs(x = "runtime")</code></td>
+<td><code>ts.make_scope("vars").set_inputs(x="runtime")</code></td>
+</tr>
+<tr class="odd">
+<td><code>session$returned()</code></td>
+<td><code>export_test_values(returned=...)</code> and <code>ts.get_export("returned")</code></td>
+</tr>
+<tr class="even">
+<td><code>session$flushReact()</code></td>
+<td>not needed: <code>set_inputs()</code> flushes</td>
+</tr>
+<tr class="odd">
+<td><code>args = list(var_inputs = reactive(list(...)))</code></td>
+<td>a wrapper server that passes <code>reactive.value(...)</code> or a function</td>
+</tr>
+<tr class="even">
+<td><code>names(output$scatterplot)</code></td>
+<td><code>ts.get_output("plot-scatterplot").value</code></td>
+</tr>
+<tr class="odd">
+<td><code>test_logger()</code></td>
+<td>the <code>pyap_log</code> fixture (<code>caplog</code>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The chapter uses one branch, <code>17_test-modules</code>, which builds on the last branch from <a href="./test_tools.html">Test Tools</a>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B164("&lt;strong&gt;16.4_test-snapshots&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;syrupy&lt;/code&gt; snapshots")
+    B17("&lt;strong&gt;17_test-modules&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;test_server()&lt;/code&gt; tests")
+    B18("&lt;strong&gt;18_test-system&lt;/strong&gt;&lt;br/&gt;next chapter")
+
+    B164 --&gt; B17 --&gt; B18
+
+    style B164 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B17 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B18 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Check out the branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 17_test-modules</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The branch adds four test files and two fixtures, and it raises the lower bound on <code>shiny</code>. The diff against <code>16.4_test-snapshots</code> is below:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--stat</span> 16.4_test-snapshots 17_test-modules</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a> README.md                         |  1 +</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a> pyproject.toml                    |  2 +-</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a> tests/conftest.py                 | 12 +++++++</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a> tests/specs.md                    |  4 +--</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a> tests/test_app.py                 | 44 +++++++++++++++++++++++</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a> tests/test_mod_aes_input.py       | 65 +++++++++++++++++++++++++++++++++</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a> tests/test_mod_scatter_display.py | 75 +++++++++++++++++++++++++++++++++++++++</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a> tests/test_mod_var_input.py       | 55 ++++++++++++++++++++++++++++</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a> uv.lock                           |  2 +-</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a> 9 files changed, 256 insertions(+), 4 deletions(-)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="requiring-shiny-1.8.0" class="level2" data-number="17.1">
+<h2 data-number="17.1" class="anchored" data-anchor-id="requiring-shiny-1.8.0"><span class="header-section-number">17.1</span> Requiring shiny 1.8.0</h2>
+<p><code>shiny.testserver</code> arrived in shiny 1.8.0. In the <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter, we used it in scratch scripts and relied on <code>uv.lock</code> to pin 1.8.0. Now the test suite depends on it, so the requirement belongs in <code>pyproject.toml</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="st">"shiny&gt;=1.8.0"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The lock file already pinned 1.8.0, so only the specifier changed (one line in <code>pyproject.toml</code> and one in <code>uv.lock</code>):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">dependencies</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"matplotlib&gt;=3.8.0"</span><span class="op">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pandas&gt;=2.1.0"</span><span class="op">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"shiny&gt;=1.8.0"</span><span class="op">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>shiny</code> stays in <code>[project.dependencies]</code> because the app needs it to run. <code>pytest</code> and <code>syrupy</code> stay in the <code>dev</code> group, and this branch adds no new test tools.</p>
+</section>
+<section id="where-module-tests-fit" class="level2" data-number="17.2">
+<h2 data-number="17.2" class="anchored" data-anchor-id="where-module-tests-fit"><span class="header-section-number">17.2</span> Where module tests fit</h2>
+<p>The unit tests in <code>tests/test_utils.py</code> check that <code>scatter_plot()</code> draws the right figure from the arguments it gets. They can’t check that the display module passes the right arguments. On <code>14_test-suite</code>, the display module read <code>aes_vals["x"]</code> instead of <code>aes_vals["title"]</code>, and every unit test passed while the app showed an error.</p>
+<p>Module tests close that gap. They run a module server in a real (but in memory) Shiny session, set its inputs, and read what it returns or renders. The diagram below shows the layers of tests in <code>pyap</code> and where this chapter sits:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Unit["&lt;strong&gt;Unit tests&lt;/strong&gt;"]
+        U1("&lt;code&gt;scatter_plot()&lt;/code&gt;, &lt;code&gt;load_movies()&lt;/code&gt;&lt;br/&gt;plain function calls")
+    end
+    subgraph Mod["&lt;strong&gt;Module tests&lt;/strong&gt;"]
+        M1("&lt;code&gt;var_input_server()&lt;/code&gt;&lt;br/&gt;&lt;code&gt;aes_input_server()&lt;/code&gt;&lt;br/&gt;&lt;code&gt;scatter_display_server()&lt;/code&gt;")
+    end
+    subgraph Smoke["&lt;strong&gt;App smoke tests&lt;/strong&gt;"]
+        S1("&lt;code&gt;test_server(create_app())&lt;/code&gt;")
+    end
+    subgraph Sys["&lt;strong&gt;System tests&lt;/strong&gt;"]
+        P1("Playwright in a browser&lt;br/&gt;next chapter")
+    end
+
+    Unit --&gt;|"wider reach"| Mod
+    Mod --&gt;|"wider reach"| Smoke
+    Smoke --&gt;|"wider reach"| Sys
+
+    style Unit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Mod fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Smoke fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Sys fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style U1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style M1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style S1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style P1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The layers of tests in pyap</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Each layer runs more of the app than the one before it. Module tests and smoke tests run in the same Python process as <code>pytest</code>, so they stay fast and need no browser. The R book calls these integration tests, because they check that the pieces work together.</p>
+</section>
+<section id="the-wrapper-server" class="level2" data-number="17.3">
+<h2 data-number="17.3" class="anchored" data-anchor-id="the-wrapper-server"><span class="header-section-number">17.3</span> The wrapper server</h2>
+<p>A module server can’t run on its own. It needs an id, and Shiny’s <code>@module.server</code> decorator needs a session to attach that id to. <code>test_server()</code> provides the session, but it expects an app or a server function with the usual <code>input</code>, <code>output</code>, and <code>session</code> arguments. So each module test starts with a small server function that calls the module the same way <code>app_server()</code> does.</p>
+<p>The top of <code>tests/test_mod_var_input.py</code> is below:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_var_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="tests/test_mod_var_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Tests for `var_input_server()`, run with `shiny.testserver.test_server()`."""</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> Inputs, Outputs, Session</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testmode <span class="im">import</span> export_test_values</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testserver <span class="im">import</span> test_server</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_server</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> wrapper_server(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Call the module as the app does and export the reactive it returns."""</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    export_test_values(returned<span class="op">=</span>var_input_server(<span class="st">"vars"</span>))</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ts():</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""A new session for each test, so inputs do not leak between tests."""</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(wrapper_server) <span class="im">as</span> session:</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">yield</span> session</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>var_input_server()</code> renders nothing. It returns a <code>reactive.calc</code>, and a calc with no output has no value a test can read. <code>export_test_values()</code> from <code>shiny.testmode</code> registers the calc under a name (<code>returned</code>), and <code>ts.get_export("returned")</code> reads it back. Outside a test session, <code>export_test_values()</code> does nothing.</p>
+<p>The <code>ts</code> fixture enters <code>test_server()</code> with <code>with</code> and yields the session. The fixture has the default function scope, so each test gets a new session. A session remembers every input we set, and a shared one would let one test’s inputs change the next test’s result.</p>
+<p>The diagram below follows one test through the wrapper:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Fix(["&lt;code&gt;ts&lt;/code&gt; fixture&lt;br/&gt;&lt;code&gt;with test_server(wrapper_server)&lt;/code&gt;"])
+    subgraph Wrap["&lt;strong&gt;wrapper_server()&lt;/strong&gt;"]
+        Srv("&lt;code&gt;var_input_server('vars')&lt;/code&gt;")
+        Calc("returned &lt;code&gt;reactive.calc&lt;/code&gt;")
+        Exp("&lt;code&gt;export_test_values(returned=...)&lt;/code&gt;")
+        Srv --&gt; Calc --&gt; Exp
+    end
+    Set[/"&lt;code&gt;ts.make_scope('vars').set_inputs(...)&lt;/code&gt;"/]
+    Get[\"&lt;code&gt;ts.get_export('returned')&lt;/code&gt;"\]
+
+    Fix --&gt;|"i. start a session"| Srv
+    Set --&gt;|"ii. set inputs and flush"| Srv
+    Exp --&gt;|"iii. read the value"| Get
+
+    style Wrap fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Fix fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Srv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Calc fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Exp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Set fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Get fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> How a test reads the value a module returns</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="testing-returned-values" class="level2" data-number="17.4">
+<h2 data-number="17.4" class="anchored" data-anchor-id="testing-returned-values"><span class="header-section-number">17.4</span> Testing returned values</h2>
+<p>The first two tests in <code>tests/test_mod_var_input.py</code> check the dict that <code>var_input_server()</code> returns. Both carry the <code>spec</code> marker from the <a href="./test_specs.html">Test Specifications</a> chapter, because S2 is about the variables on the plot:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_var_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="tests/test_mod_var_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S2"</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_var_input_server_returns_the_selected_variables(ts):</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    ts.make_scope(<span class="st">"vars"</span>).set_inputs(x<span class="op">=</span><span class="st">"runtime"</span>, y<span class="op">=</span><span class="st">"imdb_rating"</span>, z<span class="op">=</span><span class="st">"genre"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ts.get_export(<span class="st">"returned"</span>) <span class="op">==</span> {</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"x"</span>: <span class="st">"runtime"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"y"</span>: <span class="st">"imdb_rating"</span>,</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"z"</span>: <span class="st">"genre"</span>,</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S2"</span>)</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_var_input_server_follows_a_changed_input(ts):</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    scope <span class="op">=</span> ts.make_scope(<span class="st">"vars"</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(x<span class="op">=</span><span class="st">"runtime"</span>, y<span class="op">=</span><span class="st">"imdb_rating"</span>, z<span class="op">=</span><span class="st">"genre"</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(y<span class="op">=</span><span class="st">"audience_score"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ts.get_export(<span class="st">"returned"</span>).value[<span class="st">"y"</span>] <span class="op">==</span> <span class="st">"audience_score"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The wrapper called the module with the id <code>vars</code>, so the inputs live in the session as <code>vars-x</code>, <code>vars-y</code>, and <code>vars-z</code>. <code>ts.make_scope("vars")</code> gives us the module’s view of the session, and its <code>set_inputs()</code> takes the bare ids (<code>x</code>, <code>y</code>, <code>z</code>). <code>set_inputs()</code> also flushes the reactive graph before it returns, so there’s no need for an R style <code>flushReact()</code> call.</p>
+<p>The two assertions read the export in two ways. <code>get_export()</code> returns a <code>TestServerValue</code>, which compares equal to the value it holds, so the first test compares it to a dict. The second test needs one key, so it reads <code>.value</code> first.</p>
+<div id="co_box_test_server_value" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-caution no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><span style="font-weight: bold; font-size: 1.05em;">Read .value before indexing</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>ts.get_export("returned")["y"]</code> doesn’t read the <code>y</code> key of the dict. Indexing a <code>TestServerValue</code> reads its own fields (<code>name</code>, <code>status</code>, and <code>value</code>). Use <code>ts.get_export("returned").value["y"]</code>.</p>
+<p>Set the inputs before reading an export, too. Before the first <code>set_inputs()</code>, the calc has no inputs and its status is <code>error</code>, not an empty dict.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>I checked what the exports hold with a scratch script (not committed) before writing these assertions. It follows the same steps as the <code>ts_12_1.py</code> script from <a href="./debug_apps.html">Debugging Shiny Apps</a>, and prints the raw values for both input modules:</p>
+<div id="150a8335" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>show/hide explore_17.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib<span class="op">;</span> matplotlib.use(<span class="st">"Agg"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> Inputs, Outputs, Session, reactive</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testmode <span class="im">import</span> export_test_values</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testserver <span class="im">import</span> test_server</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.datasets <span class="im">import</span> load_movies</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_server</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_aes_input <span class="im">import</span> aes_input_server</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_scatter_display <span class="im">import</span> scatter_display_server</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> w1(<span class="bu">input</span>: Inputs, output: Outputs, session: Session):</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    export_test_values(vals<span class="op">=</span>var_input_server(<span class="st">"vars"</span>))</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(w1) <span class="im">as</span> ts:</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> ts.get_export(<span class="st">"vals"</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"var before:"</span>, v.status, v.value <span class="cf">if</span> v.status<span class="op">==</span><span class="st">"ok"</span> <span class="cf">else</span> <span class="va">None</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    ts.make_scope(<span class="st">"vars"</span>).set_inputs(x<span class="op">=</span><span class="st">"runtime"</span>, y<span class="op">=</span><span class="st">"imdb_rating"</span>, z<span class="op">=</span><span class="st">"genre"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"var after:"</span>, ts.get_export(<span class="st">"vals"</span>).status, ts.get_export(<span class="st">"vals"</span>).value)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> w2(<span class="bu">input</span>: Inputs, output: Outputs, session: Session):</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    export_test_values(vals<span class="op">=</span>aes_input_server(<span class="st">"aes"</span>))</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(w2) <span class="im">as</span> ts:</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> ts.get_export(<span class="st">"vals"</span>)<span class="op">;</span> <span class="bu">print</span>(<span class="st">"aes before:"</span>, v.status)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    sc <span class="op">=</span> ts.make_scope(<span class="st">"aes"</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    sc.set_inputs(alpha<span class="op">=</span><span class="fl">0.7</span>, size<span class="op">=</span><span class="dv">4</span>, x<span class="op">=</span><span class="st">"first plot"</span>, update_plot_title<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes 1:"</span>, ts.get_export(<span class="st">"vals"</span>).value)</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    sc.set_inputs(x<span class="op">=</span><span class="st">"second plot"</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes 2 (no click):"</span>, ts.get_export(<span class="st">"vals"</span>).value)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    sc.set_inputs(update_plot_title<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes 3 (click):"</span>, ts.get_export(<span class="st">"vals"</span>).value)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    sc.set_inputs(x<span class="op">=</span><span class="st">""</span>)</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    sc.set_inputs(update_plot_title<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes 4 (empty title click):"</span>, ts.get_export(<span class="st">"vals"</span>).value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python explore_17.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>var before: error None</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>var after: ok {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>aes before: error</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>aes 1: {'alpha': 0.7, 'size': 4, 'title': 'First Plot'}</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>aes 2 (no click): {'alpha': 0.7, 'size': 4, 'title': 'First Plot'}</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>aes 3 (click): {'alpha': 0.7, 'size': 4, 'title': 'Second Plot'}</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>aes 4 (empty title click): {'alpha': 0.7, 'size': 4, 'title': ''}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The first line is the <code>error</code> status from the callout above. The <code>aes</code> lines show the behavior the next section tests: typing a new title changes nothing until the button input changes.</p>
+<section id="testing-a-log-message" class="level3" data-number="17.4.1">
+<h3 data-number="17.4.1" class="anchored" data-anchor-id="testing-a-log-message"><span class="header-section-number">17.4.1</span> Testing a log message</h3>
+<p>The third test in the file checks the <code>DEBUG</code> record <code>var_input_server()</code> writes when the selection changes. It uses the <code>pyap_log</code> fixture from <a href="./test_tools.html">Test Tools</a>, which captures every <code>pyap</code> logger from <code>DEBUG</code> up:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_var_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="tests/test_mod_var_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_var_input_server_logs_the_selection(ts, pyap_log):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    ts.make_scope(<span class="st">"vars"</span>).set_inputs(x<span class="op">=</span><span class="st">"runtime"</span>, y<span class="op">=</span><span class="st">"imdb_rating"</span>, z<span class="op">=</span><span class="st">"genre"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    logged <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> pyap_log.records <span class="cf">if</span> r.name <span class="op">==</span> <span class="st">"pyap.mod_var_input"</span>]</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> logged[<span class="op">-</span><span class="dv">1</span>].levelno <span class="op">==</span> logging.DEBUG</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> (</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        logged[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        .getMessage()</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        .startswith(<span class="st">"Variables: x=runtime, y=imdb_rating, z=genre (session "</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The message ends with the session id, which changes on every run. <code>startswith()</code> checks the part we control and ignores the id.</p>
+</section>
+</section>
+<section id="testing-the-title-button" class="level2" data-number="17.5">
+<h2 data-number="17.5" class="anchored" data-anchor-id="testing-the-title-button"><span class="header-section-number">17.5</span> Testing the title button</h2>
+<p><code>aes_input_server()</code> returns <code>alpha</code>, <code>size</code>, and <code>title</code>. The title comes from a text box with the id <code>x</code>, but it only changes when the <code>update_plot_title</code> button is clicked. The tests in <code>tests/test_mod_aes_input.py</code> use the same wrapper and fixture, with the module id <code>aes</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_aes_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="tests/test_mod_aes_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> wrapper_server(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Call the module as the app does and export the reactive it returns."""</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    export_test_values(returned<span class="op">=</span>aes_input_server(<span class="st">"aes"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The first test sets every input once and checks the dict. The module returns the title in title case, so <code>"movie scores"</code> comes back as <code>"Movie Scores"</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_aes_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="tests/test_mod_aes_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S3"</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_aes_input_server_returns_alpha_size_and_title(ts):</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    ts.make_scope(<span class="st">"aes"</span>).set_inputs(</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        alpha<span class="op">=</span><span class="fl">0.7</span>, size<span class="op">=</span><span class="dv">4</span>, x<span class="op">=</span><span class="st">"movie scores"</span>, update_plot_title<span class="op">=</span><span class="dv">1</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ts.get_export(<span class="st">"returned"</span>) <span class="op">==</span> {</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"alpha"</span>: <span class="fl">0.7</span>,</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"size"</span>: <span class="dv">4</span>,</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"title"</span>: <span class="st">"Movie Scores"</span>,</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    }</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A click is just a new value for the button input. An action button counts its clicks, so <code>update_plot_title=1</code> is the first click and <code>update_plot_title=2</code> is the second. The diagram below shows the three steps the next test takes:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    S1("i. &lt;code&gt;x='first plot'&lt;/code&gt;&lt;br/&gt;&lt;code&gt;update_plot_title=1&lt;/code&gt;")
+    T1[\"&lt;code&gt;title&lt;/code&gt;: 'First Plot'"\]
+    S2("ii. &lt;code&gt;x='second plot'&lt;/code&gt;&lt;br/&gt;no click")
+    T2[\"&lt;code&gt;title&lt;/code&gt;: 'First Plot'"\]
+    S3("iii. &lt;code&gt;update_plot_title=2&lt;/code&gt;")
+    T3[\"&lt;code&gt;title&lt;/code&gt;: 'Second Plot'"\]
+
+    S1 --&gt; T1 --&gt; S2 --&gt; T2 --&gt; S3 --&gt; T3
+
+    style S1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style S2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style S3 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style T1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style T2 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style T3 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The title changes only when the button input changes</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Each step in the diagram is one <code>set_inputs()</code> call followed by an assertion:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_aes_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14" data-filename="tests/test_mod_aes_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S3"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_aes_input_server_title_changes_only_on_button_click(ts):</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    scope <span class="op">=</span> ts.make_scope(<span class="st">"aes"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(alpha<span class="op">=</span><span class="fl">0.7</span>, size<span class="op">=</span><span class="dv">4</span>, x<span class="op">=</span><span class="st">"first plot"</span>, update_plot_title<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ts.get_export(<span class="st">"returned"</span>).value[<span class="st">"title"</span>] <span class="op">==</span> <span class="st">"First Plot"</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(x<span class="op">=</span><span class="st">"second plot"</span>)  <span class="co"># typing does not change the title</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ts.get_export(<span class="st">"returned"</span>).value[<span class="st">"title"</span>] <span class="op">==</span> <span class="st">"First Plot"</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(update_plot_title<span class="op">=</span><span class="dv">2</span>)  <span class="co"># clicking the button does</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ts.get_export(<span class="st">"returned"</span>).value[<span class="st">"title"</span>] <span class="op">==</span> <span class="st">"Second Plot"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="values-the-sliders-never-send" class="level3" data-number="17.5.1">
+<h3 data-number="17.5.1" class="anchored" data-anchor-id="values-the-sliders-never-send"><span class="header-section-number">17.5.1</span> Values the sliders never send</h3>
+<p><code>aes_input_server()</code> logs a <code>WARNING</code> when <code>alpha</code> is outside 0 to 1, and an <code>ERROR</code> when <code>size</code> isn’t positive. In a browser, the sliders keep both values in range, so those branches never run. <code>set_inputs()</code> doesn’t go through the slider, though. It sets the value directly, so a test can send the values the UI never would:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_aes_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-filename="tests/test_mod_aes_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_aes_input_server_warns_when_alpha_is_out_of_range(ts, pyap_log):</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    ts.make_scope(<span class="st">"aes"</span>).set_inputs(alpha<span class="op">=</span><span class="fl">1.5</span>, size<span class="op">=</span><span class="dv">2</span>, x<span class="op">=</span><span class="st">""</span>, update_plot_title<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    warnings <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> pyap_log.records <span class="cf">if</span> r.levelno <span class="op">==</span> logging.WARNING]</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(warnings) <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> warnings[<span class="dv">0</span>].name <span class="op">==</span> <span class="st">"pyap.mod_aes_input"</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> warnings[<span class="dv">0</span>].getMessage().startswith(<span class="st">"alpha=1.5 is not in 0 to 1"</span>)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_aes_input_server_logs_an_error_when_size_is_not_positive(ts, pyap_log):</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    ts.make_scope(<span class="st">"aes"</span>).set_inputs(alpha<span class="op">=</span><span class="fl">0.5</span>, size<span class="op">=</span><span class="dv">0</span>, x<span class="op">=</span><span class="st">""</span>, update_plot_title<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    errors <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> pyap_log.records <span class="cf">if</span> r.levelno <span class="op">==</span> logging.ERROR]</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(errors) <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> errors[<span class="dv">0</span>].getMessage().startswith(<span class="st">"size=0 must be positive (session "</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>len(warnings) == 1</code> matters as much as the message. It confirms one <code>set_inputs()</code> call wrote one warning.</p>
+</section>
+</section>
+<section id="passing-reactive-inputs" class="level2" data-number="17.6">
+<h2 data-number="17.6" class="anchored" data-anchor-id="passing-reactive-inputs"><span class="header-section-number">17.6</span> Passing reactive inputs</h2>
+<p><code>scatter_display_server()</code> takes three arguments besides its id: the data frame and the two reactives from the input modules. A test could run both input modules to get those reactives, but then a bug in either one would fail the display test too. Instead, <code>tests/test_mod_scatter_display.py</code> passes stand ins: plain values we choose, wrapped so the module can call them.</p>
+<p>The values come from two new fixtures in <code>tests/conftest.py</code>. Each holds the dict an input module returns:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/conftest.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16" data-filename="tests/conftest.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> var_inputs() <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""What `var_input_server()` returns for the app's starting dropdowns."""</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"x"</span>: <span class="st">"critics_score"</span>, <span class="st">"y"</span>: <span class="st">"audience_score"</span>, <span class="st">"z"</span>: <span class="st">"mpaa_rating"</span>}</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.fixture</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> aes_inputs() <span class="op">-&gt;</span> <span class="bu">dict</span>:</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""What `aes_input_server()` returns for a plot with a title."""</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"alpha"</span>: <span class="fl">0.4</span>, <span class="st">"size"</span>: <span class="dv">2</span>, <span class="st">"title"</span>: <span class="st">"Movie Scores"</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The display module calls <code>var_inputs()</code> and <code>aes_inputs()</code>, so whatever we pass must be callable. The test file builds its server function with a small factory, <code>make_server()</code>, which wraps one dict in <code>reactive.value()</code> and the other in a <code>lambda</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="tests/test_mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> make_server(movies, var_inputs, aes_inputs):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Make a server function that runs the module with these stand-ins."""</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> server(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        scatter_display_server(</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">"plot"</span>,</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>            df<span class="op">=</span>movies,</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>            var_inputs<span class="op">=</span>reactive.value(var_inputs),</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>            aes_inputs<span class="op">=</span><span class="kw">lambda</span>: aes_inputs,</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> server</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Either form works. A <code>reactive.value()</code> returns its value when called, the same as a calc. A plain function does too. The module doesn’t care which kind of callable it gets. It only needs the call to return a dict with the right keys. The diagram below shows the wiring:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Fixtures["&lt;strong&gt;conftest.py&lt;/strong&gt;"]
+        Mv[("&lt;code&gt;movies&lt;/code&gt;")]
+        Vi("&lt;code&gt;var_inputs&lt;/code&gt; dict")
+        Ai("&lt;code&gt;aes_inputs&lt;/code&gt; dict")
+    end
+    subgraph Factory["&lt;strong&gt;make_server()&lt;/strong&gt;"]
+        RV("&lt;code&gt;reactive.value(var_inputs)&lt;/code&gt;")
+        Lm("&lt;code&gt;lambda: aes_inputs&lt;/code&gt;")
+        Disp("&lt;code&gt;scatter_display_server('plot', ...)&lt;/code&gt;")
+    end
+    Out[\"&lt;code&gt;plot-scatterplot&lt;/code&gt;&lt;br/&gt;status, value, error"\]
+
+    Mv --&gt;|"df"| Disp
+    Vi --&gt; RV
+    RV --&gt;|"var_inputs"| Disp
+    Ai --&gt; Lm
+    Lm --&gt;|"aes_inputs"| Disp
+    Disp --&gt; Out
+
+    style Fixtures fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Factory fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Mv fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Vi fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Ai fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style RV fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Lm fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Disp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Out fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> Fixtures and stand ins feeding the display module</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="testing-the-plot-output" class="level3" data-number="17.6.1">
+<h3 data-number="17.6.1" class="anchored" data-anchor-id="testing-the-plot-output"><span class="header-section-number">17.6.1</span> Testing the plot output</h3>
+<p>The first display test runs the module with the fixture values and reads the plot output:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="tests/test_mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S2"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_display_server_renders_the_plot(movies, var_inputs, aes_inputs):</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    server <span class="op">=</span> make_server(movies, var_inputs, aes_inputs)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(server) <span class="im">as</span> ts:</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        plot <span class="op">=</span> ts.make_scope(<span class="st">"plot"</span>).get_output(<span class="st">"scatterplot"</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> plot.status <span class="op">==</span> <span class="st">"ok"</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> {<span class="st">"src"</span>, <span class="st">"width"</span>, <span class="st">"height"</span>} <span class="op">&lt;=</span> <span class="bu">set</span>(plot.value)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> plot.value[<span class="st">"src"</span>].startswith(<span class="st">"data:image/png;base64,"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>render.plot</code> works inside <code>test_server()</code>, but the value it gives back isn’t a matplotlib <code>Figure</code>. It’s the dict the browser would get: an image encoded in <code>src</code>, plus <code>width</code>, <code>height</code>, and <code>coordmap</code>. The test checks the status, the keys, and that <code>src</code> holds a PNG. That’s the same check the R chapter makes with <code>names(output$scatterplot)</code>.</p>
+<div id="co_box_test_figure_in_utility" class="cell" data-execution_count="4">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Test the figure in the utility</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Don’t decode the PNG in <code>src</code> to check the axis labels or the legend. <code>tests/test_utils.py</code> already checks the <code>Figure</code> that <code>scatter_plot()</code> returns. The module test only needs to confirm the module called it with the right inputs and rendered something.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="testing-the-error-path" class="level3" data-number="17.6.2">
+<h3 data-number="17.6.2" class="anchored" data-anchor-id="testing-the-error-path"><span class="header-section-number">17.6.2</span> Testing the error path</h3>
+<p>The display module catches a <code>KeyError</code> or <code>ValueError</code>, logs it, and raises a <code>SafeException</code> with a short message for the user. The next test sends a column that doesn’t exist (<code>"nope"</code>) and checks all three parts:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="tests/test_mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_display_server_reports_a_bad_column(</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    movies, var_inputs, aes_inputs, pyap_log</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>):</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    server <span class="op">=</span> make_server(movies, {<span class="op">**</span>var_inputs, <span class="st">"x"</span>: <span class="st">"nope"</span>}, aes_inputs)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(server) <span class="im">as</span> ts:</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>        plot <span class="op">=</span> ts.get_output(<span class="st">"plot-scatterplot"</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> plot.status <span class="op">==</span> <span class="st">"error"</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> plot.error <span class="op">==</span> (</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>            <span class="st">"The scatter plot could not be drawn. See the log for details."</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> <span class="kw">not</span> ts.is_ok</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    (record,) <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> pyap_log.records <span class="cf">if</span> r.levelno <span class="op">==</span> logging.ERROR]</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> record.name <span class="op">==</span> <span class="st">"pyap.mod_scatter_display"</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> record.exc_info[<span class="dv">0</span>] <span class="kw">is</span> <span class="pp">KeyError</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="st">"nope"</span> <span class="kw">in</span> <span class="bu">str</span>(record.exc_info[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This test reads the output with the full id, <code>plot-scatterplot</code>, instead of <code>make_scope("plot")</code>. Both reach the same output. Inside the <code>with</code> block, <code>.status</code> and <code>.error</code> check what the user sees, and <code>ts.is_ok</code> confirms the session has an output in error.</p>
+<p>The log checks come after the block. <code>(record,) = [...]</code> unpacks a list that must hold exactly one <code>ERROR</code> record, so a second error fails the test. <code>record.exc_info</code> holds the exception that <code>logger.exception()</code> logged, which is the <code>KeyError</code> behind the user’s message.</p>
+</section>
+<section id="testing-the-key-that-broke-the-app" class="level3" data-number="17.6.3">
+<h3 data-number="17.6.3" class="anchored" data-anchor-id="testing-the-key-that-broke-the-app"><span class="header-section-number">17.6.3</span> Testing the key that broke the app</h3>
+<p>The last display test is the one that guards against the bug from <a href="./debug_apps.html">Debugging Shiny Apps</a>. It removes the <code>title</code> key from the aesthetics and checks that the module fails on exactly that key:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="tests/test_mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S3"</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_display_server_needs_the_aesthetics_title(</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    movies, var_inputs, aes_inputs, pyap_log</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>):</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""The title key is `title`: reading `x` (the 12.2 bug) fails this test."""</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    no_title <span class="op">=</span> {k: v <span class="cf">for</span> k, v <span class="kw">in</span> aes_inputs.items() <span class="cf">if</span> k <span class="op">!=</span> <span class="st">"title"</span>}</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    server <span class="op">=</span> make_server(movies, var_inputs, no_title)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(server) <span class="im">as</span> ts:</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> ts.get_output(<span class="st">"plot-scatterplot"</span>).status <span class="op">==</span> <span class="st">"error"</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    (record,) <span class="op">=</span> [r <span class="cf">for</span> r <span class="kw">in</span> pyap_log.records <span class="cf">if</span> r.levelno <span class="op">==</span> logging.ERROR]</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">str</span>(record.exc_info[<span class="dv">1</span>]) <span class="op">==</span> <span class="st">"'title'"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If the module reads <code>title</code>, removing it raises <code>KeyError: 'title'</code> and the test passes. If the module reads any other key, the error names that key and the test fails. We’ll put the bug back below to watch it happen.</p>
+</section>
+</section>
+<section id="smoke-tests-for-create_app" class="level2" data-number="17.7">
+<h2 data-number="17.7" class="anchored" data-anchor-id="smoke-tests-for-create_app"><span class="header-section-number">17.7</span> Smoke tests for <code>create_app()</code></h2>
+<p>The module tests check each module alone. A smoke test is a quick check that the whole app starts and draws a plot, without testing the details. <code>tests/test_app.py</code> passes <code>create_app()</code> straight to <code>test_server()</code>, so the modules run with the same wiring as the real app:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="tests/test_app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Smoke tests for `create_app()`: the modules wired together as the app runs."""</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testserver <span class="im">import</span> test_server</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> create_app</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>INPUTS <span class="op">=</span> {</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"vars-x"</span>: <span class="st">"critics_score"</span>,</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"vars-y"</span>: <span class="st">"audience_score"</span>,</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"vars-z"</span>: <span class="st">"mpaa_rating"</span>,</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"aes-alpha"</span>: <span class="fl">0.5</span>,</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"aes-size"</span>: <span class="dv">3</span>,</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"aes-x"</span>: <span class="st">"movie scores"</span>,</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"aes-update_plot_title"</span>: <span class="dv">1</span>,</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_create_app_returns_an_app():</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">isinstance</span>(create_app(), App)</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S2"</span>)</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_app_renders_the_plot_from_the_inputs():</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(create_app()) <span class="im">as</span> ts:</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>        ts.set_inputs(<span class="op">**</span>INPUTS)</span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> ts.is_ok</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> ts.get_output(<span class="st">"plot-scatterplot"</span>).status <span class="op">==</span> <span class="st">"ok"</span></span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_app_plot_is_silent_until_the_inputs_are_set():</span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(create_app()) <span class="im">as</span> ts:</span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> ts.get_output(<span class="st">"plot-scatterplot"</span>).status <span class="op">==</span> <span class="st">"silent"</span></span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_app_logs_the_start_and_end_of_a_session(pyap_log):</span>
+<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> test_server(create_app()):</span>
+<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a>        <span class="cf">pass</span></span>
+<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a>    messages <span class="op">=</span> [r.getMessage() <span class="cf">for</span> r <span class="kw">in</span> pyap_log.records <span class="cf">if</span> r.name <span class="op">==</span> <span class="st">"pyap.app"</span>]</span>
+<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">any</span>(m.startswith(<span class="st">"Session "</span>) <span class="kw">and</span> m.endswith(<span class="st">" started"</span>) <span class="cf">for</span> m <span class="kw">in</span> messages)</span>
+<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">any</span>(m.startswith(<span class="st">"Session "</span>) <span class="kw">and</span> m.endswith(<span class="st">" ended"</span>) <span class="cf">for</span> m <span class="kw">in</span> messages)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>From outside a module, there’s no scope to lean on, so <code>INPUTS</code> uses the full ids. The title text box shows why that matters: <code>aes-x</code> and <code>vars-x</code> are both <code>x</code> inside their modules. The diagram below compares the two ways to name an input:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Inside["&lt;strong&gt;Module test&lt;/strong&gt;"]
+        Sc("&lt;code&gt;ts.make_scope('aes')&lt;/code&gt;")
+        Bare("&lt;code&gt;set_inputs(x='movie scores')&lt;/code&gt;&lt;br/&gt;bare id")
+        Sc --&gt; Bare
+    end
+    subgraph Outside["&lt;strong&gt;App smoke test&lt;/strong&gt;"]
+        Full("&lt;code&gt;ts.set_inputs()&lt;/code&gt; with &lt;code&gt;INPUTS&lt;/code&gt;&lt;br/&gt;&lt;code&gt;'aes-x': 'movie scores'&lt;/code&gt;")
+    end
+    Sess[("session input&lt;br/&gt;&lt;code&gt;aes-x&lt;/code&gt;")]
+
+    Bare --&gt;|"prefix added"| Sess
+    Full --&gt;|"full id"| Sess
+
+    style Inside fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Outside fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Sc fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Bare fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Full fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Sess fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> Bare ids in a module test, full ids in an app test</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The third smoke test checks the plot before any input exists. <code>test_server()</code> starts a session with no inputs, and the plot reports <code>silent</code> rather than <code>error</code>. The last test checks the <code>Session ... started</code> and <code>Session ... ended</code> records that <code>app_server()</code> writes. Leaving the <code>with</code> block ends the session, so both records are there when the assertions run.</p>
+</section>
+<section id="running-the-module-tests" class="level2" data-number="17.8">
+<h2 data-number="17.8" class="anchored" data-anchor-id="running-the-module-tests"><span class="header-section-number">17.8</span> Running the module tests</h2>
+<p>We can run the four new files on their own by naming them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-v</span> tests/test_mod_var_input.py tests/test_mod_aes_input.py tests/test_mod_scatter_display.py tests/test_app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>cachedir: .pytest_cache</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>collecting ... collected 14 items</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>tests/test_mod_var_input.py::test_var_input_server_returns_the_selected_variables PASSED [  7%]</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>tests/test_mod_var_input.py::test_var_input_server_follows_a_changed_input PASSED [ 14%]</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>tests/test_mod_var_input.py::test_var_input_server_logs_the_selection PASSED [ 21%]</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>tests/test_mod_aes_input.py::test_aes_input_server_returns_alpha_size_and_title PASSED [ 28%]</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>tests/test_mod_aes_input.py::test_aes_input_server_title_changes_only_on_button_click PASSED [ 35%]</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>tests/test_mod_aes_input.py::test_aes_input_server_warns_when_alpha_is_out_of_range PASSED [ 42%]</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>tests/test_mod_aes_input.py::test_aes_input_server_logs_an_error_when_size_is_not_positive PASSED [ 50%]</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>tests/test_mod_scatter_display.py::test_scatter_display_server_renders_the_plot PASSED [ 57%]</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>tests/test_mod_scatter_display.py::test_scatter_display_server_reports_a_bad_column PASSED [ 64%]</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>tests/test_mod_scatter_display.py::test_scatter_display_server_needs_the_aesthetics_title PASSED [ 71%]</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>tests/test_app.py::test_create_app_returns_an_app PASSED                 [ 78%]</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>tests/test_app.py::test_app_renders_the_plot_from_the_inputs PASSED      [ 85%]</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>tests/test_app.py::test_app_plot_is_silent_until_the_inputs_are_set PASSED [ 92%]</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>tests/test_app.py::test_app_logs_the_start_and_end_of_a_session PASSED   [100%]</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>============================== 14 passed in 1.43s ==============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>All 14 pass in under two seconds, with no browser. A plain <code>uv run pytest</code> still runs everything in one command: the tests in <code>tests/</code> and the doctests in <code>src/</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-q</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>....................................................                     [100%]</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>--------------------------- snapshot report summary ----------------------------</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>2 snapshots passed.</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>52 passed in 2.60s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Seven of the new tests carry a <code>spec</code> marker (four for S2 and three for S3). The branch adds their node ids to the traceability matrix in <code>tests/specs.md</code>, so <code>uv run pytest -m spec --collect-only -q</code> lists them with the older tests.</p>
+</section>
+<section id="catching-the-bug" class="level2" data-number="17.9">
+<h2 data-number="17.9" class="anchored" data-anchor-id="catching-the-bug"><span class="header-section-number">17.9</span> Catching the bug</h2>
+<p>The module tests were written to catch the <code>KeyError: 'x'</code> that the unit tests missed. To check that they do, I put the bug from <code>12.2_mod-comms</code> back into <code>src/pyap/mod_scatter_display.py</code> for one run:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="st">-                title=aes_vals["title"],</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="va">+                title=aes_vals["x"],</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-q</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The run is long, because each failure prints the traceback and the captured log. The first and last lines are below:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>.F................FFF...............................                     [100%]</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>=========================== short test summary info ============================</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>FAILED tests/test_app.py::test_app_renders_the_plot_from_the_inputs - assert ...</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_renders_the_plot</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_reports_a_bad_column</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_needs_the_aesthetics_title</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>4 failed, 48 passed in 2.24s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Four tests fail, and every <code>scatter_plot()</code> unit test still passes. The smoke test fails at <code>assert ts.is_ok</code>, and the render test sees <code>error</code> where it expects <code>ok</code>. The failure in the title test names the bug directly:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>        (record,) = [r for r in pyap_log.records if r.levelno == logging.ERROR]</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>&gt;       assert str(record.exc_info[1]) == "'title'"</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>E       assert "'x'" == "'title'"</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>E</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>E         - 'title'</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>E         + 'x'</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>tests/test_mod_scatter_display.py:75: AssertionError</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The module failed on <code>'x'</code>, not <code>'title'</code>. The bad column test fails for the same reason. Python evaluates <code>aes_vals["x"]</code> while it builds the arguments, before <code>scatter_plot()</code> ever sees the bad column, so the logged error names <code>'x'</code> instead of <code>"nope"</code>. With the fix back in place, the suite returns to 52 passed.</p>
+</section>
+<section id="module-test-coverage" class="level2" data-number="17.10">
+<h2 data-number="17.10" class="anchored" data-anchor-id="module-test-coverage"><span class="header-section-number">17.10</span> Module test coverage</h2>
+<p>Coverage shows which lines of <code>pyap</code> the tests ran. <code>pytest-cov</code> isn’t part of the project, so <code>uv run --with</code> adds it for one run without touching <code>pyproject.toml</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--with</span> pytest-cov pytest <span class="at">-q</span> <span class="at">--cov</span><span class="op">=</span>pyap <span class="at">--cov-report</span><span class="op">=</span>term-missing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The end of the output is below:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>================================ tests coverage ================================</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>______________ coverage: platform darwin, python 3.12.16-final-0 _______________</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>Name                              Stmts   Miss  Cover   Missing</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>---------------------------------------------------------------</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>src/pyap/__init__.py                  6      0   100%</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py                      34      6    82%   109-111, 196-198</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>src/pyap/datasets.py                 13      0   100%</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>src/pyap/logs.py                     28      0   100%</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>src/pyap/mod_aes_input.py            26      0   100%</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>src/pyap/mod_scatter_display.py      21      0   100%</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>src/pyap/mod_var_input.py            17      0   100%</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py                    25      0   100%</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>---------------------------------------------------------------</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>TOTAL                               170      6    96%</span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>--------------------------- snapshot report summary ----------------------------</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>2 snapshots passed.</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a>52 passed in 3.64s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>All three module files are at 100%, because <code>test_server()</code> runs their code in the same process as <code>pytest</code>. The six missed lines are both in <code>app.py</code>. Lines 109 to 111 are the <code>except</code> block in <code>app_server()</code>, which only runs if a module server fails to start. Lines 196 to 198 are the body of <code>run()</code>, which starts a real server and opens a browser.</p>
+<p>I’ve found it’s fine to leave <code>run()</code> uncovered. Its three lines hand the app to <code>shiny.run_app()</code>, and testing them means starting a real server. Coverage also has a limit worth keeping in mind: it counts the lines a test ran, not what the test checked. The 100% on <code>mod_scatter_display.py</code> says the title line ran. The assertion on <code>'title'</code> is what catches a wrong key.</p>
+</section>
+<section id="recap" class="level2" data-number="17.11">
+<h2 data-number="17.11" class="anchored" data-anchor-id="recap"><span class="header-section-number">17.11</span> Recap</h2>
+<p>This chapter turned the <code>test_server()</code> scripts from <a href="./debug_apps.html">Debugging Shiny Apps</a> into <code>pytest</code> tests:</p>
+<ol type="1">
+<li><code>17_test-modules</code> raises the requirement to <code>shiny&gt;=1.8.0</code> with <code>uv add</code>, because <code>shiny.testserver</code> arrived in that version.</li>
+<li>A module server runs inside a small wrapper server. A function scoped <code>ts</code> fixture enters <code>test_server()</code> with <code>with</code>, so each test gets a new session.</li>
+<li><code>export_test_values()</code> exposes the calc a module returns, and <code>ts.get_export()</code> reads it. The result compares equal to its value; use <code>.value</code> to read one key.</li>
+<li><code>ts.make_scope("vars")</code> sets inputs by bare id. From <code>create_app()</code>, the ids are full (<code>vars-x</code>, <code>aes-x</code>, <code>plot-scatterplot</code>). <code>set_inputs()</code> flushes the reactive graph, and it can send values the UI never would.</li>
+<li><code>scatter_display_server()</code> gets stand ins for its reactive arguments: <code>reactive.value()</code> and a plain function, filled from the <code>var_inputs</code> and <code>aes_inputs</code> fixtures.</li>
+<li><code>render.plot</code> returns the browser’s dict (<code>src</code>, <code>width</code>, <code>height</code>, <code>coordmap</code>), so the tests check <code>.status</code>, <code>.error</code>, and <code>ts.is_ok</code>. The <code>pyap_log</code> fixture checks the logged <code>KeyError</code>.</li>
+<li>Smoke tests run <code>create_app()</code> in <code>test_server()</code>. With the <code>aes_vals["x"]</code> bug put back, four tests fail and every unit test passes.</li>
+<li>The module files reach 100% coverage. Only the <code>except</code> block in <code>app_server()</code> and the body of <code>run()</code> stay uncovered.</li>
+</ol>
+<p>In the next chapter, <a href="./test_system.html">System Tests</a>, we’ll launch the app in a browser with Playwright and test it the way a user sees it.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://shiny.posit.co/py/docs/unit-testing.html">Unit testing</a> and the <a href="https://shiny.posit.co/py/api/testing/">testing API reference</a>: <code>test_server()</code>, the test session, and <code>export_test_values()</code>.</li>
+<li><a href="https://shiny.posit.co/py/docs/module-communication.html">Communication between modules</a>: passing reactives into and out of module servers.</li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">How to use fixtures</a>: fixture scope and <code>yield</code> fixtures in <code>pytest</code>.</li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/logging.html">How to manage logging</a>: the <code>caplog</code> fixture behind <code>pyap_log</code>.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +2154,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_modules.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_modules.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

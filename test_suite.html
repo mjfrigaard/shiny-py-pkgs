@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -52,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,30 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#what-changed-on-14_test-suite" id="toc-what-changed-on-14_test-suite" class="nav-link active" data-scroll-target="#what-changed-on-14_test-suite"><span class="header-section-number">14.1</span> What changed on <code>14_test-suite</code></a></li>
+  <li><a href="#adding-pytest-as-a-dev-dependency" id="toc-adding-pytest-as-a-dev-dependency" class="nav-link" data-scroll-target="#adding-pytest-as-a-dev-dependency"><span class="header-section-number">14.2</span> Adding <code>pytest</code> as a dev dependency</a></li>
+  <li><a href="#the-tests-folder" id="toc-the-tests-folder" class="nav-link" data-scroll-target="#the-tests-folder"><span class="header-section-number">14.3</span> The <code>tests/</code> folder</a></li>
+  <li><a href="#configuring-pytest" id="toc-configuring-pytest" class="nav-link" data-scroll-target="#configuring-pytest"><span class="header-section-number">14.4</span> Configuring <code>pytest</code></a></li>
+  <li><a href="#unit-tests-for-scatter_plot" id="toc-unit-tests-for-scatter_plot" class="nav-link" data-scroll-target="#unit-tests-for-scatter_plot"><span class="header-section-number">14.5</span> Unit tests for <code>scatter_plot()</code></a>
+  <ul>
+  <li><a href="#the-setup" id="toc-the-setup" class="nav-link" data-scroll-target="#the-setup"><span class="header-section-number">14.5.1</span> The setup</a></li>
+  <li><a href="#checking-the-figure" id="toc-checking-the-figure" class="nav-link" data-scroll-target="#checking-the-figure"><span class="header-section-number">14.5.2</span> Checking the figure</a></li>
+  <li><a href="#checking-an-error" id="toc-checking-an-error" class="nav-link" data-scroll-target="#checking-an-error"><span class="header-section-number">14.5.3</span> Checking an error</a></li>
+  </ul></li>
+  <li><a href="#running-the-tests" id="toc-running-the-tests" class="nav-link" data-scroll-target="#running-the-tests"><span class="header-section-number">14.6</span> Running the tests</a>
+  <ul>
+  <li><a href="#running-part-of-the-suite" id="toc-running-part-of-the-suite" class="nav-link" data-scroll-target="#running-part-of-the-suite"><span class="header-section-number">14.6.1</span> Running part of the suite</a></li>
+  <li><a href="#reading-a-failing-test" id="toc-reading-a-failing-test" class="nav-link" data-scroll-target="#reading-a-failing-test"><span class="header-section-number">14.6.2</span> Reading a failing test</a></li>
+  </ul></li>
+  <li><a href="#doctests-in-the-same-run" id="toc-doctests-in-the-same-run" class="nav-link" data-scroll-target="#doctests-in-the-same-run"><span class="header-section-number">14.7</span> Doctests in the same run</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">14.8</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_suite.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +721,722 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers setting up <code>pytest</code> for a Python app-package: directory layout, configuration in <code>pyproject.toml</code>, and running tests from the command line and inside an IDE.</p>
+<p>In the <a href="./logging.html">Logging</a> chapter, <code>pyap</code> started keeping a record of what it did. The <code>KeyError</code> in the display module showed up in <code>_logs/app.log</code> with its traceback. A log only helps after a bug has happened, though. Someone had to launch the app, and the plot had to fail first. Tests turn that order around: we write down once what the code should do, and one command checks it after every change.</p>
+<p>We’ve already run one kind of test. Since the <a href="./data.html">Data</a> chapter, we’ve checked the <code>&gt;&gt;&gt;</code> examples in our docstrings with <code>uv run --with pytest pytest --doctest-modules src</code>. That command borrows <code>pytest</code> for a single run and forgets it afterward. This chapter makes <a href="https://docs.pytest.org/en/stable/"><code>pytest</code></a> part of the project, and the first unit tests check <code>scatter_plot()</code>.</p>
+<div id="co_box_comparison_to_r_test_suite" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R test suites</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/test_suite.html">Test suite</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know <code>sap</code> sets up <code>testthat</code> with <code>usethis::use_testthat(3)</code>. Most of the R steps have a direct Python match:</p>
+<ul>
+<li><code>testthat</code> in <code>Suggests</code> becomes <code>pytest</code> in the <code>dev</code> dependency group (<code>uv add --dev pytest</code>)</li>
+<li><code>Config/testthat/edition: 3</code> becomes the <code>[tool.pytest.ini_options]</code> table in <code>pyproject.toml</code></li>
+<li><code>tests/testthat/</code> becomes <code>tests/</code>, and there’s no <code>testthat.R</code> runner file: <code>pytest</code> finds the tests on its own</li>
+<li><code>use_test("scatter_plot")</code> becomes a new file, <code>tests/test_utils.py</code>, named for the module it tests</li>
+<li><code>test_that()</code> and <code>expect_equal()</code> become a function named <code>test_...</code> and a plain <code>assert</code></li>
+<li><code>devtools::test()</code> becomes <code>uv run pytest</code>, and <code>test_active_file()</code> becomes <code>uv run pytest tests/test_utils.py</code></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>test_that(<span class="st">"multiplication works"</span>, {</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  expect_equal(<span class="dv">2</span> <span class="op">*</span> <span class="dv">2</span>, <span class="dv">4</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Python</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_multiplication_works():</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="dv">2</span> <span class="op">*</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>sap</code> branch holds one placeholder test (<code>2 * 2 == 4</code>). <code>pyap</code> skips the placeholder and starts with real tests. <code>pytest</code> has no <code>describe()</code> or <code>it()</code>; the <a href="./test_specs.html">Specifications</a> chapter ties tests to specifications with a marker instead.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The chapter uses one branch. <code>14_test-suite</code> builds on <code>13_logging</code> and opens the Testing part of the book:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B13("&lt;strong&gt;13_logging&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;logging&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;configure_logging()&lt;/code&gt;")
+    B14("&lt;strong&gt;14_test-suite&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;pytest&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;tests/&lt;/code&gt;")
+    B15(["&lt;strong&gt;15_specs&lt;/strong&gt;&lt;br/&gt;next chapter"])
+
+    B13 --&gt; B14 --&gt; B15
+
+    style B13 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B14 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B15 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="what-changed-on-14_test-suite" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="what-changed-on-14_test-suite"><span class="header-section-number">14.1</span> What changed on <code>14_test-suite</code></h2>
+<p>The branch adds one test file and changes three. Check out the branch, sync the environment, and compare it to <code>13_logging</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 14_test-suite</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> diff <span class="at">--stat</span> 13_logging 14_test-suite</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a> README.md           |  1 +</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a> pyproject.toml      |  5 ++++</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a> tests/test_utils.py | 80 +++++++++++++++++++++++++++++++++++++++++++++++++++++</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a> uv.lock             | 49 +++++++++++++++++++++++++++++++-</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a> 4 files changed, 134 insertions(+), 1 deletion(-)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>None of the package code in <code>src/</code> changed. The new lines in <code>pyproject.toml</code> add <code>pytest</code> and its settings, and <code>uv.lock</code> records the packages <code>pytest</code> brought with it.</p>
+</section>
+<section id="adding-pytest-as-a-dev-dependency" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="adding-pytest-as-a-dev-dependency"><span class="header-section-number">14.2</span> Adding <code>pytest</code> as a dev dependency</h2>
+<p><code>pytest</code> is the tool we run the tests with, not something the app needs. We add it with the <code>--dev</code> flag:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="at">--dev</span> pytest</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>uv</code> resolved 54 packages and installed three: <code>pytest</code> 9.2.0 and the two packages it depends on, <code>iniconfig</code> and <code>pluggy</code>. The <code>--dev</code> flag put <code>pytest</code> in the <code>dev</code> group next to <code>pdoc</code>, not in <code>[project.dependencies]</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependency-groups]</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">dev</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pdoc&gt;=16.0.0"</span><span class="op">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pytest&gt;=9.2.0"</span><span class="op">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A <a href="https://docs.astral.sh/uv/concepts/projects/dependencies/">dependency group</a> is just a named list of packages for working on the project. <code>uv sync</code> installs the <code>dev</code> group by default, so anyone who clones the repo gets <code>pytest</code>. Someone who installs the <code>pyap</code> wheel doesn’t, because a user never runs our tests. Every test tool in this part of the book goes in this group.</p>
+</section>
+<section id="the-tests-folder" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="the-tests-folder"><span class="header-section-number">14.3</span> The <code>tests/</code> folder</h2>
+<p>The tests live in a <code>tests/</code> folder at the project root, beside <code>src/</code>. The tree below shows the project on <code>14_test-suite</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tree</span> <span class="at">-a</span> <span class="at">-I</span> <span class="st">".venv|.git|__pycache__|dist|.pytest_cache"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>.</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>├── .gitignore</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>├── .python-version</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>├── .vscode</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>│   ├── launch.json</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>│   └── settings.json</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>├── app.py</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>├── data-raw</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>│   ├── movies_raw.csv</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>│   └── movies.py</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>├── src</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>│   └── pyap</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>│       ├── __init__.py</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>│       ├── app.py</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>│       ├── data</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>│       │   └── movies.csv</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>│       ├── datasets.py</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>│       ├── logs.py</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>│       ├── mod_aes_input.py</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>│       ├── mod_scatter_display.py</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>│       ├── mod_var_input.py</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>│       ├── utils.py</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>│       └── www</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>│           ├── shiny.png</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>│           └── style.css</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>├── tests</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>│   └── test_utils.py</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>8 directories, 22 files</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The folder sits outside the package on purpose. The wheel holds only <code>src/pyap/</code>, so the tests never ship to users. The tests also import <code>pyap</code> the way a user would (<code>from pyap.utils import scatter_plot</code>). <code>uv sync</code> installs <code>pyap</code> into <code>.venv</code> in editable mode, so the tests run against the code in <code>src/</code> without any changes to the import path.</p>
+<p><code>pytest</code> finds tests by name. It collects files named <code>test_*.py</code> and, inside them, functions whose names start with <code>test</code>. I give each module its own test file named after it, so <code>tests/test_utils.py</code> holds the tests for <code>src/pyap/utils.py</code>.</p>
+</section>
+<section id="configuring-pytest" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="configuring-pytest"><span class="header-section-number">14.4</span> Configuring <code>pytest</code></h2>
+<p><code>pytest</code> reads its settings from the <code>[tool.pytest.ini_options]</code> table in <code>pyproject.toml</code>, so the project needs no separate configuration file. <code>14_test-suite</code> adds two settings:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[tool.pytest.ini_options]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">testpaths</span> <span class="op">=</span> <span class="op">[</span><span class="st">"tests"</span><span class="op">,</span> <span class="st">"src"</span><span class="op">]</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">addopts</span> <span class="op">=</span> <span class="st">"--doctest-modules --strict-markers"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each one changes what a plain <code>uv run pytest</code> does:</p>
+<ul>
+<li><code>testpaths</code>: the folders <code>pytest</code> searches when we don’t give it a path. <code>tests</code> holds the unit tests, and <code>src</code> holds the modules with doctests.</li>
+<li><code>addopts</code>: options added to every run. <code>--doctest-modules</code> collects the <code>&gt;&gt;&gt;</code> examples in each module it searches. <code>--strict-markers</code> turns a marker that isn’t registered into an error.</li>
+</ul>
+<p><code>--strict-markers</code> has nothing to check yet. The <a href="./test_specs.html">Specifications</a> chapter registers the first marker, and from then on a typo in a marker name stops the run instead of passing quietly.</p>
+<p>Together, the two settings tell <code>pytest</code> where to look and what to collect. The diagram below shows what a plain <code>uv run pytest</code> finds on this branch:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Run(["&lt;code&gt;uv run pytest&lt;/code&gt;"])
+    Cfg[/"&lt;code&gt;pyproject.toml&lt;/code&gt;&lt;br/&gt;&lt;code&gt;testpaths&lt;/code&gt; and &lt;code&gt;addopts&lt;/code&gt;"/]
+    subgraph Tests["&lt;strong&gt;tests/&lt;/strong&gt;"]
+        TU("&lt;code&gt;test_utils.py&lt;/code&gt;&lt;br/&gt;8 unit tests")
+    end
+    subgraph Src["&lt;strong&gt;src/pyap/&lt;/strong&gt;"]
+        Mods("&lt;code&gt;app.py&lt;/code&gt;, &lt;code&gt;datasets.py&lt;/code&gt;&lt;br/&gt;&lt;code&gt;logs.py&lt;/code&gt;, &lt;code&gt;utils.py&lt;/code&gt;&lt;br/&gt;4 doctests")
+    end
+
+    Run --&gt;|"reads"| Cfg
+    Cfg --&gt;|"&lt;code&gt;tests&lt;/code&gt;"| TU
+    Cfg --&gt;|"&lt;code&gt;src&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;--doctest-modules&lt;/code&gt;"| Mods
+    TU -.-&gt;|"imports &lt;code&gt;scatter_plot()&lt;/code&gt;"| Mods
+
+    style Run fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Cfg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Tests fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style TU fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mods fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> What uv run pytest collects on 14_test-suite</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="unit-tests-for-scatter_plot" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="unit-tests-for-scatter_plot"><span class="header-section-number">14.5</span> Unit tests for <code>scatter_plot()</code></h2>
+<p><code>scatter_plot()</code> is a good first target. It’s plain <code>matplotlib</code> code with no Shiny in it: it takes a data frame and three column names and returns a <code>Figure</code>. A unit test is just a function that calls the code and uses <code>assert</code> to check the result. The full test file is below:</p>
+<div id="cd452a8a" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>show/hide tests/test_utils.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Unit tests for `pyap.utils.scatter_plot()`."""</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.figure <span class="im">import</span> Figure</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>matplotlib.use(<span class="st">"Agg"</span>)  <span class="co"># draw to memory: no window, works on a server</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>MOVIES <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"critics_score"</span>: [<span class="dv">10</span>, <span class="dv">50</span>, <span class="dv">90</span>, <span class="dv">70</span>],</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"audience_score"</span>: [<span class="dv">20</span>, <span class="dv">60</span>, <span class="dv">80</span>, <span class="dv">65</span>],</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"mpaa_rating"</span>: [<span class="st">"G"</span>, <span class="st">"PG"</span>, <span class="st">"R"</span>, <span class="st">"PG"</span>],</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw(<span class="op">**</span>kwargs):</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Call `scatter_plot()` with the small data frame above."""</span></span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> {</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>        <span class="st">"df"</span>: MOVIES,</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">"x_var"</span>: <span class="st">"critics_score"</span>,</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">"y_var"</span>: <span class="st">"audience_score"</span>,</span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>        <span class="st">"col_var"</span>: <span class="st">"mpaa_rating"</span>,</span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>        <span class="st">"alpha_var"</span>: <span class="fl">0.5</span>,</span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">"size_var"</span>: <span class="dv">2</span>,</span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> scatter_plot(<span class="op">**</span>{<span class="op">**</span>args, <span class="op">**</span>kwargs})</span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_returns_figure():</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">isinstance</span>(fig, Figure)</span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_labels_axes_from_column_names():</span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> fig.axes[<span class="dv">0</span>]</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_xlabel() <span class="op">==</span> <span class="st">"Critics Score"</span></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_ylabel() <span class="op">==</span> <span class="st">"Audience Score"</span></span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-49"><a href="#cb9-49" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_draws_one_layer_per_category():</span>
+<span id="cb9-50"><a href="#cb9-50" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> fig.axes[<span class="dv">0</span>]</span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(ax.collections) <span class="op">==</span> <span class="dv">3</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> [text.get_text() <span class="cf">for</span> text <span class="kw">in</span> ax.get_legend().get_texts()]</span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> labels <span class="op">==</span> [<span class="st">"G"</span>, <span class="st">"PG"</span>, <span class="st">"R"</span>]</span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_legend().get_title().get_text() <span class="op">==</span> <span class="st">"Mpaa Rating"</span></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_sets_alpha_and_size():</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw(alpha_var<span class="op">=</span><span class="fl">0.3</span>, size_var<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>    layer <span class="op">=</span> fig.axes[<span class="dv">0</span>].collections[<span class="dv">0</span>]</span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> layer.get_alpha() <span class="op">==</span> <span class="fl">0.3</span></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> layer.get_sizes()[<span class="dv">0</span>] <span class="op">==</span> <span class="dv">4</span><span class="op">**</span><span class="dv">2</span> <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_title_is_optional():</span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> fig.axes[<span class="dv">0</span>].get_title() <span class="op">==</span> <span class="st">""</span></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-72"><a href="#cb9-72" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw(title<span class="op">=</span><span class="st">"Movie scores"</span>)</span>
+<span id="cb9-73"><a href="#cb9-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> fig.axes[<span class="dv">0</span>].get_title() <span class="op">==</span> <span class="st">"Movie scores"</span></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">"arg"</span>, [<span class="st">"x_var"</span>, <span class="st">"y_var"</span>, <span class="st">"col_var"</span>])</span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_missing_column_raises_key_error(arg):</span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> pytest.raises(<span class="pp">KeyError</span>, match<span class="op">=</span><span class="st">"nope"</span>):</span>
+<span id="cb9-80"><a href="#cb9-80" aria-hidden="true" tabindex="-1"></a>        draw(<span class="op">**</span>{arg: <span class="st">"nope"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>We’ll walk through it in three parts: the setup at the top, the tests that check the figure, and the test that checks an error.</p>
+<section id="the-setup" class="level3" data-number="14.5.1">
+<h3 data-number="14.5.1" class="anchored" data-anchor-id="the-setup"><span class="header-section-number">14.5.1</span> The setup</h3>
+<p>The top of the file prepares everything the tests share. The code below follows the imports:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="tests/test_utils.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>matplotlib.use(<span class="st">"Agg"</span>)  <span class="co"># draw to memory: no window, works on a server</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>MOVIES <span class="op">=</span> pd.DataFrame(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    {</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"critics_score"</span>: [<span class="dv">10</span>, <span class="dv">50</span>, <span class="dv">90</span>, <span class="dv">70</span>],</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"audience_score"</span>: [<span class="dv">20</span>, <span class="dv">60</span>, <span class="dv">80</span>, <span class="dv">65</span>],</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"mpaa_rating"</span>: [<span class="st">"G"</span>, <span class="st">"PG"</span>, <span class="st">"R"</span>, <span class="st">"PG"</span>],</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> draw(<span class="op">**</span>kwargs):</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Call `scatter_plot()` with the small data frame above."""</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    args <span class="op">=</span> {</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"df"</span>: MOVIES,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"x_var"</span>: <span class="st">"critics_score"</span>,</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"y_var"</span>: <span class="st">"audience_score"</span>,</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"col_var"</span>: <span class="st">"mpaa_rating"</span>,</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>        <span class="st">"alpha_var"</span>: <span class="fl">0.5</span>,</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>        <span class="st">"size_var"</span>: <span class="dv">2</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> scatter_plot(<span class="op">**</span>{<span class="op">**</span>args, <span class="op">**</span>kwargs})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each piece makes one choice:</p>
+<ol type="1">
+<li><code>matplotlib.use("Agg")</code> picks a backend that draws to memory, so the tests need no screen and run the same way on a server. The call comes after the imports to keep <code>ruff</code>’s <code>E402</code> rule (imports at the top) quiet. It still works there, because <code>matplotlib</code> picks the backend when the first figure is created.</li>
+<li><code>MOVIES</code> has four rows and three ratings. It’s small enough to check by eye, so we know the answers before the tests run: three ratings should give three layers.</li>
+<li><code>draw()</code> calls <code>scatter_plot()</code> with the app’s starting variables. A test changes one argument by name, as in <code>draw(title="Movie scores")</code>. In <code>{**args, **kwargs}</code>, the keys from <code>kwargs</code> come last, so they replace the defaults.</li>
+</ol>
+</section>
+<section id="checking-the-figure" class="level3" data-number="14.5.2">
+<h3 data-number="14.5.2" class="anchored" data-anchor-id="checking-the-figure"><span class="header-section-number">14.5.2</span> Checking the figure</h3>
+<p>Each test calls <code>draw()</code> and checks one thing about the <code>Figure</code> it returns. The first two tests check the type and the axis labels:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="tests/test_utils.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_returns_figure():</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">isinstance</span>(fig, Figure)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_labels_axes_from_column_names():</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> fig.axes[<span class="dv">0</span>]</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_xlabel() <span class="op">==</span> <span class="st">"Critics Score"</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_ylabel() <span class="op">==</span> <span class="st">"Audience Score"</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>scatter_plot()</code> builds the labels from the column names, so <code>critics_score</code> becomes <code>Critics Score</code>. The test names follow one pattern, <code>test_&lt;function&gt;_&lt;behavior&gt;</code>, so a failing test tells us what broke before we open the file.</p>
+<p>Each test also closes its figure with <code>plt.close(fig)</code>. <code>matplotlib</code> keeps every figure open until it’s closed, and an open figure holds memory for the rest of the run. The <a href="./test_tools.html">Test tools</a> chapter moves this cleanup into one shared fixture.</p>
+<p>The next three tests look deeper into the plot. <code>scatter_plot()</code> draws one scatter layer for each category, so the test data’s three ratings should give three layers and three legend entries:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="tests/test_utils.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_draws_one_layer_per_category():</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    ax <span class="op">=</span> fig.axes[<span class="dv">0</span>]</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">len</span>(ax.collections) <span class="op">==</span> <span class="dv">3</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> [text.get_text() <span class="cf">for</span> text <span class="kw">in</span> ax.get_legend().get_texts()]</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> labels <span class="op">==</span> [<span class="st">"G"</span>, <span class="st">"PG"</span>, <span class="st">"R"</span>]</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_legend().get_title().get_text() <span class="op">==</span> <span class="st">"Mpaa Rating"</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_sets_alpha_and_size():</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw(alpha_var<span class="op">=</span><span class="fl">0.3</span>, size_var<span class="op">=</span><span class="dv">4</span>)</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    layer <span class="op">=</span> fig.axes[<span class="dv">0</span>].collections[<span class="dv">0</span>]</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> layer.get_alpha() <span class="op">==</span> <span class="fl">0.3</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> layer.get_sizes()[<span class="dv">0</span>] <span class="op">==</span> <span class="dv">4</span><span class="op">**</span><span class="dv">2</span> <span class="op">*</span> <span class="dv">10</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_title_is_optional():</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw()</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> fig.axes[<span class="dv">0</span>].get_title() <span class="op">==</span> <span class="st">""</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    fig <span class="op">=</span> draw(title<span class="op">=</span><span class="st">"Movie scores"</span>)</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> fig.axes[<span class="dv">0</span>].get_title() <span class="op">==</span> <span class="st">"Movie scores"</span></span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The size test uses the formula from the <code>scatter_plot()</code> docstring: the marker area is <code>size_var ** 2 * 10</code>. The title test checks both cases in one function, because the default (no title) matters as much as a title we set.</p>
+<p>Every test so far reads a different part of the same figure. The diagram below maps each check to the part of the figure it reads:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Draw(["&lt;code&gt;draw()&lt;/code&gt;&lt;br/&gt;calls &lt;code&gt;scatter_plot()&lt;/code&gt;"])
+    Fig("&lt;code&gt;Figure&lt;/code&gt;&lt;br/&gt;&lt;code&gt;isinstance()&lt;/code&gt;")
+    Ax("&lt;code&gt;fig.axes[0]&lt;/code&gt;")
+    Lab("axis labels&lt;br/&gt;&lt;code&gt;get_xlabel()&lt;/code&gt;, &lt;code&gt;get_ylabel()&lt;/code&gt;")
+    Lay("layers&lt;br/&gt;&lt;code&gt;ax.collections&lt;/code&gt;&lt;br/&gt;alpha and size")
+    Leg("legend&lt;br/&gt;labels and title")
+    Tit("plot title&lt;br/&gt;&lt;code&gt;get_title()&lt;/code&gt;")
+    Err("&lt;code&gt;KeyError&lt;/code&gt;&lt;br/&gt;for a missing column")
+
+    Draw --&gt; Fig
+    Fig --&gt; Ax
+    Ax --&gt; Lab
+    Ax --&gt; Lay
+    Ax --&gt; Leg
+    Ax --&gt; Tit
+    Draw -.-&gt;|"bad column name"| Err
+
+    style Draw fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Fig fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Ax fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Lab fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Lay fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Leg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Tit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Err fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> What the tests in test_utils.py check on the figure</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="checking-an-error" class="level3" data-number="14.5.3">
+<h3 data-number="14.5.3" class="anchored" data-anchor-id="checking-an-error"><span class="header-section-number">14.5.3</span> Checking an error</h3>
+<p>The last test checks what happens when a column name is wrong. <code>scatter_plot()</code> reads each column with <code>df[...]</code>, and <code>pandas</code> raises a <code>KeyError</code> that names the missing column:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="tests/test_utils.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.parametrize</span>(<span class="st">"arg"</span>, [<span class="st">"x_var"</span>, <span class="st">"y_var"</span>, <span class="st">"col_var"</span>])</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_missing_column_raises_key_error(arg):</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> pytest.raises(<span class="pp">KeyError</span>, match<span class="op">=</span><span class="st">"nope"</span>):</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        draw(<span class="op">**</span>{arg: <span class="st">"nope"</span>})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Two <code>pytest</code> tools do the work here:</p>
+<ul>
+<li><code>pytest.mark.parametrize</code>: runs the test once for each value in the list, so one function becomes three tests. Each one gets its own id, such as <code>[x_var]</code>.</li>
+<li><code>pytest.raises()</code>: the test passes only if the code in the <code>with</code> block raises a <code>KeyError</code>. The <code>match</code> argument is a regular expression, and it must match the error message.</li>
+</ul>
+</section>
+</section>
+<section id="running-the-tests" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="running-the-tests"><span class="header-section-number">14.6</span> Running the tests</h2>
+<p>With <code>pytest</code> installed and configured, one command runs the whole suite. Each run goes through the same four steps:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["&lt;code&gt;uv run pytest&lt;/code&gt;"])
+    Conf("find the &lt;code&gt;rootdir&lt;/code&gt;&lt;br/&gt;and read &lt;code&gt;pyproject.toml&lt;/code&gt;")
+    Coll("collect &lt;code&gt;test&lt;/code&gt; functions&lt;br/&gt;and docstring examples")
+    Exe("run each test&lt;br/&gt;and each doctest")
+    Rep[/"report&lt;br/&gt;&lt;code&gt;12 passed&lt;/code&gt;"/]
+
+    Cmd --&gt;|"i. configure"| Conf
+    Conf --&gt;|"ii. collect"| Coll
+    Coll --&gt;|"iii. run"| Exe
+    Exe --&gt;|"iv. report"| Rep
+
+    style Cmd fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Conf fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Coll fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Exe fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Rep fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The steps in a pytest run</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The <code>-v</code> flag lists each test by name as it runs:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>cachedir: .pytest_cache</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>testpaths: tests, src</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>collecting ... collected 12 items</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_returns_figure PASSED             [  8%]</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names PASSED [ 16%]</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category PASSED [ 25%]</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_sets_alpha_and_size PASSED        [ 33%]</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [ 41%]</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 50%]</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 58%]</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [ 66%]</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py::pyap.app.create_app PASSED                              [ 75%]</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 83%]</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>src/pyap/logs.py::pyap.logs.configure_logging PASSED                     [ 91%]</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>============================== 12 passed in 1.67s ==============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The header confirms the settings: <code>configfile: pyproject.toml</code> and <code>testpaths: tests, src</code>. The <code>plugins</code> line lists <code>shiny-1.8.0</code>, because Shiny registers a <code>pytest</code> plugin when it’s installed. We’ll use Shiny’s testing tools in the <a href="./test_modules.html">Testing modules</a> and <a href="./test_system.html">System tests</a> chapters.</p>
+<p>The 12 items are eight tests and four doctests. The parametrized test counts three times, once for each id. Each line starts with a node id: the file path, <code>::</code>, and the test name. We can pass that id back to <code>pytest</code> to run one test.</p>
+<section id="running-part-of-the-suite" class="level3" data-number="14.6.1">
+<h3 data-number="14.6.1" class="anchored" data-anchor-id="running-part-of-the-suite"><span class="header-section-number">14.6.1</span> Running part of the suite</h3>
+<p>We rarely need the whole suite while we work on one function. A path, a node id, or a name filter narrows the run:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Goal</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Every test and doctest</td>
+<td><code>uv run pytest</code></td>
+</tr>
+<tr class="even">
+<td>Only the tests in <code>tests/</code></td>
+<td><code>uv run pytest tests</code></td>
+</tr>
+<tr class="odd">
+<td>Only the doctests</td>
+<td><code>uv run pytest src</code></td>
+</tr>
+<tr class="even">
+<td>One test file</td>
+<td><code>uv run pytest tests/test_utils.py</code></td>
+</tr>
+<tr class="odd">
+<td>One test</td>
+<td><code>uv run pytest tests/test_utils.py::test_scatter_plot_title_is_optional</code></td>
+</tr>
+<tr class="even">
+<td>Tests whose names match</td>
+<td><code>uv run pytest -k missing_column</code></td>
+</tr>
+<tr class="odd">
+<td>List the tests without running them</td>
+<td><code>uv run pytest --collect-only -q</code></td>
+</tr>
+</tbody>
+</table>
+<p>The command below runs one test by its node id:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest tests/test_utils.py::test_scatter_plot_title_is_optional <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>cachedir: .pytest_cache</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>collecting ... collected 1 item</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [100%]</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>============================== 1 passed in 1.32s ===============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>testpaths</code> line is gone from the header. <code>pytest</code> uses <code>testpaths</code> only when we don’t give it a path, so a node id replaces it.</p>
+<p>The <code>-k</code> option takes part of a test name instead. It runs every test whose name matches and deselects the rest:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-k</span> missing_column <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>cachedir: .pytest_cache</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>testpaths: tests, src</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>collecting ... collected 12 items / 9 deselected / 3 selected</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 33%]</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 66%]</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [100%]</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>======================= 3 passed, 9 deselected in 1.14s ========================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>pytest</code> still collected all 12 items, then ran the three parametrized tests and deselected the other nine.</p>
+<div id="co_box_ide_testing" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Running tests from the editor</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>VS Code and Positron can run the same suite from their Testing view once <code>pytest</code> is turned on for the workspace:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="st">"python.testing.pytestEnabled"</span><span class="er">:</span> <span class="kw">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The editor calls <code>pytest</code>, so it reads the same <code>[tool.pytest.ini_options]</code> table as the terminal. <code>14_test-suite</code> doesn’t add this setting to <code>.vscode/settings.json</code>, so the commands in this chapter stay the reference.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="reading-a-failing-test" class="level3" data-number="14.6.2">
+<h3 data-number="14.6.2" class="anchored" data-anchor-id="reading-a-failing-test"><span class="header-section-number">14.6.2</span> Reading a failing test</h3>
+<p>A passing run tells us little about how <code>pytest</code> reports a problem. To see a failure, I changed the expected x-axis label in <code>test_scatter_plot_labels_axes_from_column_names()</code> to the raw column name:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="tests/test_utils.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> ax.get_xlabel() <span class="op">==</span> <span class="st">"critics_score"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Then I ran only the tests in <code>tests/</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest tests</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>collected 8 items</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py .F......                                             [100%]</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>=================================== FAILURES ===================================</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>_______________ test_scatter_plot_labels_axes_from_column_names ________________</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    def test_scatter_plot_labels_axes_from_column_names():</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>        fig = draw()</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>        ax = fig.axes[0]</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>&gt;       assert ax.get_xlabel() == "critics_score"</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>E       AssertionError: assert 'Critics Score' == 'critics_score'</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>E</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>E         - critics_score</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>E         ? ^      ^^</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>E         + Critics Score</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>E         ? ^      ^^</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py:44: AssertionError</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a>=========================== short test summary info ============================</span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>FAILED tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>========================= 1 failed, 7 passed in 1.75s ==========================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The progress line (<code>.F......</code>) marks the second test with an <code>F</code>. The report then shows the failing test’s source, and the <code>&gt;</code> points at the line that failed. The <code>E</code> lines show both sides of the <code>==</code>: <code>pytest</code> rewrites each <code>assert</code> so it can print the values, not just <code>AssertionError</code>. The <code>-</code> line is the value the test expected, the <code>+</code> line is what <code>scatter_plot()</code> returned, and the <code>?</code> lines mark the characters that differ.</p>
+<p>The last lines give the file and line number (<code>tests/test_utils.py:44</code>) and a one line summary for each failure. I put the expected label back, and the suite passes again.</p>
+</section>
+</section>
+<section id="doctests-in-the-same-run" class="level2" data-number="14.7">
+<h2 data-number="14.7" class="anchored" data-anchor-id="doctests-in-the-same-run"><span class="header-section-number">14.7</span> Doctests in the same run</h2>
+<p>A doctest is just an example in a docstring that <code>pytest</code> runs. It runs each <code>&gt;&gt;&gt;</code> line and compares anything it prints with the lines below it. The <code>Examples</code> section of <code>scatter_plot()</code> is below:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="src/pyap/utils.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>    Examples</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">--------</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">&gt;&gt;&gt;</span> <span class="im">from</span> pyap.datasets <span class="im">import</span> load_movies</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">&gt;&gt;&gt;</span> <span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">&gt;&gt;&gt;</span> movies <span class="op">=</span> load_movies()</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">&gt;&gt;&gt;</span> fig <span class="op">=</span> scatter_plot(movies, <span class="st">"critics_score"</span>, <span class="st">"audience_score"</span>,</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    ...                    <span class="st">"mpaa_rating"</span>, <span class="fl">0.4</span>, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>These lines print nothing, so the doctest passes as long as every line runs without an error. That’s a different job from the unit tests. The doctest proves the example in the documentation still runs on the real data (all 651 rows). The unit tests pin down the details on four rows we can check by eye.</p>
+<p><code>--doctest-modules</code> in <code>addopts</code> means we no longer need <code>--with pytest</code> or the flag on the command line. We can run the doctests on their own by passing <code>src</code>. The command below also removes <code>MPLBACKEND</code> from the environment (the earlier chapters set it to <code>Agg</code>), to confirm the doctests don’t depend on it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> <span class="at">-u</span> MPLBACKEND uv run pytest src</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>collected 4 items</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py .                                                        [ 25%]</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>src/pyap/datasets.py .                                                   [ 50%]</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>src/pyap/logs.py .                                                       [ 75%]</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py .                                                      [100%]</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>============================== 4 passed in 1.76s ===============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>All four doctests pass with the default backend. The figures in the examples are drawn in memory and never shown, so no window opens.</p>
+<div id="co_box_bug_still_there" class="cell" data-execution_count="4">
+<div class="callout callout-style-default callout-caution no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><span style="font-weight: bold; font-size: 1.05em;">A passing suite is not a working app</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>All 12 items pass on <code>14_test-suite</code>, but the <code>KeyError</code> from the <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter is still in <code>mod_scatter_display.py</code>. The app still shows <code>The scatter plot could not be drawn. See the log for details.</code> in place of the plot. These tests only call <code>scatter_plot()</code>, and <code>scatter_plot()</code> works. The display module that passes it the wrong key has no tests yet.</p>
+<p>The <a href="./test_specs.html">Specifications</a> chapter fixes the bug, and the module tests in <a href="./test_modules.html">Testing modules</a> are the kind that catch it.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="recap" class="level2" data-number="14.8">
+<h2 data-number="14.8" class="anchored" data-anchor-id="recap"><span class="header-section-number">14.8</span> Recap</h2>
+<p>In this chapter we gave <code>pyap</code> a test suite:</p>
+<ol type="1">
+<li><code>uv add --dev pytest</code> put <code>pytest</code> in the <code>dev</code> dependency group. <code>uv sync</code> installs it for anyone working on the project, and the <code>pyap</code> wheel doesn’t depend on it.</li>
+<li>The tests live in <code>tests/</code>, beside <code>src/</code>, and import <code>pyap</code> like any user would. <code>pytest</code> collects <code>test_*.py</code> files and the <code>test</code> functions inside them.</li>
+<li><code>[tool.pytest.ini_options]</code> in <code>pyproject.toml</code> sets <code>testpaths = ["tests", "src"]</code> and <code>addopts = "--doctest-modules --strict-markers"</code>, so a plain <code>uv run pytest</code> runs the unit tests and the doctests together.</li>
+<li><code>tests/test_utils.py</code> checks the <code>Figure</code> from <code>scatter_plot()</code> on a four row data frame: its type, axis labels, layers, legend, alpha, size, and title. <code>pytest.mark.parametrize</code> and <code>pytest.raises()</code> cover a missing column.</li>
+<li>A node id, a path, or <code>-k</code> runs part of the suite. A failing <code>assert</code> prints both values and the line it failed on.</li>
+<li>The doctests check that the docstring examples still run on the real data. The unit tests check the details.</li>
+</ol>
+<p>In the next chapter, <a href="./test_specs.html">Specifications</a>, we’ll write down what the app should do in <code>tests/specs.md</code>. The <code>15_specs</code> branch registers a <code>spec</code> marker that ties each test to a specification, and it fixes the plot title bug.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://docs.pytest.org/en/stable/getting-started.html">Get started with pytest</a>: installing <code>pytest</code> and writing a first test.</li>
+<li><a href="https://docs.pytest.org/en/stable/reference/customize.html">Configuration</a>: <code>pyproject.toml</code>, <code>rootdir</code>, and how <code>pytest</code> finds its settings.</li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/assert.html">How to write and report assertions</a>: plain <code>assert</code>, <code>pytest.raises()</code>, and the failure reports.</li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/parametrize.html">How to parametrize tests</a>: <code>pytest.mark.parametrize</code> and test ids.</li>
+<li><a href="https://docs.pytest.org/en/stable/how-to/doctest.html">How to run doctests</a>: <code>--doctest-modules</code> and doctest options.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/dependencies/">Managing dependencies</a>: dependency groups and <code>uv add --dev</code>.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +2020,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_suite.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_suite.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

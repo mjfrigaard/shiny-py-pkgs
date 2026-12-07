@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -52,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,33 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#what-should-we-test" id="toc-what-should-we-test" class="nav-link active" data-scroll-target="#what-should-we-test"><span class="header-section-number">15.1</span> What should we test?</a></li>
+  <li><a href="#writing-specifications-in-gherkin" id="toc-writing-specifications-in-gherkin" class="nav-link" data-scroll-target="#writing-specifications-in-gherkin"><span class="header-section-number">15.2</span> Writing specifications in Gherkin</a>
+  <ul>
+  <li><a href="#one-specification-in-full" id="toc-one-specification-in-full" class="nav-link" data-scroll-target="#one-specification-in-full"><span class="header-section-number">15.2.1</span> One specification in full</a></li>
+  <li><a href="#from-scenario-to-test" id="toc-from-scenario-to-test" class="nav-link" data-scroll-target="#from-scenario-to-test"><span class="header-section-number">15.2.2</span> From scenario to test</a></li>
+  </ul></li>
+  <li><a href="#where-do-the-specifications-live" id="toc-where-do-the-specifications-live" class="nav-link" data-scroll-target="#where-do-the-specifications-live"><span class="header-section-number">15.3</span> Where do the specifications live?</a></li>
+  <li><a href="#tying-tests-to-specifications" id="toc-tying-tests-to-specifications" class="nav-link" data-scroll-target="#tying-tests-to-specifications"><span class="header-section-number">15.4</span> Tying tests to specifications</a>
+  <ul>
+  <li><a href="#registering-the-spec-marker" id="toc-registering-the-spec-marker" class="nav-link" data-scroll-target="#registering-the-spec-marker"><span class="header-section-number">15.4.1</span> Registering the spec marker</a></li>
+  <li><a href="#marking-the-tests" id="toc-marking-the-tests" class="nav-link" data-scroll-target="#marking-the-tests"><span class="header-section-number">15.4.2</span> Marking the tests</a></li>
+  <li><a href="#selecting-tests-by-marker" id="toc-selecting-tests-by-marker" class="nav-link" data-scroll-target="#selecting-tests-by-marker"><span class="header-section-number">15.4.3</span> Selecting tests by marker</a></li>
+  <li><a href="#why---strict-markers-matters" id="toc-why---strict-markers-matters" class="nav-link" data-scroll-target="#why---strict-markers-matters"><span class="header-section-number">15.4.4</span> Why <code>--strict-markers</code> matters</a></li>
+  </ul></li>
+  <li><a href="#the-traceability-matrix" id="toc-the-traceability-matrix" class="nav-link" data-scroll-target="#the-traceability-matrix"><span class="header-section-number">15.5</span> The traceability matrix</a></li>
+  <li><a href="#the-bug-the-specifications-exposed" id="toc-the-bug-the-specifications-exposed" class="nav-link" data-scroll-target="#the-bug-the-specifications-exposed"><span class="header-section-number">15.6</span> The bug the specifications exposed</a>
+  <ul>
+  <li><a href="#confirming-the-fix" id="toc-confirming-the-fix" class="nav-link" data-scroll-target="#confirming-the-fix"><span class="header-section-number">15.6.1</span> Confirming the fix</a></li>
+  </ul></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">15.7</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_specs.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +724,628 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers writing clear, readable test specifications. It introduces behavior-driven development (BDD) style with <code>pytest-bdd</code> and shows how to map feature descriptions to test functions.</p>
+<p>In the <a href="./test_suite.html">Test Suite</a> chapter, we added <code>pytest</code> to <code>pyap</code> and wrote unit tests for <code>scatter_plot()</code>. All twelve tests pass on <code>14_test-suite</code>. The app on that branch still shows <code>Error: The scatter plot could not be drawn</code> in place of the plot. The tests answer the question we asked them (does <code>scatter_plot()</code> work?), but nobody asked whether the app does what its users need. This chapter is about that question: how to decide what to test before writing the tests.</p>
+<div id="co_box_comparison_to_r_test_specs" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R test specifications</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/test_specs.html">Specifications</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll recognize the user specifications, features, Gherkin scenarios, and traceability matrix. The Python version keeps the ideas and changes where they live:</p>
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>R (<code>sap</code>)</th>
+<th>Python (<code>pyap</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>vignettes/specs.Rmd</code> from <code>usethis::use_vignette()</code></td>
+<td><code>tests/specs.md</code>, a plain Markdown file</td>
+</tr>
+<tr class="even">
+<td><code>describe()</code> and <code>it()</code> hold the Gherkin text</td>
+<td>a registered <code>spec</code> marker ties a test to a specification</td>
+</tr>
+<tr class="odd">
+<td>the matrix’s Test column is still <code>?</code></td>
+<td>the matrix lists each test’s node id</td>
+</tr>
+<tr class="even">
+<td><code>aes_inputs()$x</code> becomes <code>aes_inputs()$plot_title</code></td>
+<td><code>aes_vals["x"]</code> becomes <code>aes_vals["title"]</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>pytest</code> has no <code>describe()</code> block, so the link between a test and a specification is a marker:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>describe(<span class="st">"Feature: Visualization"</span>, { it(<span class="st">"Scenario: ..."</span>, { ... }) })</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Python</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S3"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_scatter_plot_title_is_optional(scatter_args): ...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The chapter uses one branch. <code>15_specs</code> builds on <code>14_test-suite</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B14("&lt;strong&gt;14_test-suite&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;pytest&lt;/code&gt; and&lt;br/&gt;unit tests")
+    B15("&lt;strong&gt;15_specs&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;tests/specs.md&lt;/code&gt; and&lt;br/&gt;the &lt;code&gt;spec&lt;/code&gt; marker")
+    B161(["&lt;strong&gt;16.1_test-help&lt;/strong&gt;&lt;br/&gt;next chapter"])
+
+    B14 --&gt; B15 --&gt; B161
+
+    style B14 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B15 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B161 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Check out the branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 15_specs</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>15_specs</code> changes six files. It adds the specifications in <code>tests/specs.md</code> and a new test file, <code>tests/test_datasets.py</code>. It registers a <code>spec</code> marker in <code>pyproject.toml</code> and marks the tests in <code>tests/test_utils.py</code>. It also fixes one line in <code>mod_scatter_display.py</code>, the bug the specifications led us back to.</p>
+<section id="what-should-we-test" class="level2" data-number="15.1">
+<h2 data-number="15.1" class="anchored" data-anchor-id="what-should-we-test"><span class="header-section-number">15.1</span> What should we test?</h2>
+<p>Every test checks a claim about the code. The hard part is choosing the claims. I’ve found that tests written from the code tend to check what the code already does, and they miss what it was supposed to do. Tests written from the user’s needs catch the second kind of gap.</p>
+<p>The needs come first, usually in a requirements document. The R book splits them into three layers, and <code>pyap</code> uses the same ones:</p>
+<ul>
+<li>User specifications: what the people using the app want from it, in their words (“compare two review variables in a scatter plot”).</li>
+<li>Features: the capabilities that meet a specification, from the user’s side (“plot one review variable against another”).</li>
+<li>Functional requirements: the precise, testable behaviors behind a feature (“the x axis is labeled Critics Score”).</li>
+</ul>
+<p>Each layer is narrower than the one above it. The diagram below follows one need down to the tests that check it:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Need(["a user need"])
+    Spec("&lt;strong&gt;S3&lt;/strong&gt; specification&lt;br/&gt;change the transparency,&lt;br/&gt;size, and title")
+    Feat("&lt;strong&gt;F3.1&lt;/strong&gt; feature&lt;br/&gt;plot aesthetics")
+    Scen("scenario&lt;br/&gt;Given, When, Then")
+    Tst[["tests marked&lt;br/&gt;with spec S3"]]
+
+    Need --&gt;|"i. write down"| Spec
+    Spec --&gt;|"ii. describe"| Feat
+    Feat --&gt;|"iii. illustrate"| Scen
+    Scen --&gt;|"iv. check"| Tst
+
+    style Need fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Spec fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Feat fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Scen fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> From a user need to the tests that check it</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p><code>tests/specs.md</code> doesn’t keep a separate list of functional requirements. The <code>Then</code> and <code>And</code> lines of each scenario do that job, because each one is specific enough to become an <code>assert</code>.</p>
+</section>
+<section id="writing-specifications-in-gherkin" class="level2" data-number="15.2">
+<h2 data-number="15.2" class="anchored" data-anchor-id="writing-specifications-in-gherkin"><span class="header-section-number">15.2</span> Writing specifications in Gherkin</h2>
+<p>Specifications are only useful if users and developers read them the same way. <a href="https://cucumber.io/docs/bdd/">Behavior driven development</a> (BDD) handles this with plain sentences that follow a fixed pattern. The pattern most teams use is <a href="https://cucumber.io/docs/gherkin/reference/">Gherkin</a>, a short list of keywords for describing behavior with examples.</p>
+<p>Gherkin needs only a few of its keywords for <code>pyap</code>:</p>
+<ul>
+<li><code>Feature</code>: a capability of the app. The lines under it are free text, and the convention is a short story: As a (who), I want to (what), In order to (why).</li>
+<li><code>Background</code>: the conditions every scenario under a feature starts from, so we don’t repeat them.</li>
+<li><code>Scenario</code>: one concrete example of the feature in use.</li>
+<li><code>Given</code>, <code>When</code>, <code>Then</code>, <code>And</code>: the steps of a scenario. <code>Given</code> sets the stage, <code>When</code> is the action, and <code>Then</code> is the result we can check.</li>
+</ul>
+<section id="one-specification-in-full" class="level3" data-number="15.2.1">
+<h3 data-number="15.2.1" class="anchored" data-anchor-id="one-specification-in-full"><span class="header-section-number">15.2.1</span> One specification in full</h3>
+<p><code>S1</code> is the simplest specification in <code>tests/specs.md</code>. It follows the first specification in the R book, and it describes the data the app ships with:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/specs.md</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="tests/specs.md"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## S1: Movie review data</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>**Specification:** The app should use movie review data from IMDB and Rotten</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>Tomatoes.</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">### Feature F1.1: Movie review dataset variables</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>**As a** user</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>**I want to** have a dataset with variables from IMDB and Rotten Tomatoes</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>**In order to** provide comprehensive movie reviews</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>**Background:** *Given* the app ships the movies dataset (<span class="in">`pyap.load_movies()`</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>**Scenario:** Continuous and categorical variables</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*When* the app loads the movie review data</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*Then* the dataset should include the continuous review variables <span class="in">`critics_score`</span>, <span class="in">`audience_score`</span>, and <span class="in">`imdb_rating`</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*And* the dataset should include the categorical variables <span class="in">`mpaa_rating`</span> and <span class="in">`genre`</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The specification says what the user wants, and the feature restates it as a capability. The scenario then names the exact columns. A user can read every line, and a developer can test every <code>Then</code>.</p>
+<p><code>S2</code> and <code>S3</code> follow the same layout. <code>S2</code> covers the scatter plot (axes, colors, and the legend), and <code>S3</code> covers the plot’s appearance. Here is the scenario for <code>S3</code>, which will matter later in the chapter:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/specs.md</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="tests/specs.md"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>**Scenario:** Alpha, size, and title</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*When* I set the alpha to 0.3, the size to 4, and the title to "Movie scores"</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*Then* the points have an alpha of 0.3 and a size of 4</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*And* the plot title is "Movie scores"</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>*And* the plot has no title when I enter none</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="from-scenario-to-test" class="level3" data-number="15.2.2">
+<h3 data-number="15.2.2" class="anchored" data-anchor-id="from-scenario-to-test"><span class="header-section-number">15.2.2</span> From scenario to test</h3>
+<p>A scenario reads like a test because it has a test’s three parts. <code>Given</code> is the setup, <code>When</code> is the call, and <code>Then</code> is the check. Most <code>pytest</code> users know these parts as arrange, act, and assert. The diagram below lines up the <code>S3</code> scenario with <code>test_scatter_plot_title_is_optional()</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Gh["&lt;strong&gt;Scenario&lt;/strong&gt;"]
+        G("&lt;strong&gt;Given&lt;/strong&gt;&lt;br/&gt;a scatter plot is showing")
+        W("&lt;strong&gt;When&lt;/strong&gt;&lt;br/&gt;I set the title")
+        T("&lt;strong&gt;Then&lt;/strong&gt;&lt;br/&gt;the plot title matches")
+    end
+    subgraph Py["&lt;strong&gt;Test&lt;/strong&gt;"]
+        Arr("&lt;strong&gt;arrange&lt;/strong&gt;&lt;br/&gt;build the arguments")
+        Act("&lt;strong&gt;act&lt;/strong&gt;&lt;br/&gt;call &lt;code&gt;scatter_plot()&lt;/code&gt;")
+        Asr("&lt;strong&gt;assert&lt;/strong&gt;&lt;br/&gt;compare &lt;code&gt;get_title()&lt;/code&gt;")
+    end
+
+    G --&gt; Arr
+    W --&gt; Act
+    T --&gt; Asr
+
+    style Gh fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Py fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style G fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style W fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style T fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Arr fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Act fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Asr fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Gherkin steps and the parts of a pytest test</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Tools such as <a href="https://pytest-bdd.readthedocs.io/en/latest/"><code>pytest-bdd</code></a> can run Gherkin files as tests, with one Python function per step. <code>pyap</code> doesn’t go that far. The specifications stay a document that people read, and each test points back to the specification it checks.</p>
+</section>
+</section>
+<section id="where-do-the-specifications-live" class="level2" data-number="15.3">
+<h2 data-number="15.3" class="anchored" data-anchor-id="where-do-the-specifications-live"><span class="header-section-number">15.3</span> Where do the specifications live?</h2>
+<p><code>sap</code> keeps its specifications in a vignette. A Python package has no vignettes, so we need another home. <code>pyap</code> puts them in <code>tests/specs.md</code>, for three reasons:</p>
+<ol type="1">
+<li>The specifications are the contract the tests check, so they belong next to the tests.</li>
+<li><code>docs/</code> is the wrong place. It’s in <code>.gitignore</code> because it holds the <code>pdoc</code> output from the <a href="./document.html">Documentation</a> chapter, so a file there would never be committed. <code>pdoc</code> also renders docstrings, not Markdown files.</li>
+<li><code>pytest</code> leaves the file alone. It collects <code>test_*.py</code> files and, with <code>--doctest-modules</code>, Python modules. A <code>.md</code> file is neither.</li>
+</ol>
+<p>The <code>tests/</code> folder on <code>15_specs</code> now holds the specifications and two test files:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>tests</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>├── specs.md</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>├── test_datasets.py</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>└── test_utils.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="tying-tests-to-specifications" class="level2" data-number="15.4">
+<h2 data-number="15.4" class="anchored" data-anchor-id="tying-tests-to-specifications"><span class="header-section-number">15.4</span> Tying tests to specifications</h2>
+<p>A specification and its tests drift apart unless something connects them. In <code>pyap</code>, that connection is a <a href="https://docs.pytest.org/en/stable/how-to/mark.html">marker</a>: a label we attach to a test with a decorator. <code>pytest</code> can then select, skip, or list tests by their labels.</p>
+<section id="registering-the-spec-marker" class="level3" data-number="15.4.1">
+<h3 data-number="15.4.1" class="anchored" data-anchor-id="registering-the-spec-marker"><span class="header-section-number">15.4.1</span> Registering the spec marker</h3>
+<p><code>pytest</code> should know about a marker before any test uses it. <code>15_specs</code> registers <code>spec</code> in the <code>markers</code> list of the <code>pytest</code> settings in <code>pyproject.toml</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[tool.pytest.ini_options]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">testpaths</span> <span class="op">=</span> <span class="op">[</span><span class="st">"tests"</span><span class="op">,</span> <span class="st">"src"</span><span class="op">]</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">addopts</span> <span class="op">=</span> <span class="st">"--doctest-modules --strict-markers"</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">markers</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"spec(id): ties a test to a specification id in tests/specs.md"</span><span class="op">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The text after <code>spec(id):</code> is the description <code>pytest</code> shows for the marker. We can confirm the registration with <code>--markers</code>, which lists every marker <code>pytest</code> knows about:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">--markers</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-6</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>@pytest.mark.spec(id): ties a test to a specification id in tests/specs.md</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>@pytest.mark.anyio: mark the (coroutine function) test to be run asynchronously via anyio.</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>@pytest.mark.filterwarnings(warning): add a warning filter to the given test. see https://docs.pytest.org/en/stable/how-to/capture-warnings.html#pytest-mark-filterwarnings</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Our marker is first in the list, with its description. The others come from <code>pytest</code> and its plugins.</p>
+</section>
+<section id="marking-the-tests" class="level3" data-number="15.4.2">
+<h3 data-number="15.4.2" class="anchored" data-anchor-id="marking-the-tests"><span class="header-section-number">15.4.2</span> Marking the tests</h3>
+<p>Each test that checks a specification gets <code>@pytest.mark.spec()</code> with the specification’s id. <code>S1</code> had no tests yet, so <code>15_specs</code> adds <code>tests/test_datasets.py</code> with two of them, one for each <code>Then</code> line in the <code>S1</code> scenario:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_datasets.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="tests/test_datasets.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Tests for `pyap.datasets.load_movies()`."""</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pytest</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pandas.api.types <span class="im">import</span> is_numeric_dtype, is_string_dtype</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.datasets <span class="im">import</span> load_movies</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S1"</span>)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_load_movies_has_continuous_review_variables():</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    movies <span class="op">=</span> load_movies()</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> column <span class="kw">in</span> [<span class="st">"critics_score"</span>, <span class="st">"audience_score"</span>, <span class="st">"imdb_rating"</span>]:</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> is_numeric_dtype(movies[column]), column</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="at">@pytest.mark.spec</span>(<span class="st">"S1"</span>)</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> test_load_movies_has_categorical_variables():</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    movies <span class="op">=</span> load_movies()</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> column <span class="kw">in</span> [<span class="st">"mpaa_rating"</span>, <span class="st">"genre"</span>]:</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">assert</span> is_string_dtype(movies[column]), column</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="cf">assert</span> <span class="bu">set</span>(movies[<span class="st">"mpaa_rating"</span>]) <span class="op">==</span> {<span class="st">"G"</span>, <span class="st">"NC-17"</span>, <span class="st">"PG"</span>, <span class="st">"PG-13"</span>, <span class="st">"R"</span>, <span class="st">"Unrated"</span>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The second argument to each <code>assert</code> is the column name. When an assertion fails, <code>pytest</code> prints that name, so we know which column broke the specification.</p>
+<p>The tests in <code>tests/test_utils.py</code> already exist, so they only need the decorator. Three of them check <code>S2</code> and two check <code>S3</code>. The diff below shows the first one:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/test_utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="tests/test_utils.py"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">+@pytest.mark.spec("S2")</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a> def test_scatter_plot_returns_figure():</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>     fig = draw()</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>     assert isinstance(fig, Figure)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>     plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Not every test needs a specification. The parametrized <code>test_scatter_plot_missing_column_raises_key_error()</code> checks how <code>scatter_plot()</code> fails on a bad column name. No user asked for that, so it carries no <code>spec</code> marker.</p>
+</section>
+<section id="selecting-tests-by-marker" class="level3" data-number="15.4.3">
+<h3 data-number="15.4.3" class="anchored" data-anchor-id="selecting-tests-by-marker"><span class="header-section-number">15.4.3</span> Selecting tests by marker</h3>
+<p>The <code>-m</code> option selects tests by marker. Combined with <code>--collect-only -q</code>, it lists the tests tied to a specification without running them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-m</span> spec <span class="at">--collect-only</span> <span class="at">-q</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>tests/test_datasets.py::test_load_movies_has_continuous_review_variables</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>tests/test_datasets.py::test_load_movies_has_categorical_variables</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_returns_figure</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_sets_alpha_and_size</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_title_is_optional</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>7/14 tests collected (7 deselected) in 1.16s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Seven of the fourteen tests carry the marker. The seven deselected ones are the three missing column tests and the four doctests in <code>src/</code>. The opposite selection shows which tests in <code>tests/</code> have no specification:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-m</span> <span class="st">"not spec"</span> <span class="at">--collect-only</span> <span class="at">-q</span> tests</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var]</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var]</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var]</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>3/10 tests collected (7 deselected) in 1.17s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="co_box_marker_name_only" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;"><code>-m</code> selects by marker name</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>-m spec</code> selects every test with a <code>spec</code> marker, whatever its id. There’s no command line filter for the tests of one specification, such as only <code>S3</code>. The traceability matrix (below) is where we look up a single specification.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The diagram below shows how the pieces fit together, from the registration in <code>pyproject.toml</code> to the list of tied tests:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Reg("&lt;code&gt;pyproject.toml&lt;/code&gt;&lt;br/&gt;&lt;code&gt;markers&lt;/code&gt; registers &lt;code&gt;spec&lt;/code&gt;")
+    Dec("a test carries&lt;br/&gt;the &lt;code&gt;spec&lt;/code&gt; marker")
+    Chk{"is the marker&lt;br/&gt;registered?"}
+    Err("collection error&lt;br/&gt;from &lt;code&gt;--strict-markers&lt;/code&gt;")
+    Sel("&lt;code&gt;uv run pytest -m spec&lt;/code&gt;&lt;br/&gt;lists the tied tests")
+    Mtx[/"traceability matrix&lt;br/&gt;in &lt;code&gt;tests/specs.md&lt;/code&gt;"/]
+
+    Reg --&gt; Chk
+    Dec --&gt; Chk
+    Chk --&gt;|"no"| Err
+    Chk --&gt;|"yes"| Sel
+    Sel -.-&gt;|"same node ids"| Mtx
+
+    style Reg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Dec fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Chk fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Err fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Sel fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mtx fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> How the spec marker connects tests to tests/specs.md</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="why---strict-markers-matters" class="level3" data-number="15.4.4">
+<h3 data-number="15.4.4" class="anchored" data-anchor-id="why---strict-markers-matters"><span class="header-section-number">15.4.4</span> Why <code>--strict-markers</code> matters</h3>
+<p>A marker is just a decorator, and a typo in a decorator is easy to miss. We set <code>--strict-markers</code> in <code>addopts</code> back in the <a href="./test_suite.html">Test Suite</a> chapter, and now it earns its place. With it, <code>pytest</code> treats an unregistered marker as an error. To see the error, I misspelled the first <code>spec</code> in <code>tests/test_utils.py</code> as <code>specc</code> and ran the tests:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest tests</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>collected 2 items / 2 errors</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>==================================== ERRORS ====================================</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>_____________________ ERROR collecting tests/test_utils.py _____________________</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>'specc' not found in `markers` configuration option</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>_____________________ ERROR collecting tests/test_utils.py _____________________</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>'specc' not found in `markers` configuration option</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>=========================== short test summary info ============================</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>ERROR tests/test_utils.py - Failed: 'specc' not found in `markers` configurat...</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>ERROR tests/test_utils.py - Failed: 'specc' not found in `markers` configurat...</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!</span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>============================== 2 errors in 1.09s ===============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>pytest</code> stops before it runs a single test, and the message names the bad marker. Without <code>--strict-markers</code>, the misspelled test would run and pass. It would also drop out of <code>-m spec</code> without a word, and the matrix would no longer match the tests.</p>
+<div id="co_box_register_markers" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">Register a marker before you use it</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>With <code>--strict-markers</code> on, add every new marker to <code>markers</code> in <code>pyproject.toml</code> first. The same rule applies to the options that select markers: <code>-m "not e2e"</code> fails with <code>Unknown marker(s)</code> until an <code>e2e</code> marker is registered.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="the-traceability-matrix" class="level2" data-number="15.5">
+<h2 data-number="15.5" class="anchored" data-anchor-id="the-traceability-matrix"><span class="header-section-number">15.5</span> The traceability matrix</h2>
+<p>The marker tells us which specification a test checks. The <a href="https://en.wikipedia.org/wiki/Traceability_matrix">traceability matrix</a> goes the other way: for each specification, it lists the feature, the scenario, and the tests. It’s the last section of <code>tests/specs.md</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>tests/specs.md</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17" data-filename="tests/specs.md"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## Traceability matrix</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Specification <span class="pp">|</span> Feature <span class="pp">|</span> Scenario <span class="pp">|</span> Tests <span class="pp">|</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|---|---|</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **S1**: use movie review data from IMDB and Rotten Tomatoes | **F1.1**: Movie review dataset variables <span class="pp">|</span> Continuous and categorical variables <span class="pp">|</span> <span class="in">`tests/test_datasets.py::test_load_movies_has_continuous_review_variables`</span>, <span class="in">`tests/test_datasets.py::test_load_movies_has_categorical_variables`</span> <span class="pp">|</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **S2**: compare two review variables in a scatter plot | **F2.1**: Scatter plot <span class="pp">|</span> Axes and colors <span class="pp">|</span> <span class="in">`tests/test_utils.py::test_scatter_plot_returns_figure`</span>, <span class="in">`tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names`</span>, <span class="in">`tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category`</span> <span class="pp">|</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> **S3**: change the transparency, size, and title | **F3.1**: Plot aesthetics <span class="pp">|</span> Alpha, size, and title <span class="pp">|</span> <span class="in">`tests/test_utils.py::test_scatter_plot_sets_alpha_and_size`</span>, <span class="in">`tests/test_utils.py::test_scatter_plot_title_is_optional`</span> <span class="pp">|</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The Tests column holds <code>pytest</code> node ids, the same strings <code>-m spec --collect-only -q</code> prints. Any test in the matrix can be run on its own with <code>uv run pytest</code> and its node id. The two lists should always match. A test in one and not the other means the matrix is out of date, or a marker is missing.</p>
+<p>A matrix like this answers three questions. Does every specification have a feature? Does every feature have a scenario we can check? Does every scenario have tests? On <code>15_specs</code> the answer to all three is yes. The full suite passes, too:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>============================= test session starts ==============================</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>cachedir: .pytest_cache</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>rootdir: /Users/mjfrigaard/projects/apps/Python/pyap</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>configfile: pyproject.toml</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>testpaths: tests, src</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>collecting ... collected 14 items</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>tests/test_datasets.py::test_load_movies_has_continuous_review_variables PASSED [  7%]</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>tests/test_datasets.py::test_load_movies_has_categorical_variables PASSED [ 14%]</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_returns_figure PASSED             [ 21%]</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names PASSED [ 28%]</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category PASSED [ 35%]</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_sets_alpha_and_size PASSED        [ 42%]</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [ 50%]</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 57%]</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 64%]</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [ 71%]</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py::pyap.app.create_app PASSED                              [ 78%]</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 85%]</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>src/pyap/logs.py::pyap.logs.configure_logging PASSED                     [ 92%]</span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]</span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>============================== 14 passed in 1.74s ==============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="co_box_matrix_is_a_label" class="cell" data-execution_count="4">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">The matrix is kept by hand</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>The <code>spec</code> marker is a label, nothing more. <code>pytest</code> won’t fail when a specification has no tests, or when the matrix lists a test that was renamed. Compare the matrix with the output of <code>uv run pytest -m spec --collect-only -q</code> whenever you add, rename, or mark a test.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="the-bug-the-specifications-exposed" class="level2" data-number="15.6">
+<h2 data-number="15.6" class="anchored" data-anchor-id="the-bug-the-specifications-exposed"><span class="header-section-number">15.6</span> The bug the specifications exposed</h2>
+<p>A matrix can say yes to every question and still hide a gap. Read the <code>S3</code> row again. The scenario says that when the user enters “Movie scores”, the plot title is “Movie scores”. Both tests in the row call <code>scatter_plot()</code> directly, and <code>scatter_plot()</code> draws the title it’s given. Neither test checks whether the title the user types ever reaches <code>scatter_plot()</code>.</p>
+<p>Tracing <code>S3</code> from the user’s side means following the title through the app. The aesthetics module returns the title under the key <code>title</code>. The display module reads the aesthetics and passes them to <code>scatter_plot()</code>. On <code>14_test-suite</code>, that last step uses the wrong key. The diagram below shows the path, and the part of it the <code>S3</code> tests cover:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    User(["the user enters&lt;br/&gt;a plot title"])
+    Aes("&lt;code&gt;aes_input_server()&lt;/code&gt;&lt;br/&gt;returns the key &lt;code&gt;title&lt;/code&gt;")
+    Disp("&lt;code&gt;scatter_display_server()&lt;/code&gt;&lt;br/&gt;reads the title from &lt;code&gt;aes_vals&lt;/code&gt;")
+    Util("&lt;code&gt;scatter_plot()&lt;/code&gt;&lt;br/&gt;draws the title")
+    Tst[["S3 tests&lt;br/&gt;&lt;code&gt;tests/test_utils.py&lt;/code&gt;"]]
+
+    User --&gt;|"i. type and click"| Aes
+    Aes --&gt;|"ii. returned calc"| Disp
+    Disp --&gt;|"iii. title argument"| Util
+    Tst -.-&gt;|"checks only this step"| Util
+
+    style User fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Aes fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Disp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Util fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The path of the plot title, and the part the S3 tests check on 15_specs</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>This is the <code>KeyError: 'x'</code> we tracked down in <a href="./debug_apps.html">Debugging Shiny Apps</a> and read in the log in <a href="./logging.html">Logging</a>. The branches kept the bug until now. <code>15_specs</code> commits the one line fix in <code>scatter_display_server()</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="src/pyap/mod_scatter_display.py"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -79,7 +79,7 @@ def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                 col_var=var_vals["z"],</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>                 alpha_var=aes_vals["alpha"],</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>                 size_var=aes_vals["size"],</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="st">-                title=aes_vals["x"],</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="va">+                title=aes_vals["title"],</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>             )</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>         except (KeyError, ValueError) as e:</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>             logger.exception("Failed to render scatterplot (session %s)", session.id)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="confirming-the-fix" class="level3" data-number="15.6.1">
+<h3 data-number="15.6.1" class="anchored" data-anchor-id="confirming-the-fix"><span class="header-section-number">15.6.1</span> Confirming the fix</h3>
+<p>The tests on <code>15_specs</code> can’t confirm the fix, because they never run the display module. To check it, I wrote a short script that isn’t in the repo. It runs <code>create_app()</code> in Shiny’s test server and prints the status and error of the plot output. We’ll build real tests on the test server in <a href="./test_modules.html">Testing Modules</a>.</p>
+<p>Before the fix, the plot output fails. I’ve trimmed Shiny’s internal frames from the second traceback:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 82, in scatterplot</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    title=aes_vals["x"],</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>          ~~~~~~~~^^^^^</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>The above exception was the direct cause of the following exception:</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 86, in scatterplot</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    raise SafeException(</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>shiny.types.SafeException: The scatter plot could not be drawn. See the log for details.</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>status: error</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>error: The scatter plot could not be drawn. See the log for details.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>After the fix, the same script reports a plot with no error:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>status: ok</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>error: None</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The lesson here isn’t the bug itself. Twelve tests passed on <code>14_test-suite</code> while the app was broken, and the matrix on <code>15_specs</code> listed two passing tests under <code>S3</code>. Those tests checked a function. The specification describes what a user sees, and only following it through the app showed that the title never arrived. When a row in the matrix lists only utility tests, I read it as a sign that the user’s path through the modules is untested.</p>
+<div id="co_box_s3_later" class="cell" data-execution_count="5">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Closing the gap in S3</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>The matrix grows with the test suite. In <a href="./test_modules.html">Testing Modules</a>, the <code>S3</code> row gains tests for the aesthetics and display modules, including one that fails if the display module reads the wrong key again.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="recap" class="level2" data-number="15.7">
+<h2 data-number="15.7" class="anchored" data-anchor-id="recap"><span class="header-section-number">15.7</span> Recap</h2>
+<p>In this chapter we wrote down what <code>pyap</code> should do and tied the tests to it:</p>
+<ol type="1">
+<li>User specifications state what users want, features restate them as capabilities, and the <code>Then</code> lines of each scenario are the testable requirements.</li>
+<li><code>tests/specs.md</code> holds the specifications in Gherkin: a <code>Feature</code> with its story, a <code>Background</code>, and a <code>Scenario</code> of <code>Given</code>, <code>When</code>, and <code>Then</code> steps. It lives beside the tests because <code>docs/</code> is ignored by git and <code>pytest</code> skips Markdown files.</li>
+<li>A <code>spec</code> marker, registered under <code>markers</code> in <code>pyproject.toml</code>, ties each test to a specification id with <code>@pytest.mark.spec("S1")</code>. <code>uv run pytest -m spec --collect-only -q</code> lists the tied tests.</li>
+<li><code>--strict-markers</code> turns a misspelled marker into a collection error, so a typo can’t quietly drop a test out of the matrix.</li>
+<li>The traceability matrix lists the node ids of the tests for each specification. We keep it in step with the marked tests by hand.</li>
+<li>Following <code>S3</code> from the user’s side led back to <code>title=aes_vals["x"]</code> in the display module. <code>15_specs</code> fixes it with <code>aes_vals["title"]</code>, and the unit tests in the <code>S3</code> row could never have caught it.</li>
+</ol>
+<p>The tests in <code>test_utils.py</code> still repeat their setup: the same small data frame, the same arguments, and a <code>plt.close()</code> at the end of each test. In the next chapter, <a href="./test_tools.html">Test Tools</a>, we’ll move that setup into shared fixtures.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://docs.pytest.org/en/stable/how-to/mark.html">How to mark test functions with attributes</a>: registering markers and <code>--strict-markers</code>.</li>
+<li><a href="https://docs.pytest.org/en/stable/example/markers.html">Working with custom markers</a>: selecting tests with <code>-m</code>.</li>
+<li><a href="https://cucumber.io/docs/gherkin/reference/">Gherkin reference</a>: every Gherkin keyword, with examples.</li>
+<li><a href="https://cucumber.io/docs/bdd/">Behavior driven development</a>: the practice behind Gherkin, from the Cucumber project.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1929,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_specs.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/test_specs.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

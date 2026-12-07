@@ -52,9 +52,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +82,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +632,18 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#where-we-are" id="toc-where-we-are" class="nav-link active" data-scroll-target="#where-we-are">Where we are</a></li>
+  <li><a href="#three-kinds-of-tests" id="toc-three-kinds-of-tests" class="nav-link" data-scroll-target="#three-kinds-of-tests">Three kinds of tests</a></li>
+  <li><a href="#the-branches" id="toc-the-branches" class="nav-link" data-scroll-target="#the-branches">The branches</a></li>
+  <li><a href="#whats-ahead" id="toc-whats-ahead" class="nav-link" data-scroll-target="#whats-ahead">What’s ahead</a></li>
+  <li><a href="#two-commands" id="toc-two-commands" class="nav-link" data-scroll-target="#two-commands">Two commands</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/tests.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +674,264 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This part covers testing a Shiny for Python app-package with <code>pytest</code>: setting up the test suite, writing specifications, using fixtures and plugins, testing Shiny modules, and running end-to-end tests with Playwright.</p>
+<p>The Debugging part of the book ended with the <code>13_logging</code> branch, where <code>pyap</code> started writing a log of each session. Expand the callout boxes below to review what we covered in the last four chapters:</p>
+<div id="co_box_review_chapters_10_to_13" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Review Chapters 10 to 13</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The Python Debugger (Chapter 10)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./debugger.html">Python Debugger</a> chapter paused the app with <code>breakpoint()</code> and <code>pdb</code>, and the <code>10_debugger</code> branch added a <code>.vscode/launch.json</code> file so we could set breakpoints in the VS Code or Positron gutter.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Print Debugging (Chapter 11)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./debug_print.html">Print Debugging</a> chapter printed the selected variables from a <code>@reactive.effect</code> and showed the module’s values in the app with <code>@render.code</code> (<code>11_debug-print</code>).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Debugging Shiny Apps (Chapter 12)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter split the input module in two and followed the values between modules:</p>
+<ul>
+<li><code>12.1_debug-mods</code>: a variables module and an aesthetics module</li>
+<li><code>12.2_mod-comms</code>: the display module reads the wrong key, and the plot fails with <code>KeyError: 'x'</code></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Logging (Chapter 13)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./logging.html">Logging</a> chapter gave each module a logger, added <code>configure_logging()</code> in <code>logs.py</code>, and logged the <code>KeyError</code> with its traceback (<code>13_logging</code>).</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Every tool in the Debugging part needed someone watching. We paused the app, read the printed values, or opened the log after a session ended. Tests are checks we write once and run after every change, with no browser and no clicking. This part of the book builds a test suite for <code>pyap</code> with <a href="https://docs.pytest.org/en/stable/"><code>pytest</code></a>. It starts with unit tests on a single function and ends with tests that drive the app in a real browser.</p>
+<div id="co_box_comparison_to_r_tests" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R testing</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/tests.html">Tests</a> section of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, most of the tools have a direct Python match:</p>
+<ul>
+<li><code>testthat</code> becomes <code>pytest</code>, and <code>devtools::test()</code> becomes <code>uv run pytest</code></li>
+<li>Helper files and fixtures become <code>pytest</code> fixtures in <code>tests/conftest.py</code></li>
+<li><code>expect_snapshot()</code> becomes a snapshot from the <code>syrupy</code> plugin</li>
+<li><code>test_logger()</code> has no package function to match; the <code>caplog</code> fixture captures the log records instead</li>
+<li><code>testServer()</code> becomes <code>shiny.testserver.test_server()</code></li>
+<li><code>shinytest2</code> becomes <code>pytest-playwright</code> with the controllers in <code>shiny.playwright</code></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="where-we-are" class="level2">
+<h2 class="anchored" data-anchor-id="where-we-are">Where we are</h2>
+<p>At the end of <code>13_logging</code>, <code>pyap</code> has no <code>tests/</code> folder. Its only checks are the four doctests in <code>src/</code> (in <code>app.py</code>, <code>datasets.py</code>, <code>logs.py</code>, and <code>utils.py</code>), and we run them with a <code>pytest</code> we borrow for one command. The <code>KeyError</code> from the <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter is also still in the display module, so the plot never draws.</p>
+<p>The first chapter in this part makes <code>pytest</code> a project tool. The second fixes the bug, and the later chapters add the tests that would have caught it.</p>
+</section>
+<section id="three-kinds-of-tests" class="level2">
+<h2 class="anchored" data-anchor-id="three-kinds-of-tests">Three kinds of tests</h2>
+<p>A Shiny app-package holds three kinds of code, and each one needs a different kind of test. The diagram below matches each kind of test in <code>pyap</code> to the code it checks:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Tests["&lt;strong&gt;tests/&lt;/strong&gt;"]
+        Unit("&lt;strong&gt;unit tests&lt;/strong&gt;&lt;br/&gt;and doctests&lt;br/&gt;&lt;code&gt;pytest&lt;/code&gt;")
+        Mod("&lt;strong&gt;module tests&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;test_server()&lt;/code&gt;")
+        Sys("&lt;strong&gt;system tests&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;shiny.playwright&lt;/code&gt;")
+    end
+    subgraph Code["&lt;strong&gt;pyap&lt;/strong&gt;"]
+        Util("utilities&lt;br/&gt;&lt;code&gt;scatter_plot()&lt;/code&gt;, &lt;code&gt;text_logo()&lt;/code&gt;")
+        Srv("module servers&lt;br/&gt;and &lt;code&gt;create_app()&lt;/code&gt;")
+        Brw(["the running app&lt;br/&gt;in a browser"])
+    end
+
+    Unit --&gt; Util
+    Mod --&gt; Srv
+    Sys --&gt; Brw
+
+    style Tests fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Code fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Unit fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mod fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Sys fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Util fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Srv fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Brw fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The kinds of tests in pyap and the code each one checks</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Unit tests are the fastest, because utilities like <code>scatter_plot()</code> have no Shiny in them. Module tests run a server function against a mock session in the same Python process, so they need no browser. System tests start the app in its own process and click through it in a browser. They’re the slowest, and they’re the only tests that see what a user sees.</p>
+</section>
+<section id="the-branches" class="level2">
+<h2 class="anchored" data-anchor-id="the-branches">The branches</h2>
+<p>This part uses eight branches in the <code>pyap</code> repo. Each one builds on the branch before it, starting from <code>13_logging</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B13("&lt;strong&gt;13_logging&lt;/strong&gt;&lt;br/&gt;end of Debugging")
+    B14("&lt;strong&gt;14_test-suite&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;pytest&lt;/code&gt; and &lt;code&gt;tests/&lt;/code&gt;")
+    B15("&lt;strong&gt;15_specs&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;tests/specs.md&lt;/code&gt;, bug fixed")
+    B161("&lt;strong&gt;16.1_test-help&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;conftest.py&lt;/code&gt; fixtures")
+    B162("&lt;strong&gt;16.2_test-data&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;tests/data/&lt;/code&gt;")
+    B163("&lt;strong&gt;16.3_test-logger&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;caplog&lt;/code&gt;")
+    B164("&lt;strong&gt;16.4_test-snapshots&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;syrupy&lt;/code&gt;")
+    B17("&lt;strong&gt;17_test-modules&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;test_server()&lt;/code&gt;")
+    B18("&lt;strong&gt;18_test-system&lt;/strong&gt;&lt;br/&gt;Playwright")
+
+    B13 --&gt; B14 --&gt; B15 --&gt; B161 --&gt; B162 --&gt; B163 --&gt; B164 --&gt; B17 --&gt; B18
+
+    style B13 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B14 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B15 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B161 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B162 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B163 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B164 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B17 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B18 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The pyap branches in the Testing part</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Three branches add a dev dependency with <code>uv add --dev</code>: <code>pytest</code> on <code>14_test-suite</code>, <code>syrupy</code> on <code>16.4_test-snapshots</code>, and <code>pytest-playwright</code> on <code>18_test-system</code>. <code>17_test-modules</code> raises the <code>shiny</code> requirement to <code>shiny&gt;=1.8.0</code>, the first release with <code>shiny.testserver</code>. Run <code>uv sync</code> after each checkout, as the <a href="./development.html">Development Workflow</a> chapter described.</p>
+</section>
+<section id="whats-ahead" class="level2">
+<h2 class="anchored" data-anchor-id="whats-ahead">What’s ahead</h2>
+<p><a href="./test_suite.html">Test Suite</a> adds <code>pytest</code> as a dev dependency on the <code>14_test-suite</code> branch. It creates the <code>tests/</code> folder and sets <code>testpaths</code> and <code>addopts</code> in <code>pyproject.toml</code>. The first unit tests check the <code>Figure</code> that <code>scatter_plot()</code> returns, and the doctests in <code>src/</code> run in the same command.</p>
+<p><a href="./test_specs.html">Specifications</a> writes down what the app should do before we test it. On <code>15_specs</code>, <code>tests/specs.md</code> holds the specifications, features, and scenarios, plus a traceability matrix that lists the tests for each one. A registered <code>spec</code> marker ties each test to its specification. The branch also fixes the <code>KeyError</code> with a one line change: the display module reads <code>aes_vals["title"]</code>.</p>
+<p><a href="./test_tools.html">Test Tools</a> covers four <code>pytest</code> tools over four branches:</p>
+<ul>
+<li><code>16.1_test-help</code>: shared fixtures in <code>tests/conftest.py</code> replace the setup each test repeated</li>
+<li><code>16.2_test-data</code>: a small sample of the movies data in <code>tests/data/</code>, with the script that makes it and a fixture that reads it</li>
+<li><code>16.3_test-logger</code>: the <code>caplog</code> fixture captures the <code>pyap</code> log records so a test can check them</li>
+<li><code>16.4_test-snapshots</code>: a new <code>text_logo()</code> utility, tested against a <code>syrupy</code> snapshot file</li>
+</ul>
+<p><a href="./test_modules.html">Testing Modules</a> tests the three module servers on <code>17_test-modules</code> with <code>shiny.testserver.test_server()</code>, without a browser. Smoke tests check that <code>create_app()</code> builds the whole app.</p>
+<p><a href="./test_system.html">System Tests</a> drives the running app in a browser on <code>18_test-system</code>. The tests use <code>pytest-playwright</code>, the controllers in <code>shiny.playwright</code>, and <code>create_app_fixture()</code>. The display module also exports the values it builds the plot from, so a test can read them.</p>
+</section>
+<section id="two-commands" class="level2">
+<h2 class="anchored" data-anchor-id="two-commands">Two commands</h2>
+<p>From <code>18_test-system</code> on, the suite runs in two parts. The browser tests live in <code>tests/e2e/</code> and carry an <code>e2e</code> marker, and <code>pyproject.toml</code> skips them in a plain run. The diagram below shows which tests each command runs:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Plain(["&lt;code&gt;uv run pytest&lt;/code&gt;"])
+    Marked(["&lt;code&gt;uv run pytest -m e2e&lt;/code&gt;"])
+    Skip("&lt;code&gt;addopts&lt;/code&gt; adds&lt;br/&gt;&lt;code&gt;-m 'not e2e'&lt;/code&gt;")
+    Fast("unit tests, doctests,&lt;br/&gt;snapshots, and module tests")
+    Slow("Playwright tests&lt;br/&gt;in &lt;code&gt;tests/e2e/&lt;/code&gt;")
+
+    Plain --&gt; Skip
+    Skip --&gt; Fast
+    Marked --&gt;|"replaces the &lt;code&gt;-m&lt;/code&gt;&lt;br/&gt;in &lt;code&gt;addopts&lt;/code&gt;"| Slow
+
+    style Plain fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Marked fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Skip fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Fast fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Slow fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The two pytest commands on 18_test-system</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The split keeps the everyday command fast, but speed isn’t the only reason. The Playwright tests leave an event loop running, and a <code>test_server()</code> test that runs after them fails. Running the two groups as separate commands keeps them apart. The <a href="./test_system.html">System Tests</a> chapter shows the failure.</p>
+<p>The suite grows with each branch, from 12 items on <code>14_test-suite</code> to 57 on <code>18_test-system</code>. By the end of this part, <code>uv run pytest</code> reports 53 passed and 4 deselected, and <code>uv run pytest -m e2e</code> runs those four browser tests in Chromium.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1515,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/tests.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/tests.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
