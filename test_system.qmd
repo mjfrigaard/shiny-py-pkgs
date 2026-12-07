@@ -2,4 +2,840 @@
 title: "System Tests"
 ---
 
-This chapter covers end-to-end testing of a Shiny for Python app using Playwright and `shiny`'s built-in test utilities, simulating real user interactions in a headless browser.
+In the [Testing Modules](test_modules.qmd) chapter, `test_server()` ran each module server, and then the whole app, inside the `pytest` process. Those tests set inputs by id and read outputs as Python values. They never open a page, which is why they're fast. It's also their blind spot. Nothing in them checks that the dropdowns render, that a click reaches the server, or that the plot shows up in a browser. System tests (also called end to end tests) close that gap by launching the app and driving it through a real browser.
+
+````{python}
+#| label: co_box_comparison_to_r_test_system
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R system tests',
+    contents=r'''
+If you've read the [System tests](https://mjfrigaard.github.io/shiny-app-pkgs/test_system.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll recognize the branch in this chapter. `sap` adds `shinytest2` tests that start the app with `AppDriver$new(launch_app)`, change the inputs, and check the values the display module exports with `exportTestValues()`.
+
+`pyap` does the same with Playwright, through the `pytest-playwright` plugin and the controllers in `shiny.playwright`:
+
+| R | Python |
+|---|---|
+| `AppDriver$new(launch_app)` | `create_app_fixture("../../app.py")` and the `page` fixture |
+| `app$set_inputs()` | `controller.InputSelect(page, "vars-x").set()` (one controller per input) |
+| `options(shiny.testmode = TRUE)` | `SHINY_TESTMODE=1`, set by `create_app_fixture()` |
+| `exportTestValues()` | `shiny.testmode.export_test_values()` |
+| `app$get_values()`, `app$expect_values()` | `controller.AppTestValues(page)` and `.expect_export()` |
+| `_snaps/` PNG and JSON files | no snapshots; each check is an `expect_*()` call |
+| `covr` counts the app process | `pytest-cov` doesn't count the app process |
+
+Shiny for Python has no test recorder like `record_test()`, so we'll write each test by hand.
+''',
+    fold=True,
+)
+````
+
+The diagram below places the browser tests next to the tests we already have. Everything above the browser test runs in the `pytest` process; the browser test starts the app in a second process and talks to it through Chromium:
+
+```{mermaid}
+%%| fig-cap: 'The pyap tests and where each one runs'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph InProc["<strong>pytest process</strong>"]
+        Unit("<code>test_utils.py</code><br/><code>scatter_plot()</code>")
+        Mods("<code>test_mod_*.py</code><br/><code>test_server()</code> on a module")
+        Smoke("<code>test_app.py</code><br/><code>test_server(create_app())</code>")
+        E2E("<code>tests/e2e/test_e2e_app.py</code><br/>Playwright")
+        Unit --> Mods --> Smoke --> E2E
+    end
+    subgraph OutProc["<strong>app process and browser</strong>"]
+        Chrome(["headless Chromium"])
+        Server[["<code>shiny run app.py</code>"]]
+        Chrome -->|"inputs"| Server
+        Server -->|"outputs"| Chrome
+    end
+    E2E -->|"drives"| Chrome
+
+    style InProc fill:#FFFFFF,color:#000000,stroke:#999
+    style OutProc fill:#FFFFFF,color:#000000,stroke:#999
+    style Unit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Mods fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Smoke fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style E2E fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Server fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+## Current tests
+
+We left the [Testing Modules](test_modules.qmd) chapter on the `17_test-modules` branch. Its suite runs the unit tests, the `test_server()` tests, the snapshot tests, and the doctests in `src/` with one command:
+
+```bash
+uv run pytest -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+....................................................                     [100%]
+--------------------------- snapshot report summary ----------------------------
+2 snapshots passed.
+52 passed in 2.60s
+```
+
+:::
+
+Fifty two tests in under three seconds is a fast loop, and we want to keep it that way. The browser tests in this chapter are slower, and they need a browser installed on the machine. That shapes how we add them: in their own folder, with their own marker, and out of the default run.
+
+## Setting up Playwright
+
+Check out the `18_test-system` branch and sync the environment:
+
+```bash
+git checkout 18_test-system
+uv sync
+```
+
+[Playwright](https://playwright.dev/python/) drives a real browser from Python: it opens pages, clicks, types, and waits for the page to change. The [`pytest-playwright`](https://playwright.dev/python/docs/test-runners) plugin hands each test a `page` fixture, a fresh browser tab that closes when the test ends. Like `pytest` and `syrupy`, it's a dev dependency:
+
+```bash
+uv add --dev pytest-playwright
+```
+
+The command installed `pytest-playwright` 0.10.0 and `playwright` 1.65.3 (with `greenlet`, `python-slugify`, and `text-unidecode`). It also added one line to the dev group in `pyproject.toml`:
+
+```diff
+ [dependency-groups]
+ dev = [
+     "pdoc>=16.0.0",
+     "pytest>=9.2.0",
++    "pytest-playwright>=0.10.0",
+     "syrupy>=7.0.4",
+ ]
+```
+
+The Python package doesn't include a browser. Playwright downloads its own build of Chromium with a second command:
+
+```bash
+uv run playwright install chromium
+```
+
+I've removed the progress bars from the output below and kept the download lines:
+
+::: {style="font-style: italic;"}
+
+```default
+Downloading Chrome for Testing 159.0.8154.6 (playwright chromium v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/mac-x64/chrome-mac-x64.zip
+Chrome for Testing 159.0.8154.6 (playwright chromium v1255) downloaded to /Users/mjfrigaard/Library/Caches/ms-playwright/chromium-1255
+Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) downloaded to /Users/mjfrigaard/Library/Caches/ms-playwright/chromium_headless_shell-1255
+```
+
+:::
+
+Playwright installs two builds: the full browser and a headless shell. Tests run headless by default, so no window opens while they run.
+
+```{python}
+#| label: co_box_browser_location
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='The browser lives outside the project',
+    contents=r'''
+The browser goes to Playwright's cache folder (`~/Library/Caches/ms-playwright/` on macOS), not to `.venv/`. `uv sync` installs `playwright` on a new machine but not the browser, so run `uv run playwright install chromium` once per machine. A CI runner is a new machine every time, so the install belongs in the workflow too.
+''',
+    fold=False,
+)
+```
+
+## Keeping browser tests out of the default run
+
+Before we write a browser test, we need to decide when it runs. Speed is one reason to keep browser tests separate. The other reason is that the two kinds of test can't share a `pytest` process.
+
+### Why the two groups can't share a run
+
+The sync Playwright fixtures leave an event loop running in the `pytest` process. `test_server()` refuses to start inside a running loop. To see what happens, I collected every test in one run with an empty `-m` (we'll come back to that flag below). Each `test_server()` test that ran after the browser tests broke. The end of the output is below:
+
+```bash
+uv run pytest -m "" -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+>           raise RuntimeError(
+                "test_server() cannot be used from within a running event loop. "
+                "Use `async with test_server_async(...)` instead."
+            )
+E           RuntimeError: test_server() cannot be used from within a running event loop. Use `async with test_server_async(...)` instead.
+
+.venv/lib/python3.12/site-packages/shiny/testserver/_test_server.py:1288: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_app.py::test_app_renders_the_plot_from_the_inputs - Runtime...
+FAILED tests/test_app.py::test_app_plot_is_silent_until_the_inputs_are_set - ...
+FAILED tests/test_app.py::test_app_logs_the_start_and_end_of_a_session - Runt...
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_renders_the_plot
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_exports_what_the_plot_is_built_from
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_reports_a_bad_column
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_needs_the_aesthetics_title
+ERROR tests/test_mod_aes_input.py::test_aes_input_server_returns_alpha_size_and_title
+ERROR tests/test_mod_aes_input.py::test_aes_input_server_title_changes_only_on_button_click
+ERROR tests/test_mod_aes_input.py::test_aes_input_server_warns_when_alpha_is_out_of_range
+ERROR tests/test_mod_aes_input.py::test_aes_input_server_logs_an_error_when_size_is_not_positive
+ERROR tests/test_mod_var_input.py::test_var_input_server_returns_the_selected_variables
+ERROR tests/test_mod_var_input.py::test_var_input_server_follows_a_changed_input
+ERROR tests/test_mod_var_input.py::test_var_input_server_logs_the_selection
+7 failed, 43 passed, 1 warning, 7 errors in 8.35s
+```
+
+:::
+
+The failures and the errors have the same cause. The `FAILED` tests call `test_server()` in the test body. The `ERROR` tests get their session from the `ts` fixture, so `pytest` reports the problem during setup, before the test runs. None of these tests is wrong; they're just in the wrong process.
+
+### The `e2e` marker
+
+The fix is a marker for the browser tests and a default that leaves them out. `18_test-system` registers `e2e` next to the `spec` marker from the [Specifications](test_specs.qmd) chapter, and adds `-m 'not e2e'` to `addopts`:
+
+```diff
+ [tool.pytest.ini_options]
+ testpaths = ["tests", "src"]
+-addopts = "--doctest-modules --strict-markers"
++addopts = "--doctest-modules --strict-markers -m 'not e2e'"
+ markers = [
+     "spec(id): ties a test to a specification id in tests/specs.md",
++    "e2e: browser tests that launch the app (run with -m e2e)",
+ ]
+```
+
+The marker has to be registered because `--strict-markers` turns an unknown marker into a collection error. With `-m 'not e2e'` in `addopts`, a plain `uv run pytest` skips the browser tests:
+
+```bash
+uv run pytest
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+testpaths: tests, src
+plugins: platformdirs-4.12.3, syrupy-7.0.4, playwright-0.10.0, shiny-1.8.0, anyio-4.15.1
+collected 57 items / 4 deselected / 53 selected
+
+tests/test_app.py ....                                                   [  7%]
+tests/test_datasets.py .....                                             [ 16%]
+tests/test_logs.py .....                                                 [ 26%]
+tests/test_mod_aes_input.py ....                                         [ 33%]
+tests/test_mod_scatter_display.py ....                                   [ 41%]
+tests/test_mod_var_input.py ...                                          [ 47%]
+tests/test_text_logo.py ...                                              [ 52%]
+tests/test_utils.py ....................                                 [ 90%]
+src/pyap/app.py .                                                        [ 92%]
+src/pyap/datasets.py .                                                   [ 94%]
+src/pyap/logs.py .                                                       [ 96%]
+src/pyap/utils.py ..                                                     [100%]
+
+--------------------------- snapshot report summary ----------------------------
+2 snapshots passed.
+======================= 53 passed, 4 deselected in 2.66s =======================
+```
+
+:::
+
+The four deselected tests are the browser tests. A `-m` on the command line replaces the one in `addopts`, so `uv run pytest -m e2e` runs only the browser tests. That's also why the empty `-m ""` above collected everything: it replaced `not e2e` with no filter at all. The diagram below shows what each command collects:
+
+```{mermaid}
+%%| fig-cap: 'What each pytest command collects on 18_test-system'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["<code>uv run pytest</code>"])
+    Flag{"<code>-m</code> on the<br/>command line?"}
+    Fast("<code>addopts</code> keeps <code>-m 'not e2e'</code><br/>53 selected, 4 deselected")
+    Browser("<code>-m e2e</code> replaces it<br/>4 selected, 53 deselected")
+    Both("an empty <code>-m</code> replaces it<br/>all 57 tests, one process")
+    Err{{"<code>RuntimeError</code> in every<br/><code>test_server()</code> test after Playwright"}}
+
+    Cmd --> Flag
+    Flag -->|"no"| Fast
+    Flag -->|"<code>-m e2e</code>"| Browser
+    Flag -->|"empty"| Both
+    Both --x Err
+
+    style Fast fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Browser fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Err fill:#FFFFFF,color:#000000,stroke:#C0392B,stroke-width:2px
+```
+
+```{python}
+#| label: co_box_two_runs
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Two groups, two commands',
+    contents=r'''
+Run the fast suite and the browser tests as separate commands. `uv run pytest` runs the fast suite (so does the longer `uv run pytest -m "not e2e"`), and `uv run pytest -m e2e` runs the browser tests. Never collect both groups in one run. In CI, that means two steps.
+''',
+    fold=False,
+)
+```
+
+## Exporting test values
+
+A browser test can read what's on the page: the selected option in a dropdown, or the `src` of the plot image. It can't see the values the server builds the plot from. In R, `exportTestValues()` hands those values to `shinytest2`. In Python, `export_test_values()` from `shiny.testmode` does the same job. We met it in the [Testing Modules](test_modules.qmd) chapter, where the wrapper servers exported what each input module returned.
+
+On `18_test-system`, `scatter_display_server()` exports the six values the plot is built from:
+
+```diff
+ from shiny import module, render, ui
++from shiny.testmode import export_test_values
+ from shiny.types import SafeException
+```
+
+```diff
+     logger.debug("scatter_display_server started (session %s)", session.id)
+
++    # what the plot is built from, for tests (no effect unless SHINY_TESTMODE=1)
++    export_test_values(
++        x=lambda: var_inputs()["x"],
++        y=lambda: var_inputs()["y"],
++        z=lambda: var_inputs()["z"],
++        alpha=lambda: aes_inputs()["alpha"],
++        size=lambda: aes_inputs()["size"],
++        title=lambda: aes_inputs()["title"],
++    )
++
+     @render.plot
+     def scatterplot():
+```
+
+Each value is a function, not a value. Shiny calls the function when a test asks for the export, so the test always gets the current value of the calc. The call does nothing unless the app runs with `SHINY_TESTMODE=1`, so the deployed app doesn't pay for it. The docstring gets a short Notes section that says the same thing.
+
+### Export names carry the module id
+
+The exports are registered inside a module, so Shiny adds the module id to each name, the same way it does for input ids. The app calls the display module with the id `plot`, which turns `x` into `plot-x` and `title` into `plot-title`. Both kinds of test read the same names:
+
+```{mermaid}
+%%| fig-cap: 'One set of exports, read by two kinds of test'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Disp["<strong>scatter_display_server('plot')</strong>"]
+        Exp("<code>export_test_values(</code><br/><code>x=..., y=..., z=...,</code><br/><code>alpha=..., size=..., title=...)</code>")
+    end
+    Names[/"<code>plot-x</code>, <code>plot-y</code>, <code>plot-z</code><br/><code>plot-alpha</code>, <code>plot-size</code>, <code>plot-title</code>"/]
+    TS("<code>ts.get_export('plot-x')</code><br/><code>test_server()</code>, in memory")
+    ATV("<code>AppTestValues(page)</code><br/><code>.expect_export('plot-x', ...)</code><br/>in the browser")
+    Off("no effect when the app<br/>runs without <code>SHINY_TESTMODE=1</code>")
+
+    Exp -->|"module id prefix"| Names
+    Names --> TS
+    Names --> ATV
+    Exp -.-> Off
+
+    style Disp fill:#FFFFFF,color:#000000,stroke:#999
+    style Exp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style TS fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style ATV fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Off fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+### Checking the exports without a browser
+
+Before a browser test relies on the exports, a `test_server()` test can confirm they hold what we expect. It reuses `make_server()` and the `var_inputs` and `aes_inputs` fixtures from the last chapter, so it runs in the fast suite:
+
+```{.python filename="tests/test_mod_scatter_display.py"}
+@pytest.mark.spec("S3")
+def test_scatter_display_server_exports_what_the_plot_is_built_from(
+    movies, var_inputs, aes_inputs
+):
+    server = make_server(movies, var_inputs, aes_inputs)
+
+    with test_server(server) as ts:
+        assert ts.get_export("plot-x") == "critics_score"
+        assert ts.get_export("plot-y") == "audience_score"
+        assert ts.get_export("plot-z") == "mpaa_rating"
+        assert ts.get_export("plot-alpha") == 0.4
+        assert ts.get_export("plot-size") == 2
+        assert ts.get_export("plot-title") == "Movie Scores"
+```
+
+This test is one of the 53 that passed in the plain `uv run pytest` run above. If a later change renames a key or drops an export, we'll hear about it in under three seconds, without starting a browser.
+
+## Writing the browser tests
+
+The browser tests live in their own folder, `tests/e2e/`. The `tests/` part of the project tree on `18_test-system` is below:
+
+::: {style="font-style: italic;"}
+
+```default
+tests
+├── __snapshots__
+│   └── test_text_logo.ambr
+├── conftest.py
+├── data
+│   ├── make_movies_sample.py
+│   └── movies_sample.csv
+├── e2e
+│   └── test_e2e_app.py
+├── specs.md
+├── test_app.py
+├── test_datasets.py
+├── test_logs.py
+├── test_mod_aes_input.py
+├── test_mod_scatter_display.py
+├── test_mod_var_input.py
+├── test_text_logo.py
+└── test_utils.py
+```
+
+:::
+
+The whole file is below. We'll walk through it in pieces:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide tests/e2e/test_e2e_app.py'
+"""End-to-end tests: the app runs in a subprocess and Playwright drives it.
+
+Run them on their own, with a browser installed once per machine::
+
+    uv run playwright install chromium
+    uv run pytest -m e2e
+
+`create_app_fixture()` starts the root `app.py` with `SHINY_TESTMODE=1`, which
+lets `AppTestValues` read the app's inputs and the values the modules export.
+"""
+
+import re
+
+import pytest
+from playwright.sync_api import Page, expect
+from shiny.playwright import controller
+from shiny.pytest import create_app_fixture
+from shiny.run import ShinyAppProc
+
+pytestmark = pytest.mark.e2e
+
+# the variable name must match the `app` argument of the tests
+app = create_app_fixture("../../app.py")
+
+PNG = re.compile(r"^data:image/png;base64,")
+
+
+def test_app_process_is_running(app: ShinyAppProc) -> None:
+    assert app.proc.poll() is None
+
+
+@pytest.mark.spec("S2")
+def test_initial_inputs_and_plot(page: Page, app: ShinyAppProc) -> None:
+    """Scenario: the app starts with critics score, audience score, and rating."""
+    page.goto(app.url)
+
+    controller.InputSelect(page, "vars-x").expect_selected("critics_score")
+    controller.InputSelect(page, "vars-y").expect_selected("audience_score")
+    controller.InputSelect(page, "vars-z").expect_selected("mpaa_rating")
+    controller.OutputPlot(page, "plot-scatterplot").expect_img_src(PNG)
+    expect(page.locator(".shiny-output-error")).to_have_count(0)
+
+
+@pytest.mark.spec("S2")
+def test_change_dropdowns(page: Page, app: ShinyAppProc) -> None:
+    """Scenario: choose variables for the x-axis, y-axis, and color."""
+    page.goto(app.url)
+
+    controller.InputSelect(page, "vars-y").set("imdb_num_votes")
+    controller.InputSelect(page, "vars-x").set("runtime")
+    controller.InputSelect(page, "vars-z").set("genre")
+
+    values = controller.AppTestValues(page)
+    values.expect_exports({"plot-x": "runtime", "plot-y": "imdb_num_votes"})
+    values.expect_export("plot-z", "genre")
+    controller.OutputPlot(page, "plot-scatterplot").expect_img_src(PNG)
+    expect(page.locator(".shiny-output-error")).to_have_count(0)
+
+
+@pytest.mark.spec("S3")
+def test_change_aesthetics(page: Page, app: ShinyAppProc) -> None:
+    """Scenario: set the alpha, size, and title, then update the title."""
+    page.goto(app.url)
+
+    controller.InputSlider(page, "aes-alpha").set("0.5")
+    controller.InputSlider(page, "aes-size").set("3")
+    controller.InputText(page, "aes-x").set("movie scores")
+    controller.InputActionButton(page, "aes-update_plot_title").click()
+
+    values = controller.AppTestValues(page)
+    values.expect_export("plot-alpha", 0.5)
+    values.expect_export("plot-size", 3)
+    values.expect_export("plot-title", "Movie Scores")
+    controller.OutputPlot(page, "plot-scatterplot").expect_img_src(PNG)
+    expect(page.locator(".shiny-output-error")).to_have_count(0)
+```
+
+### Starting the app with `create_app_fixture()`
+
+The top of the file marks the tests and starts the app. `pytestmark` applies the `e2e` marker to every test in the file, so no test can forget it:
+
+```{.python filename="tests/e2e/test_e2e_app.py"}
+pytestmark = pytest.mark.e2e
+
+# the variable name must match the `app` argument of the tests
+app = create_app_fixture("../../app.py")
+```
+
+`create_app_fixture()` from `shiny.pytest` builds a fixture that starts the app in a subprocess with `SHINY_TESTMODE=1`. The fixture stops the app when the tests are done. `pytest` finds fixtures by name, so the variable has to be called `app` to match the `app` argument of each test. The fixture's value is a `ShinyAppProc`: `app.url` is the address the app listens on, and `app.proc` is the process itself.
+
+The path is relative to the test file, so `../../app.py` is the `app.py` in the project root. We can't point the fixture at `src/pyap/app.py`. That file uses relative imports, and running it by path has failed since the [Launch](launch.qmd) chapter. The root `app.py` imports the installed package instead, and it configures logging first, the same way the deployed app starts:
+
+```{.python filename="app.py"}
+"""Deployment entry point."""
+
+from pyap.logs import configure_logging
+
+configure_logging()
+
+from pyap.app import app  # noqa: E402, F401
+```
+
+The first test only checks that the process is still running (`poll()` returns `None` until a process exits). It's the counterpart of the R chapter's process test. It's a thin check, because the fixture would fail first if the app never started, but it confirms the fixture works before any browser opens. The diagram below follows one browser test from the command to the controllers:
+
+```{mermaid}
+%%| fig-cap: 'What happens when a browser test runs'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["<code>uv run pytest -m e2e</code>"])
+    Fix[["<code>create_app_fixture('../../app.py')</code>"]]
+    Proc("<code>app</code>: a <code>ShinyAppProc</code><br/><code>SHINY_TESTMODE=1</code>")
+    PageFix[["<code>page</code> fixture<br/>from <code>pytest-playwright</code>"]]
+    Tab(["headless Chromium tab"])
+    Test("test function<br/><code>page.goto(app.url)</code>")
+    Ctrl("controllers<br/><code>.set()</code>, <code>.click()</code>, <code>.expect_*()</code>")
+
+    Cmd -->|"i. starts the app"| Fix --> Proc
+    Cmd -->|"ii. opens a tab"| PageFix --> Tab
+    Proc --> Test
+    Tab --> Test
+    Test -->|"iii. drive and check"| Ctrl
+
+    style Fix fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style PageFix fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Test fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+### Driving inputs with controllers
+
+The `shiny.playwright` controllers know how each Shiny input and output is built in the page. A controller's name follows the UI function that made the element, and it takes the `page` and the element's id. The tests in this file use five of them:
+
+| UI function | Controller | Methods used |
+|---|---|---|
+| `ui.input_select()` | `controller.InputSelect` | `.set()`, `.expect_selected()` |
+| `ui.input_slider()` | `controller.InputSlider` | `.set()` |
+| `ui.input_text()` | `controller.InputText` | `.set()` |
+| `ui.input_action_button()` | `controller.InputActionButton` | `.click()` |
+| `ui.output_plot()` | `controller.OutputPlot` | `.expect_img_src()` |
+
+The browser sees the page, not the modules, so every id is the full id: `vars-x`, `aes-alpha`, `plot-scatterplot`. These are the ids we listed in the [Debugging Shiny Apps](debug_apps.qmd) chapter. The first scenario checks the starting state of the app:
+
+```{.python filename="tests/e2e/test_e2e_app.py"}
+@pytest.mark.spec("S2")
+def test_initial_inputs_and_plot(page: Page, app: ShinyAppProc) -> None:
+    """Scenario: the app starts with critics score, audience score, and rating."""
+    page.goto(app.url)
+
+    controller.InputSelect(page, "vars-x").expect_selected("critics_score")
+    controller.InputSelect(page, "vars-y").expect_selected("audience_score")
+    controller.InputSelect(page, "vars-z").expect_selected("mpaa_rating")
+    controller.OutputPlot(page, "plot-scatterplot").expect_img_src(PNG)
+    expect(page.locator(".shiny-output-error")).to_have_count(0)
+```
+
+Every `expect_*()` method waits and retries until the page matches or the timeout runs out (five seconds by default). That's why there are no `time.sleep()` calls: the plot takes a moment to draw, and `expect_img_src()` waits for it. `render.plot` sends the plot as a base64 PNG in the `src` of an `<img>`, so the `PNG` pattern matches the start of that string.
+
+The last line checks for something that should be missing. When an output raises an error, Shiny adds the `shiny-output-error` class to it and shows the error message in its place. Asking for zero matches means no output on the page is in an error state. That's the line that would have caught the `KeyError: 'x'` from the [Debugging Shiny Apps](debug_apps.qmd) chapter in a browser.
+
+### Checking server values with `AppTestValues`
+
+The controllers read the page, so they see display strings. `controller.AppTestValues(page)` reads the server instead: the app's inputs and the exports from `scatter_display_server()`, as Python values. It only works in test mode, which `create_app_fixture()` has already turned on. The aesthetics scenario uses it to check what the plot is built from:
+
+```{.python filename="tests/e2e/test_e2e_app.py"}
+@pytest.mark.spec("S3")
+def test_change_aesthetics(page: Page, app: ShinyAppProc) -> None:
+    """Scenario: set the alpha, size, and title, then update the title."""
+    page.goto(app.url)
+
+    controller.InputSlider(page, "aes-alpha").set("0.5")
+    controller.InputSlider(page, "aes-size").set("3")
+    controller.InputText(page, "aes-x").set("movie scores")
+    controller.InputActionButton(page, "aes-update_plot_title").click()
+
+    values = controller.AppTestValues(page)
+    values.expect_export("plot-alpha", 0.5)
+    values.expect_export("plot-size", 3)
+    values.expect_export("plot-title", "Movie Scores")
+    controller.OutputPlot(page, "plot-scatterplot").expect_img_src(PNG)
+    expect(page.locator(".shiny-output-error")).to_have_count(0)
+```
+
+The slider takes a string (`"0.5"`), because a user picks a label on the slider. The export comes back as the float `0.5`, because that's what the server holds. The title shows the same split. We type `movie scores` and click the button, and the export is `Movie Scores`, because `aes_input_server()` title cases the text when the button is clicked. The dropdown scenario does the same with `.expect_exports()`, which checks several exports in one call.
+
+```{python}
+#| label: co_box_slider_values
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='Pick slider values the slider can show',
+    contents=r'''
+The R test sets alpha to `0.7`, so my first version of this test did too. It failed with `ValueError: Could not find value '0.7' among the slider's values`. The alpha slider steps by 0.05, and its labels are floats, so the label for 0.7 is `0.7000000000000001`. `InputSlider.set()` matches labels, not numbers. Use a value whose label is exact, like `0.5`, or the label text the slider shows.
+''',
+    fold=False,
+)
+```
+
+### Scenarios and specifications
+
+Each test follows a scenario from `tests/specs.md`, and the docstring names it. The `spec` markers tie the tests to the specifications, and `18_test-system` adds the three browser tests to the traceability matrix from the [Specifications](test_specs.qmd) chapter. `test_initial_inputs_and_plot` and `test_change_dropdowns` now check S2 (the scatter plot of two review variables). `test_change_aesthetics` checks S3 (the alpha, size, and title). Each specification now has tests at every layer: a utility, a module, the app in memory, and the app in a browser.
+
+## Running the browser tests
+
+The browser tests run with their own command. `-v` shows each test by name:
+
+```bash
+uv run pytest -m e2e -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+testpaths: tests, src
+plugins: platformdirs-4.12.3, syrupy-7.0.4, playwright-0.10.0, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 57 items / 53 deselected / 4 selected
+
+tests/e2e/test_e2e_app.py::test_app_process_is_running PASSED            [ 25%]
+tests/e2e/test_e2e_app.py::test_initial_inputs_and_plot[chromium] PASSED [ 50%]
+tests/e2e/test_e2e_app.py::test_change_dropdowns[chromium] PASSED        [ 75%]
+tests/e2e/test_e2e_app.py::test_change_aesthetics[chromium] PASSED       [100%]
+
+=============================== warnings summary ===============================
+tests/e2e/test_e2e_app.py::test_initial_inputs_and_plot[chromium]
+  /Users/mjfrigaard/projects/apps/Python/pyap/.venv/lib/python3.12/site-packages/_pytest/fixtures.py:1392: PytestRemovedIn10Warning: Session-scoped fixtures defined as instance methods are deprecated.
+  Instance attributes set in the 'base_url' fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use a @classmethod decorator below @pytest.fixture and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 4 passed, 53 deselected, 1 warning in 6.48s ==================
+```
+
+:::
+
+Three of the tests end in `[chromium]`. `pytest-playwright` runs each test that takes the `page` fixture once per browser named with its `--browser` option, and the default is Chromium. `test_app_process_is_running` doesn't take `page`, so it runs once with no suffix. The four tests took 6.48 seconds, more than twice as long as the 53 tests in the fast suite.
+
+```{python}
+#| label: co_box_playwright_warning
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='The PytestRemovedIn10Warning',
+    contents=r'''
+The warning comes from the `base_url` fixture in `pytest-playwright` 0.10.0, which `pytest` 9.2.0 flags for a future change. It isn't from `pyap`, and it appears only in the browser runs. There's nothing to fix in our code; a later release of the plugin should remove it.
+''',
+    fold=False,
+)
+```
+
+## When a browser test fails
+
+A passing browser test tells us less than a failing one, so let's break the app on purpose. I put the bug from the [Debugging Shiny Apps](debug_apps.qmd) chapter back in my copy of `src/pyap/mod_scatter_display.py` (don't commit this):
+
+```diff
+-                title=aes_vals["title"],
++                title=aes_vals["x"],
+```
+
+Playwright can keep a trace and a screenshot of each failing test. I turned both on for this run:
+
+```bash
+uv run pytest -m e2e --tracing retain-on-failure --screenshot only-on-failure
+```
+
+The root `app.py` configures logging, so the app's log lines show up in the test output. I've filtered them out below and kept the first failure up to the start of the page snapshot:
+
+::: {style="font-style: italic;"}
+
+```default
+tests/e2e/test_e2e_app.py .FFF                                           [100%]
+
+=================================== FAILURES ===================================
+____________________ test_initial_inputs_and_plot[chromium] ____________________
+
+page = <Page url='http://127.0.0.1:11284/'>
+app = <shiny.run._run.ShinyAppProc object at 0x10fc40b60>
+
+    @pytest.mark.spec("S2")
+    def test_initial_inputs_and_plot(page: Page, app: ShinyAppProc) -> None:
+        """Scenario: the app starts with critics score, audience score, and rating."""
+        page.goto(app.url)
+
+        controller.InputSelect(page, "vars-x").expect_selected("critics_score")
+        controller.InputSelect(page, "vars-y").expect_selected("audience_score")
+        controller.InputSelect(page, "vars-z").expect_selected("mpaa_rating")
+>       controller.OutputPlot(page, "plot-scatterplot").expect_img_src(PNG)
+
+tests/e2e/test_e2e_app.py:40:
+```
+
+:::
+
+The process test passed, and the three browser tests failed. In the first one, the dropdowns passed, and `expect_img_src()` failed. Further down, Playwright explains why it gave up:
+
+::: {style="font-style: italic;"}
+
+```default
+E       AssertionError: Locator expected to have attribute 're.compile('^data:image/png;base64,')'
+E       Actual value: None
+E       Error: element(s) not found
+E       Call log:
+E         - Expect "to_have_attribute" locator("#plot-scatterplot.shiny-image-output.shiny-plot-output").locator("img") with timeout 5000ms
+E         - waiting for locator("#plot-scatterplot.shiny-image-output.shiny-plot-output").locator("img")
+E
+E       Aria snapshot:
+E       - main:
+E         - paragraph:
+E           - text: These data were obtained from
+E           - link "IMDB":
+E             - /url: http://www.imdb.com/
+E           - text: and
+E           - link "Rotten Tomatoes":
+E             - /url: https://www.rottentomatoes.com/
+E           - text: .
+E         - paragraph: The data represent 651 randomly sampled movies released between 1972 to 2014 in the United States.
+E         - text: "Error: The scatter plot could not be drawn. See the log for details."
+```
+
+:::
+
+The call log says the controller waited five seconds for an `<img>` inside `#plot-scatterplot` and never found one. The aria snapshot is Playwright's text view of the page, and it shows what a user would see where the plot should be: `Error: The scatter plot could not be drawn. See the log for details.` That's the `SafeException` message from the [Logging](logging.qmd) chapter. The test failed at the plot, the first check the bug breaks, before it reached the `shiny-output-error` check.
+
+### Traces and screenshots
+
+The two flags left one trace and one screenshot for each failing test, in a `test-results/` folder in the project root:
+
+```bash
+find test-results -type f | sort
+```
+
+::: {style="font-style: italic;"}
+
+```default
+test-results/tests-e2e-test-e2e-app-py-test-change-aesthetics-chromium/test-failed-1.png
+test-results/tests-e2e-test-e2e-app-py-test-change-aesthetics-chromium/trace.zip
+test-results/tests-e2e-test-e2e-app-py-test-change-dropdowns-chromium/test-failed-1.png
+test-results/tests-e2e-test-e2e-app-py-test-change-dropdowns-chromium/trace.zip
+test-results/tests-e2e-test-e2e-app-py-test-initial-inputs-and-plot-chromium/test-failed-1.png
+test-results/tests-e2e-test-e2e-app-py-test-initial-inputs-and-plot-chromium/trace.zip
+```
+
+:::
+
+The screenshot is the page at the moment of failure. The trace records every step of the test, and Playwright's trace viewer opens it:
+
+```bash
+uv run playwright show-trace test-results/tests-e2e-test-e2e-app-py-test-initial-inputs-and-plot-chromium/trace.zip
+```
+
+These files belong to one run on one machine, so `18_test-system` keeps them out of git:
+
+```diff
+ # Testing
+ .pytest_cache/
+ .coverage
++test-results/
+ htmlcov/
+```
+
+The same bug also fails four `test_server()` tests in the fast suite, as we saw in the [Testing Modules](test_modules.qmd) chapter. That's the faster place to fix it. The browser test adds the user's view: the page loads, the dropdowns work, and the plot area shows an error. I follow the order below when a browser test fails:
+
+```{mermaid}
+%%| fig-cap: 'Debugging a failing browser test'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Fail(["Browser test fails"])
+    Read("i. Read the failing line,<br/>the call log, and the aria snapshot")
+    Rerun("ii. Rerun with <code>--tracing retain-on-failure</code><br/>and <code>--screenshot only-on-failure</code>")
+    Files[("<code>test-results/</code><br/><code>trace.zip</code>, <code>test-failed-1.png</code>")]
+    Fast{"iii. Does the fast suite fail too?<br/><code>uv run pytest</code>"}
+    Server("Fix the module or utility<br/>with the <code>test_server()</code> tests")
+    Page("Check the ids, the UI,<br/>or the test itself")
+    Again("iv. <code>uv run pytest -m e2e</code>")
+
+    Fail --> Read --> Rerun --> Files --> Fast
+    Fast -->|"yes"| Server --> Again
+    Fast -->|"no"| Page --> Again
+
+    style Read fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Rerun fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Fast fill:#FFFFFF,color:#000000,stroke:#333
+    style Again fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+Put `title=aes_vals["title"]` back before moving on, and delete `test-results/`. With the fix in place, `uv run pytest -m e2e` passes all four tests again.
+
+## System tests and coverage
+
+In R, `covr` 4.0.0 and later counts the app code that `shinytest2` tests run. Python works differently. `pytest-cov` measures the `pytest` process, and the browser tests run the app in a second process, so they add nothing to the coverage number.
+
+That's fine for `pyap`, because the `test_server()` tests run the module servers in the `pytest` process. Measure coverage with the fast suite, as we did in the [Testing Modules](test_modules.qmd) chapter. The browser tests answer a different question: not which lines ran, but whether a user can use the app.
+
+## Recap
+
+The `18_test-system` branch adds a browser to the test suite:
+
+1. `uv add --dev pytest-playwright` adds Playwright and its `pytest` plugin. `uv run playwright install chromium` downloads the browser to Playwright's cache, once per machine.
+2. The sync Playwright fixtures leave an event loop running, and `test_server()` can't start inside one. Browser tests and `test_server()` tests need separate runs.
+3. The `e2e` marker and `-m 'not e2e'` in `addopts` keep plain `uv run pytest` fast. `uv run pytest -m e2e` replaces that filter and runs only the browser tests.
+4. `export_test_values()` in `scatter_display_server()` exposes the six values the plot is built from, under names with the module id (`plot-x`, `plot-title`). It does nothing unless `SHINY_TESTMODE=1`, and a `test_server()` test checks it without a browser.
+5. `create_app_fixture("../../app.py")` starts the root `app.py` in test mode. Controllers like `InputSelect` and `OutputPlot` drive the page by full id, and `AppTestValues` reads the exports as Python values.
+6. `expect_*()` methods wait for the page, and `to_have_count(0)` on `.shiny-output-error` catches an output in error. When a test fails, the aria snapshot, the trace, and the screenshot show what the user would have seen.
+
+This chapter closes the Testing part. In the [Deployment](deploy.qmd) part, we'll take `pyap` from a tested package to a running app, starting with [Posit Connect](shinyappsio.qmd).
+
+For more depth on the topics in this chapter, see:
+
+* [End to end testing](https://shiny.posit.co/py/docs/end-to-end-testing.html): Shiny's guide to Playwright tests and the controllers.
+* [Testing API reference](https://shiny.posit.co/py/api/testing/): `create_app_fixture()`, the `shiny.playwright` controllers, and the test server.
+* [Playwright for Python and pytest](https://playwright.dev/python/docs/test-runners): the `page` fixture and the command line options, including `--headed`, `--tracing`, and `--screenshot`.
+* [Trace viewer](https://playwright.dev/python/docs/trace-viewer): reading the `trace.zip` files Playwright keeps.
+* [Working with custom markers](https://docs.pytest.org/en/stable/example/markers.html): registering markers and selecting tests with `-m`.

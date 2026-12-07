@@ -2,4 +2,621 @@
 title: "Test Specifications"
 ---
 
-This chapter covers writing clear, readable test specifications. It introduces behavior-driven development (BDD) style with `pytest-bdd` and shows how to map feature descriptions to test functions.
+In the [Test Suite](test_suite.qmd) chapter, we added `pytest` to `pyap` and wrote unit tests for `scatter_plot()`. All twelve tests pass on `14_test-suite`. The app on that branch still shows `Error: The scatter plot could not be drawn` in place of the plot. The tests answer the question we asked them (does `scatter_plot()` work?), but nobody asked whether the app does what its users need. This chapter is about that question: how to decide what to test before writing the tests.
+
+````{python}
+#| label: co_box_comparison_to_r_test_specs
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R test specifications',
+    contents=r'''
+If you've read the [Specifications](https://mjfrigaard.github.io/shiny-app-pkgs/test_specs.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll recognize the user specifications, features, Gherkin scenarios, and traceability matrix. The Python version keeps the ideas and changes where they live:
+
+| R (`sap`) | Python (`pyap`) |
+|---|---|
+| `vignettes/specs.Rmd` from `usethis::use_vignette()` | `tests/specs.md`, a plain Markdown file |
+| `describe()` and `it()` hold the Gherkin text | a registered `spec` marker ties a test to a specification |
+| the matrix's Test column is still `?` | the matrix lists each test's node id |
+| `aes_inputs()$x` becomes `aes_inputs()$plot_title` | `aes_vals["x"]` becomes `aes_vals["title"]` |
+
+`pytest` has no `describe()` block, so the link between a test and a specification is a marker:
+
+```python
+# R
+describe("Feature: Visualization", { it("Scenario: ...", { ... }) })
+# Python
+@pytest.mark.spec("S3")
+def test_scatter_plot_title_is_optional(scatter_args): ...
+```
+''',
+    fold=True,
+)
+````
+
+The chapter uses one branch. `15_specs` builds on `14_test-suite`:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B14("<strong>14_test-suite</strong><br/><code>pytest</code> and<br/>unit tests")
+    B15("<strong>15_specs</strong><br/><code>tests/specs.md</code> and<br/>the <code>spec</code> marker")
+    B161(["<strong>16.1_test-help</strong><br/>next chapter"])
+
+    B14 --> B15 --> B161
+
+    style B14 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B15 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B161 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+Check out the branch and sync the environment:
+
+```bash
+git checkout 15_specs
+uv sync
+```
+
+`15_specs` changes six files. It adds the specifications in `tests/specs.md` and a new test file, `tests/test_datasets.py`. It registers a `spec` marker in `pyproject.toml` and marks the tests in `tests/test_utils.py`. It also fixes one line in `mod_scatter_display.py`, the bug the specifications led us back to.
+
+## What should we test?
+
+Every test checks a claim about the code. The hard part is choosing the claims. I've found that tests written from the code tend to check what the code already does, and they miss what it was supposed to do. Tests written from the user's needs catch the second kind of gap.
+
+The needs come first, usually in a requirements document. The R book splits them into three layers, and `pyap` uses the same ones:
+
+* User specifications: what the people using the app want from it, in their words ("compare two review variables in a scatter plot").
+* Features: the capabilities that meet a specification, from the user's side ("plot one review variable against another").
+* Functional requirements: the precise, testable behaviors behind a feature ("the x axis is labeled Critics Score").
+
+Each layer is narrower than the one above it. The diagram below follows one need down to the tests that check it:
+
+```{mermaid}
+%%| fig-cap: 'From a user need to the tests that check it'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Need(["a user need"])
+    Spec("<strong>S3</strong> specification<br/>change the transparency,<br/>size, and title")
+    Feat("<strong>F3.1</strong> feature<br/>plot aesthetics")
+    Scen("scenario<br/>Given, When, Then")
+    Tst[["tests marked<br/>with spec S3"]]
+
+    Need -->|"i. write down"| Spec
+    Spec -->|"ii. describe"| Feat
+    Feat -->|"iii. illustrate"| Scen
+    Scen -->|"iv. check"| Tst
+
+    style Need fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Spec fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Feat fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Scen fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+`tests/specs.md` doesn't keep a separate list of functional requirements. The `Then` and `And` lines of each scenario do that job, because each one is specific enough to become an `assert`.
+
+## Writing specifications in Gherkin
+
+Specifications are only useful if users and developers read them the same way. [Behavior driven development](https://cucumber.io/docs/bdd/) (BDD) handles this with plain sentences that follow a fixed pattern. The pattern most teams use is [Gherkin](https://cucumber.io/docs/gherkin/reference/), a short list of keywords for describing behavior with examples.
+
+Gherkin needs only a few of its keywords for `pyap`:
+
+* `Feature`: a capability of the app. The lines under it are free text, and the convention is a short story: As a (who), I want to (what), In order to (why).
+* `Background`: the conditions every scenario under a feature starts from, so we don't repeat them.
+* `Scenario`: one concrete example of the feature in use.
+* `Given`, `When`, `Then`, `And`: the steps of a scenario. `Given` sets the stage, `When` is the action, and `Then` is the result we can check.
+
+### One specification in full
+
+`S1` is the simplest specification in `tests/specs.md`. It follows the first specification in the R book, and it describes the data the app ships with:
+
+```{.markdown filename="tests/specs.md"}
+## S1: Movie review data
+
+**Specification:** The app should use movie review data from IMDB and Rotten
+Tomatoes.
+
+### Feature F1.1: Movie review dataset variables
+
+**As a** user
+**I want to** have a dataset with variables from IMDB and Rotten Tomatoes
+**In order to** provide comprehensive movie reviews
+
+**Background:** *Given* the app ships the movies dataset (`pyap.load_movies()`)
+
+**Scenario:** Continuous and categorical variables
+
+* *When* the app loads the movie review data
+* *Then* the dataset should include the continuous review variables `critics_score`, `audience_score`, and `imdb_rating`
+* *And* the dataset should include the categorical variables `mpaa_rating` and `genre`
+```
+
+The specification says what the user wants, and the feature restates it as a capability. The scenario then names the exact columns. A user can read every line, and a developer can test every `Then`.
+
+`S2` and `S3` follow the same layout. `S2` covers the scatter plot (axes, colors, and the legend), and `S3` covers the plot's appearance. Here is the scenario for `S3`, which will matter later in the chapter:
+
+```{.markdown filename="tests/specs.md"}
+**Scenario:** Alpha, size, and title
+
+* *When* I set the alpha to 0.3, the size to 4, and the title to "Movie scores"
+* *Then* the points have an alpha of 0.3 and a size of 4
+* *And* the plot title is "Movie scores"
+* *And* the plot has no title when I enter none
+```
+
+### From scenario to test
+
+A scenario reads like a test because it has a test's three parts. `Given` is the setup, `When` is the call, and `Then` is the check. Most `pytest` users know these parts as arrange, act, and assert. The diagram below lines up the `S3` scenario with `test_scatter_plot_title_is_optional()`:
+
+```{mermaid}
+%%| fig-cap: 'Gherkin steps and the parts of a pytest test'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Gh["<strong>Scenario</strong>"]
+        G("<strong>Given</strong><br/>a scatter plot is showing")
+        W("<strong>When</strong><br/>I set the title")
+        T("<strong>Then</strong><br/>the plot title matches")
+    end
+    subgraph Py["<strong>Test</strong>"]
+        Arr("<strong>arrange</strong><br/>build the arguments")
+        Act("<strong>act</strong><br/>call <code>scatter_plot()</code>")
+        Asr("<strong>assert</strong><br/>compare <code>get_title()</code>")
+    end
+
+    G --> Arr
+    W --> Act
+    T --> Asr
+
+    style Gh fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Py fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style G fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style W fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style T fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Arr fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Act fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Asr fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+Tools such as [`pytest-bdd`](https://pytest-bdd.readthedocs.io/en/latest/) can run Gherkin files as tests, with one Python function per step. `pyap` doesn't go that far. The specifications stay a document that people read, and each test points back to the specification it checks.
+
+## Where do the specifications live?
+
+`sap` keeps its specifications in a vignette. A Python package has no vignettes, so we need another home. `pyap` puts them in `tests/specs.md`, for three reasons:
+
+1. The specifications are the contract the tests check, so they belong next to the tests.
+2. `docs/` is the wrong place. It's in `.gitignore` because it holds the `pdoc` output from the [Documentation](document.qmd) chapter, so a file there would never be committed. `pdoc` also renders docstrings, not Markdown files.
+3. `pytest` leaves the file alone. It collects `test_*.py` files and, with `--doctest-modules`, Python modules. A `.md` file is neither.
+
+The `tests/` folder on `15_specs` now holds the specifications and two test files:
+
+::: {style="font-style: italic;"}
+
+```default
+tests
+├── specs.md
+├── test_datasets.py
+└── test_utils.py
+```
+
+:::
+
+## Tying tests to specifications
+
+A specification and its tests drift apart unless something connects them. In `pyap`, that connection is a [marker](https://docs.pytest.org/en/stable/how-to/mark.html): a label we attach to a test with a decorator. `pytest` can then select, skip, or list tests by their labels.
+
+### Registering the spec marker
+
+`pytest` should know about a marker before any test uses it. `15_specs` registers `spec` in the `markers` list of the `pytest` settings in `pyproject.toml`:
+
+```{.toml filename="pyproject.toml"}
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+addopts = "--doctest-modules --strict-markers"
+markers = [
+    "spec(id): ties a test to a specification id in tests/specs.md",
+]
+```
+
+The text after `spec(id):` is the description `pytest` shows for the marker. We can confirm the registration with `--markers`, which lists every marker `pytest` knows about:
+
+```bash
+uv run pytest --markers | head -6
+```
+
+::: {style="font-style: italic;"}
+
+```default
+@pytest.mark.spec(id): ties a test to a specification id in tests/specs.md
+
+@pytest.mark.anyio: mark the (coroutine function) test to be run asynchronously via anyio.
+
+@pytest.mark.filterwarnings(warning): add a warning filter to the given test. see https://docs.pytest.org/en/stable/how-to/capture-warnings.html#pytest-mark-filterwarnings
+```
+
+:::
+
+Our marker is first in the list, with its description. The others come from `pytest` and its plugins.
+
+### Marking the tests
+
+Each test that checks a specification gets `@pytest.mark.spec()` with the specification's id. `S1` had no tests yet, so `15_specs` adds `tests/test_datasets.py` with two of them, one for each `Then` line in the `S1` scenario:
+
+```{.python filename="tests/test_datasets.py"}
+"""Tests for `pyap.datasets.load_movies()`."""
+
+import pytest
+from pandas.api.types import is_numeric_dtype, is_string_dtype
+
+from pyap.datasets import load_movies
+
+
+@pytest.mark.spec("S1")
+def test_load_movies_has_continuous_review_variables():
+    movies = load_movies()
+    for column in ["critics_score", "audience_score", "imdb_rating"]:
+        assert is_numeric_dtype(movies[column]), column
+
+
+@pytest.mark.spec("S1")
+def test_load_movies_has_categorical_variables():
+    movies = load_movies()
+    for column in ["mpaa_rating", "genre"]:
+        assert is_string_dtype(movies[column]), column
+    assert set(movies["mpaa_rating"]) == {"G", "NC-17", "PG", "PG-13", "R", "Unrated"}
+```
+
+The second argument to each `assert` is the column name. When an assertion fails, `pytest` prints that name, so we know which column broke the specification.
+
+The tests in `tests/test_utils.py` already exist, so they only need the decorator. Three of them check `S2` and two check `S3`. The diff below shows the first one:
+
+```{.diff filename="tests/test_utils.py"}
++@pytest.mark.spec("S2")
+ def test_scatter_plot_returns_figure():
+     fig = draw()
+     assert isinstance(fig, Figure)
+     plt.close(fig)
+```
+
+Not every test needs a specification. The parametrized `test_scatter_plot_missing_column_raises_key_error()` checks how `scatter_plot()` fails on a bad column name. No user asked for that, so it carries no `spec` marker.
+
+### Selecting tests by marker
+
+The `-m` option selects tests by marker. Combined with `--collect-only -q`, it lists the tests tied to a specification without running them:
+
+```bash
+uv run pytest -m spec --collect-only -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+tests/test_datasets.py::test_load_movies_has_continuous_review_variables
+tests/test_datasets.py::test_load_movies_has_categorical_variables
+tests/test_utils.py::test_scatter_plot_returns_figure
+tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names
+tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category
+tests/test_utils.py::test_scatter_plot_sets_alpha_and_size
+tests/test_utils.py::test_scatter_plot_title_is_optional
+
+7/14 tests collected (7 deselected) in 1.16s
+```
+
+:::
+
+Seven of the fourteen tests carry the marker. The seven deselected ones are the three missing column tests and the four doctests in `src/`. The opposite selection shows which tests in `tests/` have no specification:
+
+```bash
+uv run pytest -m "not spec" --collect-only -q tests
+```
+
+::: {style="font-style: italic;"}
+
+```default
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var]
+
+3/10 tests collected (7 deselected) in 1.17s
+```
+
+:::
+
+````{python}
+#| label: co_box_marker_name_only
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='`-m` selects by marker name',
+    contents=r'''
+`-m spec` selects every test with a `spec` marker, whatever its id. There's no command line filter for the tests of one specification, such as only `S3`. The traceability matrix (below) is where we look up a single specification.
+''',
+    fold=True,
+)
+````
+
+The diagram below shows how the pieces fit together, from the registration in `pyproject.toml` to the list of tied tests:
+
+```{mermaid}
+%%| fig-cap: 'How the spec marker connects tests to tests/specs.md'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Reg("<code>pyproject.toml</code><br/><code>markers</code> registers <code>spec</code>")
+    Dec("a test carries<br/>the <code>spec</code> marker")
+    Chk{"is the marker<br/>registered?"}
+    Err("collection error<br/>from <code>--strict-markers</code>")
+    Sel("<code>uv run pytest -m spec</code><br/>lists the tied tests")
+    Mtx[/"traceability matrix<br/>in <code>tests/specs.md</code>"/]
+
+    Reg --> Chk
+    Dec --> Chk
+    Chk -->|"no"| Err
+    Chk -->|"yes"| Sel
+    Sel -.->|"same node ids"| Mtx
+
+    style Reg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Dec fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Chk fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Err fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Sel fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mtx fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+### Why `--strict-markers` matters
+
+A marker is just a decorator, and a typo in a decorator is easy to miss. We set `--strict-markers` in `addopts` back in the [Test Suite](test_suite.qmd) chapter, and now it earns its place. With it, `pytest` treats an unregistered marker as an error. To see the error, I misspelled the first `spec` in `tests/test_utils.py` as `specc` and ran the tests:
+
+```bash
+uv run pytest tests
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collected 2 items / 2 errors
+
+==================================== ERRORS ====================================
+_____________________ ERROR collecting tests/test_utils.py _____________________
+'specc' not found in `markers` configuration option
+_____________________ ERROR collecting tests/test_utils.py _____________________
+'specc' not found in `markers` configuration option
+=========================== short test summary info ============================
+ERROR tests/test_utils.py - Failed: 'specc' not found in `markers` configurat...
+ERROR tests/test_utils.py - Failed: 'specc' not found in `markers` configurat...
+!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!
+============================== 2 errors in 1.09s ===============================
+```
+
+:::
+
+`pytest` stops before it runs a single test, and the message names the bad marker. Without `--strict-markers`, the misspelled test would run and pass. It would also drop out of `-m spec` without a word, and the matrix would no longer match the tests.
+
+````{python}
+#| label: co_box_register_markers
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Register a marker before you use it',
+    contents=r'''
+With `--strict-markers` on, add every new marker to `markers` in `pyproject.toml` first. The same rule applies to the options that select markers: `-m "not e2e"` fails with `Unknown marker(s)` until an `e2e` marker is registered.
+''',
+    fold=True,
+)
+````
+
+## The traceability matrix
+
+The marker tells us which specification a test checks. The [traceability matrix](https://en.wikipedia.org/wiki/Traceability_matrix) goes the other way: for each specification, it lists the feature, the scenario, and the tests. It's the last section of `tests/specs.md`:
+
+```{.markdown filename="tests/specs.md"}
+## Traceability matrix
+
+| Specification | Feature | Scenario | Tests |
+|---|---|---|---|
+| **S1**: use movie review data from IMDB and Rotten Tomatoes | **F1.1**: Movie review dataset variables | Continuous and categorical variables | `tests/test_datasets.py::test_load_movies_has_continuous_review_variables`, `tests/test_datasets.py::test_load_movies_has_categorical_variables` |
+| **S2**: compare two review variables in a scatter plot | **F2.1**: Scatter plot | Axes and colors | `tests/test_utils.py::test_scatter_plot_returns_figure`, `tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names`, `tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category` |
+| **S3**: change the transparency, size, and title | **F3.1**: Plot aesthetics | Alpha, size, and title | `tests/test_utils.py::test_scatter_plot_sets_alpha_and_size`, `tests/test_utils.py::test_scatter_plot_title_is_optional` |
+```
+
+The Tests column holds `pytest` node ids, the same strings `-m spec --collect-only -q` prints. Any test in the matrix can be run on its own with `uv run pytest` and its node id. The two lists should always match. A test in one and not the other means the matrix is out of date, or a marker is missing.
+
+A matrix like this answers three questions. Does every specification have a feature? Does every feature have a scenario we can check? Does every scenario have tests? On `15_specs` the answer to all three is yes. The full suite passes, too:
+
+```bash
+uv run pytest -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+testpaths: tests, src
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 14 items
+
+tests/test_datasets.py::test_load_movies_has_continuous_review_variables PASSED [  7%]
+tests/test_datasets.py::test_load_movies_has_categorical_variables PASSED [ 14%]
+tests/test_utils.py::test_scatter_plot_returns_figure PASSED             [ 21%]
+tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names PASSED [ 28%]
+tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category PASSED [ 35%]
+tests/test_utils.py::test_scatter_plot_sets_alpha_and_size PASSED        [ 42%]
+tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [ 50%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 57%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 64%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [ 71%]
+src/pyap/app.py::pyap.app.create_app PASSED                              [ 78%]
+src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 85%]
+src/pyap/logs.py::pyap.logs.configure_logging PASSED                     [ 92%]
+src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]
+
+============================== 14 passed in 1.74s ==============================
+```
+
+:::
+
+````{python}
+#| label: co_box_matrix_is_a_label
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='The matrix is kept by hand',
+    contents=r'''
+The `spec` marker is a label, nothing more. `pytest` won't fail when a specification has no tests, or when the matrix lists a test that was renamed. Compare the matrix with the output of `uv run pytest -m spec --collect-only -q` whenever you add, rename, or mark a test.
+''',
+    fold=True,
+)
+````
+
+## The bug the specifications exposed
+
+A matrix can say yes to every question and still hide a gap. Read the `S3` row again. The scenario says that when the user enters "Movie scores", the plot title is "Movie scores". Both tests in the row call `scatter_plot()` directly, and `scatter_plot()` draws the title it's given. Neither test checks whether the title the user types ever reaches `scatter_plot()`.
+
+Tracing `S3` from the user's side means following the title through the app. The aesthetics module returns the title under the key `title`. The display module reads the aesthetics and passes them to `scatter_plot()`. On `14_test-suite`, that last step uses the wrong key. The diagram below shows the path, and the part of it the `S3` tests cover:
+
+```{mermaid}
+%%| fig-cap: 'The path of the plot title, and the part the S3 tests check on 15_specs'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    User(["the user enters<br/>a plot title"])
+    Aes("<code>aes_input_server()</code><br/>returns the key <code>title</code>")
+    Disp("<code>scatter_display_server()</code><br/>reads the title from <code>aes_vals</code>")
+    Util("<code>scatter_plot()</code><br/>draws the title")
+    Tst[["S3 tests<br/><code>tests/test_utils.py</code>"]]
+
+    User -->|"i. type and click"| Aes
+    Aes -->|"ii. returned calc"| Disp
+    Disp -->|"iii. title argument"| Util
+    Tst -.->|"checks only this step"| Util
+
+    style User fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Aes fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Disp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Util fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+This is the `KeyError: 'x'` we tracked down in [Debugging Shiny Apps](debug_apps.qmd) and read in the log in [Logging](logging.qmd). The branches kept the bug until now. `15_specs` commits the one line fix in `scatter_display_server()`:
+
+```{.diff filename="src/pyap/mod_scatter_display.py"}
+@@ -79,7 +79,7 @@ def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):
+                 col_var=var_vals["z"],
+                 alpha_var=aes_vals["alpha"],
+                 size_var=aes_vals["size"],
+-                title=aes_vals["x"],
++                title=aes_vals["title"],
+             )
+         except (KeyError, ValueError) as e:
+             logger.exception("Failed to render scatterplot (session %s)", session.id)
+```
+
+### Confirming the fix
+
+The tests on `15_specs` can't confirm the fix, because they never run the display module. To check it, I wrote a short script that isn't in the repo. It runs `create_app()` in Shiny's test server and prints the status and error of the plot output. We'll build real tests on the test server in [Testing Modules](test_modules.qmd).
+
+Before the fix, the plot output fails. I've trimmed Shiny's internal frames from the second traceback:
+
+::: {style="font-style: italic;"}
+
+```default
+Traceback (most recent call last):
+  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 82, in scatterplot
+    title=aes_vals["x"],
+          ~~~~~~~~^^^^^
+KeyError: 'x'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 86, in scatterplot
+    raise SafeException(
+shiny.types.SafeException: The scatter plot could not be drawn. See the log for details.
+status: error
+error: The scatter plot could not be drawn. See the log for details.
+```
+
+:::
+
+After the fix, the same script reports a plot with no error:
+
+::: {style="font-style: italic;"}
+
+```default
+status: ok
+error: None
+```
+
+:::
+
+The lesson here isn't the bug itself. Twelve tests passed on `14_test-suite` while the app was broken, and the matrix on `15_specs` listed two passing tests under `S3`. Those tests checked a function. The specification describes what a user sees, and only following it through the app showed that the title never arrived. When a row in the matrix lists only utility tests, I read it as a sign that the user's path through the modules is untested.
+
+````{python}
+#| label: co_box_s3_later
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Closing the gap in S3',
+    contents=r'''
+The matrix grows with the test suite. In [Testing Modules](test_modules.qmd), the `S3` row gains tests for the aesthetics and display modules, including one that fails if the display module reads the wrong key again.
+''',
+    fold=True,
+)
+````
+
+## Recap
+
+In this chapter we wrote down what `pyap` should do and tied the tests to it:
+
+1. User specifications state what users want, features restate them as capabilities, and the `Then` lines of each scenario are the testable requirements.
+2. `tests/specs.md` holds the specifications in Gherkin: a `Feature` with its story, a `Background`, and a `Scenario` of `Given`, `When`, and `Then` steps. It lives beside the tests because `docs/` is ignored by git and `pytest` skips Markdown files.
+3. A `spec` marker, registered under `markers` in `pyproject.toml`, ties each test to a specification id with `@pytest.mark.spec("S1")`. `uv run pytest -m spec --collect-only -q` lists the tied tests.
+4. `--strict-markers` turns a misspelled marker into a collection error, so a typo can't quietly drop a test out of the matrix.
+5. The traceability matrix lists the node ids of the tests for each specification. We keep it in step with the marked tests by hand.
+6. Following `S3` from the user's side led back to `title=aes_vals["x"]` in the display module. `15_specs` fixes it with `aes_vals["title"]`, and the unit tests in the `S3` row could never have caught it.
+
+The tests in `test_utils.py` still repeat their setup: the same small data frame, the same arguments, and a `plt.close()` at the end of each test. In the next chapter, [Test Tools](test_tools.qmd), we'll move that setup into shared fixtures.
+
+For more depth on the topics in this chapter, see:
+
+* [How to mark test functions with attributes](https://docs.pytest.org/en/stable/how-to/mark.html): registering markers and `--strict-markers`.
+* [Working with custom markers](https://docs.pytest.org/en/stable/example/markers.html): selecting tests with `-m`.
+* [Gherkin reference](https://cucumber.io/docs/gherkin/reference/): every Gherkin keyword, with examples.
+* [Behavior driven development](https://cucumber.io/docs/bdd/): the practice behind Gherkin, from the Cucumber project.

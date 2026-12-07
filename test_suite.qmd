@@ -2,4 +2,728 @@
 title: "Test Suite"
 ---
 
-This chapter covers setting up `pytest` for a Python app-package: directory layout, configuration in `pyproject.toml`, and running tests from the command line and inside an IDE.
+In the [Logging](logging.qmd) chapter, `pyap` started keeping a record of what it did. The `KeyError` in the display module showed up in `_logs/app.log` with its traceback. A log only helps after a bug has happened, though. Someone had to launch the app, and the plot had to fail first. Tests turn that order around: we write down once what the code should do, and one command checks it after every change.
+
+We've already run one kind of test. Since the [Data](data.qmd) chapter, we've checked the `>>>` examples in our docstrings with `uv run --with pytest pytest --doctest-modules src`. That command borrows `pytest` for a single run and forgets it afterward. This chapter makes [`pytest`](https://docs.pytest.org/en/stable/) part of the project, and the first unit tests check `scatter_plot()`.
+
+````{python}
+#| label: co_box_comparison_to_r_test_suite
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R test suites',
+    contents=r'''
+If you've read the [Test suite](https://mjfrigaard.github.io/shiny-app-pkgs/test_suite.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know `sap` sets up `testthat` with `usethis::use_testthat(3)`. Most of the R steps have a direct Python match:
+
+* `testthat` in `Suggests` becomes `pytest` in the `dev` dependency group (`uv add --dev pytest`)
+* `Config/testthat/edition: 3` becomes the `[tool.pytest.ini_options]` table in `pyproject.toml`
+* `tests/testthat/` becomes `tests/`, and there's no `testthat.R` runner file: `pytest` finds the tests on its own
+* `use_test("scatter_plot")` becomes a new file, `tests/test_utils.py`, named for the module it tests
+* `test_that()` and `expect_equal()` become a function named `test_...` and a plain `assert`
+* `devtools::test()` becomes `uv run pytest`, and `test_active_file()` becomes `uv run pytest tests/test_utils.py`
+
+```python
+# R
+test_that("multiplication works", {
+  expect_equal(2 * 2, 4)
+})
+# Python
+def test_multiplication_works():
+    assert 2 * 2 == 4
+```
+
+The `sap` branch holds one placeholder test (`2 * 2 == 4`). `pyap` skips the placeholder and starts with real tests. `pytest` has no `describe()` or `it()`; the [Specifications](test_specs.qmd) chapter ties tests to specifications with a marker instead.
+''',
+    fold=True,
+)
+````
+
+The chapter uses one branch. `14_test-suite` builds on `13_logging` and opens the Testing part of the book:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B13("<strong>13_logging</strong><br/><code>logging</code> +<br/><code>configure_logging()</code>")
+    B14("<strong>14_test-suite</strong><br/><code>pytest</code> +<br/><code>tests/</code>")
+    B15(["<strong>15_specs</strong><br/>next chapter"])
+
+    B13 --> B14 --> B15
+
+    style B13 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B14 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B15 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+## What changed on `14_test-suite`
+
+The branch adds one test file and changes three. Check out the branch, sync the environment, and compare it to `13_logging`:
+
+```bash
+git checkout 14_test-suite
+uv sync
+git diff --stat 13_logging 14_test-suite
+```
+
+::: {style="font-style: italic;"}
+
+```default
+ README.md           |  1 +
+ pyproject.toml      |  5 ++++
+ tests/test_utils.py | 80 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ uv.lock             | 49 +++++++++++++++++++++++++++++++-
+ 4 files changed, 134 insertions(+), 1 deletion(-)
+```
+
+:::
+
+None of the package code in `src/` changed. The new lines in `pyproject.toml` add `pytest` and its settings, and `uv.lock` records the packages `pytest` brought with it.
+
+## Adding `pytest` as a dev dependency
+
+`pytest` is the tool we run the tests with, not something the app needs. We add it with the `--dev` flag:
+
+```bash
+uv add --dev pytest
+```
+
+`uv` resolved 54 packages and installed three: `pytest` 9.2.0 and the two packages it depends on, `iniconfig` and `pluggy`. The `--dev` flag put `pytest` in the `dev` group next to `pdoc`, not in `[project.dependencies]`:
+
+```{.toml filename="pyproject.toml"}
+[dependency-groups]
+dev = [
+    "pdoc>=16.0.0",
+    "pytest>=9.2.0",
+]
+```
+
+A [dependency group](https://docs.astral.sh/uv/concepts/projects/dependencies/) is just a named list of packages for working on the project. `uv sync` installs the `dev` group by default, so anyone who clones the repo gets `pytest`. Someone who installs the `pyap` wheel doesn't, because a user never runs our tests. Every test tool in this part of the book goes in this group.
+
+## The `tests/` folder
+
+The tests live in a `tests/` folder at the project root, beside `src/`. The tree below shows the project on `14_test-suite`:
+
+```bash
+tree -a -I ".venv|.git|__pycache__|dist|.pytest_cache"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+.
+├── .gitignore
+├── .python-version
+├── .vscode
+│   ├── launch.json
+│   └── settings.json
+├── app.py
+├── data-raw
+│   ├── movies_raw.csv
+│   └── movies.py
+├── pyproject.toml
+├── README.md
+├── src
+│   └── pyap
+│       ├── __init__.py
+│       ├── app.py
+│       ├── data
+│       │   └── movies.csv
+│       ├── datasets.py
+│       ├── logs.py
+│       ├── mod_aes_input.py
+│       ├── mod_scatter_display.py
+│       ├── mod_var_input.py
+│       ├── utils.py
+│       └── www
+│           ├── shiny.png
+│           └── style.css
+├── tests
+│   └── test_utils.py
+└── uv.lock
+8 directories, 22 files
+```
+
+:::
+
+The folder sits outside the package on purpose. The wheel holds only `src/pyap/`, so the tests never ship to users. The tests also import `pyap` the way a user would (`from pyap.utils import scatter_plot`). `uv sync` installs `pyap` into `.venv` in editable mode, so the tests run against the code in `src/` without any changes to the import path.
+
+`pytest` finds tests by name. It collects files named `test_*.py` and, inside them, functions whose names start with `test`. I give each module its own test file named after it, so `tests/test_utils.py` holds the tests for `src/pyap/utils.py`.
+
+## Configuring `pytest`
+
+`pytest` reads its settings from the `[tool.pytest.ini_options]` table in `pyproject.toml`, so the project needs no separate configuration file. `14_test-suite` adds two settings:
+
+```{.toml filename="pyproject.toml"}
+[tool.pytest.ini_options]
+testpaths = ["tests", "src"]
+addopts = "--doctest-modules --strict-markers"
+```
+
+Each one changes what a plain `uv run pytest` does:
+
+* `testpaths`: the folders `pytest` searches when we don't give it a path. `tests` holds the unit tests, and `src` holds the modules with doctests.
+* `addopts`: options added to every run. `--doctest-modules` collects the `>>>` examples in each module it searches. `--strict-markers` turns a marker that isn't registered into an error.
+
+`--strict-markers` has nothing to check yet. The [Specifications](test_specs.qmd) chapter registers the first marker, and from then on a typo in a marker name stops the run instead of passing quietly.
+
+Together, the two settings tell `pytest` where to look and what to collect. The diagram below shows what a plain `uv run pytest` finds on this branch:
+
+```{mermaid}
+%%| fig-cap: 'What uv run pytest collects on 14_test-suite'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Run(["<code>uv run pytest</code>"])
+    Cfg[/"<code>pyproject.toml</code><br/><code>testpaths</code> and <code>addopts</code>"/]
+    subgraph Tests["<strong>tests/</strong>"]
+        TU("<code>test_utils.py</code><br/>8 unit tests")
+    end
+    subgraph Src["<strong>src/pyap/</strong>"]
+        Mods("<code>app.py</code>, <code>datasets.py</code><br/><code>logs.py</code>, <code>utils.py</code><br/>4 doctests")
+    end
+
+    Run -->|"reads"| Cfg
+    Cfg -->|"<code>tests</code>"| TU
+    Cfg -->|"<code>src</code> +<br/><code>--doctest-modules</code>"| Mods
+    TU -.->|"imports <code>scatter_plot()</code>"| Mods
+
+    style Run fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Cfg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Tests fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style TU fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mods fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+## Unit tests for `scatter_plot()`
+
+`scatter_plot()` is a good first target. It's plain `matplotlib` code with no Shiny in it: it takes a data frame and three column names and returns a `Figure`. A unit test is just a function that calls the code and uses `assert` to check the result. The full test file is below:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide tests/test_utils.py'
+"""Unit tests for `pyap.utils.scatter_plot()`."""
+
+import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+import pytest
+from matplotlib.figure import Figure
+
+from pyap.utils import scatter_plot
+
+matplotlib.use("Agg")  # draw to memory: no window, works on a server
+
+MOVIES = pd.DataFrame(
+    {
+        "critics_score": [10, 50, 90, 70],
+        "audience_score": [20, 60, 80, 65],
+        "mpaa_rating": ["G", "PG", "R", "PG"],
+    }
+)
+
+
+def draw(**kwargs):
+    """Call `scatter_plot()` with the small data frame above."""
+    args = {
+        "df": MOVIES,
+        "x_var": "critics_score",
+        "y_var": "audience_score",
+        "col_var": "mpaa_rating",
+        "alpha_var": 0.5,
+        "size_var": 2,
+    }
+    return scatter_plot(**{**args, **kwargs})
+
+
+def test_scatter_plot_returns_figure():
+    fig = draw()
+    assert isinstance(fig, Figure)
+    plt.close(fig)
+
+
+def test_scatter_plot_labels_axes_from_column_names():
+    fig = draw()
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == "Critics Score"
+    assert ax.get_ylabel() == "Audience Score"
+    plt.close(fig)
+
+
+def test_scatter_plot_draws_one_layer_per_category():
+    fig = draw()
+    ax = fig.axes[0]
+    assert len(ax.collections) == 3
+    labels = [text.get_text() for text in ax.get_legend().get_texts()]
+    assert labels == ["G", "PG", "R"]
+    assert ax.get_legend().get_title().get_text() == "Mpaa Rating"
+    plt.close(fig)
+
+
+def test_scatter_plot_sets_alpha_and_size():
+    fig = draw(alpha_var=0.3, size_var=4)
+    layer = fig.axes[0].collections[0]
+    assert layer.get_alpha() == 0.3
+    assert layer.get_sizes()[0] == 4**2 * 10
+    plt.close(fig)
+
+
+def test_scatter_plot_title_is_optional():
+    fig = draw()
+    assert fig.axes[0].get_title() == ""
+    plt.close(fig)
+
+    fig = draw(title="Movie scores")
+    assert fig.axes[0].get_title() == "Movie scores"
+    plt.close(fig)
+
+
+@pytest.mark.parametrize("arg", ["x_var", "y_var", "col_var"])
+def test_scatter_plot_missing_column_raises_key_error(arg):
+    with pytest.raises(KeyError, match="nope"):
+        draw(**{arg: "nope"})
+```
+
+We'll walk through it in three parts: the setup at the top, the tests that check the figure, and the test that checks an error.
+
+### The setup
+
+The top of the file prepares everything the tests share. The code below follows the imports:
+
+```{.python filename="tests/test_utils.py"}
+matplotlib.use("Agg")  # draw to memory: no window, works on a server
+
+MOVIES = pd.DataFrame(
+    {
+        "critics_score": [10, 50, 90, 70],
+        "audience_score": [20, 60, 80, 65],
+        "mpaa_rating": ["G", "PG", "R", "PG"],
+    }
+)
+
+
+def draw(**kwargs):
+    """Call `scatter_plot()` with the small data frame above."""
+    args = {
+        "df": MOVIES,
+        "x_var": "critics_score",
+        "y_var": "audience_score",
+        "col_var": "mpaa_rating",
+        "alpha_var": 0.5,
+        "size_var": 2,
+    }
+    return scatter_plot(**{**args, **kwargs})
+```
+
+Each piece makes one choice:
+
+1. `matplotlib.use("Agg")` picks a backend that draws to memory, so the tests need no screen and run the same way on a server. The call comes after the imports to keep `ruff`'s `E402` rule (imports at the top) quiet. It still works there, because `matplotlib` picks the backend when the first figure is created.
+2. `MOVIES` has four rows and three ratings. It's small enough to check by eye, so we know the answers before the tests run: three ratings should give three layers.
+3. `draw()` calls `scatter_plot()` with the app's starting variables. A test changes one argument by name, as in `draw(title="Movie scores")`. In `{**args, **kwargs}`, the keys from `kwargs` come last, so they replace the defaults.
+
+### Checking the figure
+
+Each test calls `draw()` and checks one thing about the `Figure` it returns. The first two tests check the type and the axis labels:
+
+```{.python filename="tests/test_utils.py"}
+def test_scatter_plot_returns_figure():
+    fig = draw()
+    assert isinstance(fig, Figure)
+    plt.close(fig)
+
+
+def test_scatter_plot_labels_axes_from_column_names():
+    fig = draw()
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == "Critics Score"
+    assert ax.get_ylabel() == "Audience Score"
+    plt.close(fig)
+```
+
+`scatter_plot()` builds the labels from the column names, so `critics_score` becomes `Critics Score`. The test names follow one pattern, `test_<function>_<behavior>`, so a failing test tells us what broke before we open the file.
+
+Each test also closes its figure with `plt.close(fig)`. `matplotlib` keeps every figure open until it's closed, and an open figure holds memory for the rest of the run. The [Test tools](test_tools.qmd) chapter moves this cleanup into one shared fixture.
+
+The next three tests look deeper into the plot. `scatter_plot()` draws one scatter layer for each category, so the test data's three ratings should give three layers and three legend entries:
+
+```{.python filename="tests/test_utils.py"}
+def test_scatter_plot_draws_one_layer_per_category():
+    fig = draw()
+    ax = fig.axes[0]
+    assert len(ax.collections) == 3
+    labels = [text.get_text() for text in ax.get_legend().get_texts()]
+    assert labels == ["G", "PG", "R"]
+    assert ax.get_legend().get_title().get_text() == "Mpaa Rating"
+    plt.close(fig)
+
+
+def test_scatter_plot_sets_alpha_and_size():
+    fig = draw(alpha_var=0.3, size_var=4)
+    layer = fig.axes[0].collections[0]
+    assert layer.get_alpha() == 0.3
+    assert layer.get_sizes()[0] == 4**2 * 10
+    plt.close(fig)
+
+
+def test_scatter_plot_title_is_optional():
+    fig = draw()
+    assert fig.axes[0].get_title() == ""
+    plt.close(fig)
+
+    fig = draw(title="Movie scores")
+    assert fig.axes[0].get_title() == "Movie scores"
+    plt.close(fig)
+```
+
+The size test uses the formula from the `scatter_plot()` docstring: the marker area is `size_var ** 2 * 10`. The title test checks both cases in one function, because the default (no title) matters as much as a title we set.
+
+Every test so far reads a different part of the same figure. The diagram below maps each check to the part of the figure it reads:
+
+```{mermaid}
+%%| fig-cap: 'What the tests in test_utils.py check on the figure'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Draw(["<code>draw()</code><br/>calls <code>scatter_plot()</code>"])
+    Fig("<code>Figure</code><br/><code>isinstance()</code>")
+    Ax("<code>fig.axes[0]</code>")
+    Lab("axis labels<br/><code>get_xlabel()</code>, <code>get_ylabel()</code>")
+    Lay("layers<br/><code>ax.collections</code><br/>alpha and size")
+    Leg("legend<br/>labels and title")
+    Tit("plot title<br/><code>get_title()</code>")
+    Err("<code>KeyError</code><br/>for a missing column")
+
+    Draw --> Fig
+    Fig --> Ax
+    Ax --> Lab
+    Ax --> Lay
+    Ax --> Leg
+    Ax --> Tit
+    Draw -.->|"bad column name"| Err
+
+    style Draw fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Fig fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Ax fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Lab fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Lay fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Leg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Tit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Err fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+### Checking an error
+
+The last test checks what happens when a column name is wrong. `scatter_plot()` reads each column with `df[...]`, and `pandas` raises a `KeyError` that names the missing column:
+
+```{.python filename="tests/test_utils.py"}
+@pytest.mark.parametrize("arg", ["x_var", "y_var", "col_var"])
+def test_scatter_plot_missing_column_raises_key_error(arg):
+    with pytest.raises(KeyError, match="nope"):
+        draw(**{arg: "nope"})
+```
+
+Two `pytest` tools do the work here:
+
+* `pytest.mark.parametrize`: runs the test once for each value in the list, so one function becomes three tests. Each one gets its own id, such as `[x_var]`.
+* `pytest.raises()`: the test passes only if the code in the `with` block raises a `KeyError`. The `match` argument is a regular expression, and it must match the error message.
+
+## Running the tests
+
+With `pytest` installed and configured, one command runs the whole suite. Each run goes through the same four steps:
+
+```{mermaid}
+%%| fig-cap: 'The steps in a pytest run'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["<code>uv run pytest</code>"])
+    Conf("find the <code>rootdir</code><br/>and read <code>pyproject.toml</code>")
+    Coll("collect <code>test</code> functions<br/>and docstring examples")
+    Exe("run each test<br/>and each doctest")
+    Rep[/"report<br/><code>12 passed</code>"/]
+
+    Cmd -->|"i. configure"| Conf
+    Conf -->|"ii. collect"| Coll
+    Coll -->|"iii. run"| Exe
+    Exe -->|"iv. report"| Rep
+
+    style Cmd fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Conf fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Coll fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Exe fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Rep fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+The `-v` flag lists each test by name as it runs:
+
+```bash
+uv run pytest -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+testpaths: tests, src
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 12 items
+
+tests/test_utils.py::test_scatter_plot_returns_figure PASSED             [  8%]
+tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names PASSED [ 16%]
+tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category PASSED [ 25%]
+tests/test_utils.py::test_scatter_plot_sets_alpha_and_size PASSED        [ 33%]
+tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [ 41%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 50%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 58%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [ 66%]
+src/pyap/app.py::pyap.app.create_app PASSED                              [ 75%]
+src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 83%]
+src/pyap/logs.py::pyap.logs.configure_logging PASSED                     [ 91%]
+src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]
+
+============================== 12 passed in 1.67s ==============================
+```
+
+:::
+
+The header confirms the settings: `configfile: pyproject.toml` and `testpaths: tests, src`. The `plugins` line lists `shiny-1.8.0`, because Shiny registers a `pytest` plugin when it's installed. We'll use Shiny's testing tools in the [Testing modules](test_modules.qmd) and [System tests](test_system.qmd) chapters.
+
+The 12 items are eight tests and four doctests. The parametrized test counts three times, once for each id. Each line starts with a node id: the file path, `::`, and the test name. We can pass that id back to `pytest` to run one test.
+
+### Running part of the suite
+
+We rarely need the whole suite while we work on one function. A path, a node id, or a name filter narrows the run:
+
+| Goal | Command |
+|---|---|
+| Every test and doctest | `uv run pytest` |
+| Only the tests in `tests/` | `uv run pytest tests` |
+| Only the doctests | `uv run pytest src` |
+| One test file | `uv run pytest tests/test_utils.py` |
+| One test | `uv run pytest tests/test_utils.py::test_scatter_plot_title_is_optional` |
+| Tests whose names match | `uv run pytest -k missing_column` |
+| List the tests without running them | `uv run pytest --collect-only -q` |
+
+The command below runs one test by its node id:
+
+```bash
+uv run pytest tests/test_utils.py::test_scatter_plot_title_is_optional -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 1 item
+
+tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [100%]
+
+============================== 1 passed in 1.32s ===============================
+```
+
+:::
+
+The `testpaths` line is gone from the header. `pytest` uses `testpaths` only when we don't give it a path, so a node id replaces it.
+
+The `-k` option takes part of a test name instead. It runs every test whose name matches and deselects the rest:
+
+```bash
+uv run pytest -k missing_column -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+testpaths: tests, src
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 12 items / 9 deselected / 3 selected
+
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 33%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 66%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [100%]
+
+======================= 3 passed, 9 deselected in 1.14s ========================
+```
+
+:::
+
+`pytest` still collected all 12 items, then ran the three parametrized tests and deselected the other nine.
+
+````{python}
+#| label: co_box_ide_testing
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Running tests from the editor',
+    contents=r'''
+VS Code and Positron can run the same suite from their Testing view once `pytest` is turned on for the workspace:
+
+```json
+"python.testing.pytestEnabled": true
+```
+
+The editor calls `pytest`, so it reads the same `[tool.pytest.ini_options]` table as the terminal. `14_test-suite` doesn't add this setting to `.vscode/settings.json`, so the commands in this chapter stay the reference.
+''',
+    fold=True,
+)
+````
+
+### Reading a failing test
+
+A passing run tells us little about how `pytest` reports a problem. To see a failure, I changed the expected x-axis label in `test_scatter_plot_labels_axes_from_column_names()` to the raw column name:
+
+```{.python filename="tests/test_utils.py"}
+    assert ax.get_xlabel() == "critics_score"
+```
+
+Then I ran only the tests in `tests/`:
+
+```bash
+uv run pytest tests
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collected 8 items
+
+tests/test_utils.py .F......                                             [100%]
+
+=================================== FAILURES ===================================
+_______________ test_scatter_plot_labels_axes_from_column_names ________________
+
+    def test_scatter_plot_labels_axes_from_column_names():
+        fig = draw()
+        ax = fig.axes[0]
+>       assert ax.get_xlabel() == "critics_score"
+E       AssertionError: assert 'Critics Score' == 'critics_score'
+E
+E         - critics_score
+E         ? ^      ^^
+E         + Critics Score
+E         ? ^      ^^
+
+tests/test_utils.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names
+========================= 1 failed, 7 passed in 1.75s ==========================
+```
+
+:::
+
+The progress line (`.F......`) marks the second test with an `F`. The report then shows the failing test's source, and the `>` points at the line that failed. The `E` lines show both sides of the `==`: `pytest` rewrites each `assert` so it can print the values, not just `AssertionError`. The `-` line is the value the test expected, the `+` line is what `scatter_plot()` returned, and the `?` lines mark the characters that differ.
+
+The last lines give the file and line number (`tests/test_utils.py:44`) and a one line summary for each failure. I put the expected label back, and the suite passes again.
+
+## Doctests in the same run
+
+A doctest is just an example in a docstring that `pytest` runs. It runs each `>>>` line and compares anything it prints with the lines below it. The `Examples` section of `scatter_plot()` is below:
+
+```{.python filename="src/pyap/utils.py"}
+    Examples
+    --------
+    >>> from pyap.datasets import load_movies
+    >>> from pyap.utils import scatter_plot
+    >>> movies = load_movies()
+    >>> fig = scatter_plot(movies, "critics_score", "audience_score",
+    ...                    "mpaa_rating", 0.4, 3)
+```
+
+These lines print nothing, so the doctest passes as long as every line runs without an error. That's a different job from the unit tests. The doctest proves the example in the documentation still runs on the real data (all 651 rows). The unit tests pin down the details on four rows we can check by eye.
+
+`--doctest-modules` in `addopts` means we no longer need `--with pytest` or the flag on the command line. We can run the doctests on their own by passing `src`. The command below also removes `MPLBACKEND` from the environment (the earlier chapters set it to `Agg`), to confirm the doctests don't depend on it:
+
+```bash
+env -u MPLBACKEND uv run pytest src
+```
+
+::: {style="font-style: italic;"}
+
+```default
+collected 4 items
+
+src/pyap/app.py .                                                        [ 25%]
+src/pyap/datasets.py .                                                   [ 50%]
+src/pyap/logs.py .                                                       [ 75%]
+src/pyap/utils.py .                                                      [100%]
+
+============================== 4 passed in 1.76s ===============================
+```
+
+:::
+
+All four doctests pass with the default backend. The figures in the examples are drawn in memory and never shown, so no window opens.
+
+````{python}
+#| label: co_box_bug_still_there
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='A passing suite is not a working app',
+    contents=r'''
+All 12 items pass on `14_test-suite`, but the `KeyError` from the [Debugging Shiny Apps](debug_apps.qmd) chapter is still in `mod_scatter_display.py`. The app still shows `The scatter plot could not be drawn. See the log for details.` in place of the plot. These tests only call `scatter_plot()`, and `scatter_plot()` works. The display module that passes it the wrong key has no tests yet.
+
+The [Specifications](test_specs.qmd) chapter fixes the bug, and the module tests in [Testing modules](test_modules.qmd) are the kind that catch it.
+''',
+    fold=False,
+)
+````
+
+## Recap
+
+In this chapter we gave `pyap` a test suite:
+
+1. `uv add --dev pytest` put `pytest` in the `dev` dependency group. `uv sync` installs it for anyone working on the project, and the `pyap` wheel doesn't depend on it.
+2. The tests live in `tests/`, beside `src/`, and import `pyap` like any user would. `pytest` collects `test_*.py` files and the `test` functions inside them.
+3. `[tool.pytest.ini_options]` in `pyproject.toml` sets `testpaths = ["tests", "src"]` and `addopts = "--doctest-modules --strict-markers"`, so a plain `uv run pytest` runs the unit tests and the doctests together.
+4. `tests/test_utils.py` checks the `Figure` from `scatter_plot()` on a four row data frame: its type, axis labels, layers, legend, alpha, size, and title. `pytest.mark.parametrize` and `pytest.raises()` cover a missing column.
+5. A node id, a path, or `-k` runs part of the suite. A failing `assert` prints both values and the line it failed on.
+6. The doctests check that the docstring examples still run on the real data. The unit tests check the details.
+
+In the next chapter, [Specifications](test_specs.qmd), we'll write down what the app should do in `tests/specs.md`. The `15_specs` branch registers a `spec` marker that ties each test to a specification, and it fixes the plot title bug.
+
+For more depth on the topics in this chapter, see:
+
+* [Get started with pytest](https://docs.pytest.org/en/stable/getting-started.html): installing `pytest` and writing a first test.
+* [Configuration](https://docs.pytest.org/en/stable/reference/customize.html): `pyproject.toml`, `rootdir`, and how `pytest` finds its settings.
+* [How to write and report assertions](https://docs.pytest.org/en/stable/how-to/assert.html): plain `assert`, `pytest.raises()`, and the failure reports.
+* [How to parametrize tests](https://docs.pytest.org/en/stable/how-to/parametrize.html): `pytest.mark.parametrize` and test ids.
+* [How to run doctests](https://docs.pytest.org/en/stable/how-to/doctest.html): `--doctest-modules` and doctest options.
+* [Managing dependencies](https://docs.astral.sh/uv/concepts/projects/dependencies/): dependency groups and `uv add --dev`.

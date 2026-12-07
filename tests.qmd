@@ -1,3 +1,205 @@
 # Testing {.unnumbered}
 
-This part covers testing a Shiny for Python app-package with `pytest`: setting up the test suite, writing specifications, using fixtures and plugins, testing Shiny modules, and running end-to-end tests with Playwright.
+The Debugging part of the book ended with the `13_logging` branch, where `pyap` started writing a log of each session. Expand the callout boxes below to review what we covered in the last four chapters:
+
+````{python}
+#| label: co_box_review_chapters_10_to_13
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Review Chapters 10 to 13',
+    contents=r'''
+::: {.callout-note collapse="true"}
+
+#### The Python Debugger (Chapter 10)
+
+The [Python Debugger](debugger.qmd) chapter paused the app with `breakpoint()` and `pdb`, and the `10_debugger` branch added a `.vscode/launch.json` file so we could set breakpoints in the VS Code or Positron gutter.
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Print Debugging (Chapter 11)
+
+The [Print Debugging](debug_print.qmd) chapter printed the selected variables from a `@reactive.effect` and showed the module's values in the app with `@render.code` (`11_debug-print`).
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Debugging Shiny Apps (Chapter 12)
+
+The [Debugging Shiny Apps](debug_apps.qmd) chapter split the input module in two and followed the values between modules:
+
+* `12.1_debug-mods`: a variables module and an aesthetics module
+* `12.2_mod-comms`: the display module reads the wrong key, and the plot fails with `KeyError: 'x'`
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Logging (Chapter 13)
+
+The [Logging](logging.qmd) chapter gave each module a logger, added `configure_logging()` in `logs.py`, and logged the `KeyError` with its traceback (`13_logging`).
+
+:::
+''',
+    fold=True,
+)
+````
+
+Every tool in the Debugging part needed someone watching. We paused the app, read the printed values, or opened the log after a session ended. Tests are checks we write once and run after every change, with no browser and no clicking. This part of the book builds a test suite for `pyap` with [`pytest`](https://docs.pytest.org/en/stable/). It starts with unit tests on a single function and ends with tests that drive the app in a real browser.
+
+````{python}
+#| label: co_box_comparison_to_r_tests
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R testing',
+    contents=r'''
+If you've read the [Tests](https://mjfrigaard.github.io/shiny-app-pkgs/tests.html) section of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), most of the tools have a direct Python match:
+
+* `testthat` becomes `pytest`, and `devtools::test()` becomes `uv run pytest`
+* Helper files and fixtures become `pytest` fixtures in `tests/conftest.py`
+* `expect_snapshot()` becomes a snapshot from the `syrupy` plugin
+* `test_logger()` has no package function to match; the `caplog` fixture captures the log records instead
+* `testServer()` becomes `shiny.testserver.test_server()`
+* `shinytest2` becomes `pytest-playwright` with the controllers in `shiny.playwright`
+''',
+    fold=True,
+)
+````
+
+## Where we are
+
+At the end of `13_logging`, `pyap` has no `tests/` folder. Its only checks are the four doctests in `src/` (in `app.py`, `datasets.py`, `logs.py`, and `utils.py`), and we run them with a `pytest` we borrow for one command. The `KeyError` from the [Debugging Shiny Apps](debug_apps.qmd) chapter is also still in the display module, so the plot never draws.
+
+The first chapter in this part makes `pytest` a project tool. The second fixes the bug, and the later chapters add the tests that would have caught it.
+
+## Three kinds of tests
+
+A Shiny app-package holds three kinds of code, and each one needs a different kind of test. The diagram below matches each kind of test in `pyap` to the code it checks:
+
+```{mermaid}
+%%| fig-cap: 'The kinds of tests in pyap and the code each one checks'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Tests["<strong>tests/</strong>"]
+        Unit("<strong>unit tests</strong><br/>and doctests<br/><code>pytest</code>")
+        Mod("<strong>module tests</strong><br/><code>test_server()</code>")
+        Sys("<strong>system tests</strong><br/><code>shiny.playwright</code>")
+    end
+    subgraph Code["<strong>pyap</strong>"]
+        Util("utilities<br/><code>scatter_plot()</code>, <code>text_logo()</code>")
+        Srv("module servers<br/>and <code>create_app()</code>")
+        Brw(["the running app<br/>in a browser"])
+    end
+
+    Unit --> Util
+    Mod --> Srv
+    Sys --> Brw
+
+    style Tests fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Code fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Unit fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mod fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Sys fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Util fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Srv fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Brw fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+Unit tests are the fastest, because utilities like `scatter_plot()` have no Shiny in them. Module tests run a server function against a mock session in the same Python process, so they need no browser. System tests start the app in its own process and click through it in a browser. They're the slowest, and they're the only tests that see what a user sees.
+
+## The branches
+
+This part uses eight branches in the `pyap` repo. Each one builds on the branch before it, starting from `13_logging`:
+
+```{mermaid}
+%%| fig-cap: 'The pyap branches in the Testing part'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B13("<strong>13_logging</strong><br/>end of Debugging")
+    B14("<strong>14_test-suite</strong><br/><code>pytest</code> and <code>tests/</code>")
+    B15("<strong>15_specs</strong><br/><code>tests/specs.md</code>, bug fixed")
+    B161("<strong>16.1_test-help</strong><br/><code>conftest.py</code> fixtures")
+    B162("<strong>16.2_test-data</strong><br/><code>tests/data/</code>")
+    B163("<strong>16.3_test-logger</strong><br/><code>caplog</code>")
+    B164("<strong>16.4_test-snapshots</strong><br/><code>syrupy</code>")
+    B17("<strong>17_test-modules</strong><br/><code>test_server()</code>")
+    B18("<strong>18_test-system</strong><br/>Playwright")
+
+    B13 --> B14 --> B15 --> B161 --> B162 --> B163 --> B164 --> B17 --> B18
+
+    style B13 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B14 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B15 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B161 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B162 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B163 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B164 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B17 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B18 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+Three branches add a dev dependency with `uv add --dev`: `pytest` on `14_test-suite`, `syrupy` on `16.4_test-snapshots`, and `pytest-playwright` on `18_test-system`. `17_test-modules` raises the `shiny` requirement to `shiny>=1.8.0`, the first release with `shiny.testserver`. Run `uv sync` after each checkout, as the [Development Workflow](development.qmd) chapter described.
+
+## What's ahead
+
+[Test Suite](test_suite.qmd) adds `pytest` as a dev dependency on the `14_test-suite` branch. It creates the `tests/` folder and sets `testpaths` and `addopts` in `pyproject.toml`. The first unit tests check the `Figure` that `scatter_plot()` returns, and the doctests in `src/` run in the same command.
+
+[Specifications](test_specs.qmd) writes down what the app should do before we test it. On `15_specs`, `tests/specs.md` holds the specifications, features, and scenarios, plus a traceability matrix that lists the tests for each one. A registered `spec` marker ties each test to its specification. The branch also fixes the `KeyError` with a one line change: the display module reads `aes_vals["title"]`.
+
+[Test Tools](test_tools.qmd) covers four `pytest` tools over four branches:
+
+* `16.1_test-help`: shared fixtures in `tests/conftest.py` replace the setup each test repeated
+* `16.2_test-data`: a small sample of the movies data in `tests/data/`, with the script that makes it and a fixture that reads it
+* `16.3_test-logger`: the `caplog` fixture captures the `pyap` log records so a test can check them
+* `16.4_test-snapshots`: a new `text_logo()` utility, tested against a `syrupy` snapshot file
+
+[Testing Modules](test_modules.qmd) tests the three module servers on `17_test-modules` with `shiny.testserver.test_server()`, without a browser. Smoke tests check that `create_app()` builds the whole app.
+
+[System Tests](test_system.qmd) drives the running app in a browser on `18_test-system`. The tests use `pytest-playwright`, the controllers in `shiny.playwright`, and `create_app_fixture()`. The display module also exports the values it builds the plot from, so a test can read them.
+
+## Two commands
+
+From `18_test-system` on, the suite runs in two parts. The browser tests live in `tests/e2e/` and carry an `e2e` marker, and `pyproject.toml` skips them in a plain run. The diagram below shows which tests each command runs:
+
+```{mermaid}
+%%| fig-cap: 'The two pytest commands on 18_test-system'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Plain(["<code>uv run pytest</code>"])
+    Marked(["<code>uv run pytest -m e2e</code>"])
+    Skip("<code>addopts</code> adds<br/><code>-m 'not e2e'</code>")
+    Fast("unit tests, doctests,<br/>snapshots, and module tests")
+    Slow("Playwright tests<br/>in <code>tests/e2e/</code>")
+
+    Plain --> Skip
+    Skip --> Fast
+    Marked -->|"replaces the <code>-m</code><br/>in <code>addopts</code>"| Slow
+
+    style Plain fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Marked fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Skip fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Fast fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Slow fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+The split keeps the everyday command fast, but speed isn't the only reason. The Playwright tests leave an event loop running, and a `test_server()` test that runs after them fails. Running the two groups as separate commands keeps them apart. The [System Tests](test_system.qmd) chapter shows the failure.
+
+The suite grows with each branch, from 12 items on `14_test-suite` to 57 on `18_test-system`. By the end of this part, `uv run pytest` reports 53 passed and 4 deselected, and `uv run pytest -m e2e` runs those four browser tests in Chromium.

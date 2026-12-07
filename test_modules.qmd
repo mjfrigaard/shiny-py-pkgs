@@ -2,4 +2,837 @@
 title: "Testing Modules"
 ---
 
-This chapter covers testing Shiny for Python modules — the `ui` and `server` components of a module — using `shiny`'s test client and `pytest` fixtures.
+In the [Test Tools](test_tools.qmd) chapter, we moved shared setup into `tests/conftest.py`, added a test data file, captured log records with `caplog`, and stored snapshots with `syrupy`. Every test so far calls a plain function: `scatter_plot()`, `load_movies()`, `configure_logging()`, or `text_logo()`. None of them runs a module server. That gap is how the `KeyError: 'x'` from the [Debugging Shiny Apps](debug_apps.qmd) chapter slipped past the unit tests on `14_test-suite`.
+
+````{python}
+#| label: co_box_comparison_to_r_test_modules
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R module tests',
+    contents=r'''
+If you've read the [Testing modules](https://mjfrigaard.github.io/shiny-app-pkgs/test_modules.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know `sap` tests two module servers with `testServer()`: the value `mod_var_input_server()` returns, and the `inputs()` reactive and plot output inside `mod_scatter_display_server()`.
+
+`pyap` tests all three module servers and the full app with `test_server()` from `shiny.testserver`. The calls line up like this:
+
+| R | Python |
+|---|---|
+| `testServer(mod_var_input_server, expr = {...})` | `with test_server(wrapper_server) as ts:` |
+| `session$setInputs(x = "runtime")` | `ts.make_scope("vars").set_inputs(x="runtime")` |
+| `session$returned()` | `export_test_values(returned=...)` and `ts.get_export("returned")` |
+| `session$flushReact()` | not needed: `set_inputs()` flushes |
+| `args = list(var_inputs = reactive(list(...)))` | a wrapper server that passes `reactive.value(...)` or a function |
+| `names(output$scatterplot)` | `ts.get_output("plot-scatterplot").value` |
+| `test_logger()` | the `pyap_log` fixture (`caplog`) |
+''',
+    fold=True,
+)
+````
+
+The chapter uses one branch, `17_test-modules`, which builds on the last branch from [Test Tools](test_tools.qmd):
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B164("<strong>16.4_test-snapshots</strong><br/><code>syrupy</code> snapshots")
+    B17("<strong>17_test-modules</strong><br/><code>test_server()</code> tests")
+    B18("<strong>18_test-system</strong><br/>next chapter")
+
+    B164 --> B17 --> B18
+
+    style B164 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B17 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B18 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+Check out the branch and sync the environment:
+
+```bash
+git checkout 17_test-modules
+uv sync
+```
+
+The branch adds four test files and two fixtures, and it raises the lower bound on `shiny`. The diff against `16.4_test-snapshots` is below:
+
+```bash
+git diff --stat 16.4_test-snapshots 17_test-modules
+```
+
+::: {style="font-style: italic;"}
+
+```default
+ README.md                         |  1 +
+ pyproject.toml                    |  2 +-
+ tests/conftest.py                 | 12 +++++++
+ tests/specs.md                    |  4 +--
+ tests/test_app.py                 | 44 +++++++++++++++++++++++
+ tests/test_mod_aes_input.py       | 65 +++++++++++++++++++++++++++++++++
+ tests/test_mod_scatter_display.py | 75 +++++++++++++++++++++++++++++++++++++++
+ tests/test_mod_var_input.py       | 55 ++++++++++++++++++++++++++++
+ uv.lock                           |  2 +-
+ 9 files changed, 256 insertions(+), 4 deletions(-)
+```
+
+:::
+
+## Requiring shiny 1.8.0
+
+`shiny.testserver` arrived in shiny 1.8.0. In the [Debugging Shiny Apps](debug_apps.qmd) chapter, we used it in scratch scripts and relied on `uv.lock` to pin 1.8.0. Now the test suite depends on it, so the requirement belongs in `pyproject.toml`:
+
+```bash
+uv add "shiny>=1.8.0"
+```
+
+The lock file already pinned 1.8.0, so only the specifier changed (one line in `pyproject.toml` and one in `uv.lock`):
+
+```{.toml filename="pyproject.toml"}
+dependencies = [
+    "matplotlib>=3.8.0",
+    "pandas>=2.1.0",
+    "shiny>=1.8.0",
+]
+```
+
+`shiny` stays in `[project.dependencies]` because the app needs it to run. `pytest` and `syrupy` stay in the `dev` group, and this branch adds no new test tools.
+
+## Where module tests fit
+
+The unit tests in `tests/test_utils.py` check that `scatter_plot()` draws the right figure from the arguments it gets. They can't check that the display module passes the right arguments. On `14_test-suite`, the display module read `aes_vals["x"]` instead of `aes_vals["title"]`, and every unit test passed while the app showed an error.
+
+Module tests close that gap. They run a module server in a real (but in memory) Shiny session, set its inputs, and read what it returns or renders. The diagram below shows the layers of tests in `pyap` and where this chapter sits:
+
+```{mermaid}
+%%| fig-cap: 'The layers of tests in pyap'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Unit["<strong>Unit tests</strong>"]
+        U1("<code>scatter_plot()</code>, <code>load_movies()</code><br/>plain function calls")
+    end
+    subgraph Mod["<strong>Module tests</strong>"]
+        M1("<code>var_input_server()</code><br/><code>aes_input_server()</code><br/><code>scatter_display_server()</code>")
+    end
+    subgraph Smoke["<strong>App smoke tests</strong>"]
+        S1("<code>test_server(create_app())</code>")
+    end
+    subgraph Sys["<strong>System tests</strong>"]
+        P1("Playwright in a browser<br/>next chapter")
+    end
+
+    Unit -->|"wider reach"| Mod
+    Mod -->|"wider reach"| Smoke
+    Smoke -->|"wider reach"| Sys
+
+    style Unit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Mod fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Smoke fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Sys fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style U1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style M1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style S1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style P1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+Each layer runs more of the app than the one before it. Module tests and smoke tests run in the same Python process as `pytest`, so they stay fast and need no browser. The R book calls these integration tests, because they check that the pieces work together.
+
+## The wrapper server
+
+A module server can't run on its own. It needs an id, and Shiny's `@module.server` decorator needs a session to attach that id to. `test_server()` provides the session, but it expects an app or a server function with the usual `input`, `output`, and `session` arguments. So each module test starts with a small server function that calls the module the same way `app_server()` does.
+
+The top of `tests/test_mod_var_input.py` is below:
+
+```{.python filename="tests/test_mod_var_input.py"}
+"""Tests for `var_input_server()`, run with `shiny.testserver.test_server()`."""
+
+import logging
+
+import pytest
+from shiny import Inputs, Outputs, Session
+from shiny.testmode import export_test_values
+from shiny.testserver import test_server
+
+from pyap.mod_var_input import var_input_server
+
+
+def wrapper_server(input: Inputs, output: Outputs, session: Session) -> None:
+    """Call the module as the app does and export the reactive it returns."""
+    export_test_values(returned=var_input_server("vars"))
+
+
+@pytest.fixture
+def ts():
+    """A new session for each test, so inputs do not leak between tests."""
+    with test_server(wrapper_server) as session:
+        yield session
+```
+
+`var_input_server()` renders nothing. It returns a `reactive.calc`, and a calc with no output has no value a test can read. `export_test_values()` from `shiny.testmode` registers the calc under a name (`returned`), and `ts.get_export("returned")` reads it back. Outside a test session, `export_test_values()` does nothing.
+
+The `ts` fixture enters `test_server()` with `with` and yields the session. The fixture has the default function scope, so each test gets a new session. A session remembers every input we set, and a shared one would let one test's inputs change the next test's result.
+
+The diagram below follows one test through the wrapper:
+
+```{mermaid}
+%%| fig-cap: 'How a test reads the value a module returns'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Fix(["<code>ts</code> fixture<br/><code>with test_server(wrapper_server)</code>"])
+    subgraph Wrap["<strong>wrapper_server()</strong>"]
+        Srv("<code>var_input_server('vars')</code>")
+        Calc("returned <code>reactive.calc</code>")
+        Exp("<code>export_test_values(returned=...)</code>")
+        Srv --> Calc --> Exp
+    end
+    Set[/"<code>ts.make_scope('vars').set_inputs(...)</code>"/]
+    Get[\"<code>ts.get_export('returned')</code>"\]
+
+    Fix -->|"i. start a session"| Srv
+    Set -->|"ii. set inputs and flush"| Srv
+    Exp -->|"iii. read the value"| Get
+
+    style Wrap fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Fix fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Srv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Calc fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Exp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Set fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Get fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+## Testing returned values
+
+The first two tests in `tests/test_mod_var_input.py` check the dict that `var_input_server()` returns. Both carry the `spec` marker from the [Test Specifications](test_specs.qmd) chapter, because S2 is about the variables on the plot:
+
+```{.python filename="tests/test_mod_var_input.py"}
+@pytest.mark.spec("S2")
+def test_var_input_server_returns_the_selected_variables(ts):
+    ts.make_scope("vars").set_inputs(x="runtime", y="imdb_rating", z="genre")
+
+    assert ts.get_export("returned") == {
+        "x": "runtime",
+        "y": "imdb_rating",
+        "z": "genre",
+    }
+
+
+@pytest.mark.spec("S2")
+def test_var_input_server_follows_a_changed_input(ts):
+    scope = ts.make_scope("vars")
+    scope.set_inputs(x="runtime", y="imdb_rating", z="genre")
+
+    scope.set_inputs(y="audience_score")
+
+    assert ts.get_export("returned").value["y"] == "audience_score"
+```
+
+The wrapper called the module with the id `vars`, so the inputs live in the session as `vars-x`, `vars-y`, and `vars-z`. `ts.make_scope("vars")` gives us the module's view of the session, and its `set_inputs()` takes the bare ids (`x`, `y`, `z`). `set_inputs()` also flushes the reactive graph before it returns, so there's no need for an R style `flushReact()` call.
+
+The two assertions read the export in two ways. `get_export()` returns a `TestServerValue`, which compares equal to the value it holds, so the first test compares it to a dict. The second test needs one key, so it reads `.value` first.
+
+````{python}
+#| label: co_box_test_server_value
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='Read .value before indexing',
+    contents=r'''
+`ts.get_export("returned")["y"]` doesn't read the `y` key of the dict. Indexing a `TestServerValue` reads its own fields (`name`, `status`, and `value`). Use `ts.get_export("returned").value["y"]`.
+
+Set the inputs before reading an export, too. Before the first `set_inputs()`, the calc has no inputs and its status is `error`, not an empty dict.
+''',
+    fold=False,
+)
+````
+
+I checked what the exports hold with a scratch script (not committed) before writing these assertions. It follows the same steps as the `ts_12_1.py` script from [Debugging Shiny Apps](debug_apps.qmd), and prints the raw values for both input modules:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide explore_17.py'
+import matplotlib; matplotlib.use("Agg")
+from shiny import Inputs, Outputs, Session, reactive
+from shiny.testmode import export_test_values
+from shiny.testserver import test_server
+from pyap.datasets import load_movies
+from pyap.mod_var_input import var_input_server
+from pyap.mod_aes_input import aes_input_server
+from pyap.mod_scatter_display import scatter_display_server
+
+def w1(input: Inputs, output: Outputs, session: Session):
+    export_test_values(vals=var_input_server("vars"))
+with test_server(w1) as ts:
+    v = ts.get_export("vals"); print("var before:", v.status, v.value if v.status=="ok" else None)
+    ts.make_scope("vars").set_inputs(x="runtime", y="imdb_rating", z="genre")
+    print("var after:", ts.get_export("vals").status, ts.get_export("vals").value)
+
+def w2(input: Inputs, output: Outputs, session: Session):
+    export_test_values(vals=aes_input_server("aes"))
+with test_server(w2) as ts:
+    v = ts.get_export("vals"); print("aes before:", v.status)
+    sc = ts.make_scope("aes")
+    sc.set_inputs(alpha=0.7, size=4, x="first plot", update_plot_title=1)
+    print("aes 1:", ts.get_export("vals").value)
+    sc.set_inputs(x="second plot")
+    print("aes 2 (no click):", ts.get_export("vals").value)
+    sc.set_inputs(update_plot_title=2)
+    print("aes 3 (click):", ts.get_export("vals").value)
+    sc.set_inputs(x="")
+    sc.set_inputs(update_plot_title=3)
+    print("aes 4 (empty title click):", ts.get_export("vals").value)
+```
+
+```bash
+uv run python explore_17.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+var before: error None
+var after: ok {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}
+aes before: error
+aes 1: {'alpha': 0.7, 'size': 4, 'title': 'First Plot'}
+aes 2 (no click): {'alpha': 0.7, 'size': 4, 'title': 'First Plot'}
+aes 3 (click): {'alpha': 0.7, 'size': 4, 'title': 'Second Plot'}
+aes 4 (empty title click): {'alpha': 0.7, 'size': 4, 'title': ''}
+```
+
+:::
+
+The first line is the `error` status from the callout above. The `aes` lines show the behavior the next section tests: typing a new title changes nothing until the button input changes.
+
+### Testing a log message
+
+The third test in the file checks the `DEBUG` record `var_input_server()` writes when the selection changes. It uses the `pyap_log` fixture from [Test Tools](test_tools.qmd), which captures every `pyap` logger from `DEBUG` up:
+
+```{.python filename="tests/test_mod_var_input.py"}
+def test_var_input_server_logs_the_selection(ts, pyap_log):
+    ts.make_scope("vars").set_inputs(x="runtime", y="imdb_rating", z="genre")
+
+    logged = [r for r in pyap_log.records if r.name == "pyap.mod_var_input"]
+    assert logged[-1].levelno == logging.DEBUG
+    assert (
+        logged[-1]
+        .getMessage()
+        .startswith("Variables: x=runtime, y=imdb_rating, z=genre (session ")
+    )
+```
+
+The message ends with the session id, which changes on every run. `startswith()` checks the part we control and ignores the id.
+
+## Testing the title button
+
+`aes_input_server()` returns `alpha`, `size`, and `title`. The title comes from a text box with the id `x`, but it only changes when the `update_plot_title` button is clicked. The tests in `tests/test_mod_aes_input.py` use the same wrapper and fixture, with the module id `aes`:
+
+```{.python filename="tests/test_mod_aes_input.py"}
+def wrapper_server(input: Inputs, output: Outputs, session: Session) -> None:
+    """Call the module as the app does and export the reactive it returns."""
+    export_test_values(returned=aes_input_server("aes"))
+```
+
+The first test sets every input once and checks the dict. The module returns the title in title case, so `"movie scores"` comes back as `"Movie Scores"`:
+
+```{.python filename="tests/test_mod_aes_input.py"}
+@pytest.mark.spec("S3")
+def test_aes_input_server_returns_alpha_size_and_title(ts):
+    ts.make_scope("aes").set_inputs(
+        alpha=0.7, size=4, x="movie scores", update_plot_title=1
+    )
+
+    assert ts.get_export("returned") == {
+        "alpha": 0.7,
+        "size": 4,
+        "title": "Movie Scores",
+    }
+```
+
+A click is just a new value for the button input. An action button counts its clicks, so `update_plot_title=1` is the first click and `update_plot_title=2` is the second. The diagram below shows the three steps the next test takes:
+
+```{mermaid}
+%%| fig-cap: 'The title changes only when the button input changes'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    S1("i. <code>x='first plot'</code><br/><code>update_plot_title=1</code>")
+    T1[\"<code>title</code>: 'First Plot'"\]
+    S2("ii. <code>x='second plot'</code><br/>no click")
+    T2[\"<code>title</code>: 'First Plot'"\]
+    S3("iii. <code>update_plot_title=2</code>")
+    T3[\"<code>title</code>: 'Second Plot'"\]
+
+    S1 --> T1 --> S2 --> T2 --> S3 --> T3
+
+    style S1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style S2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style S3 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style T1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style T2 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style T3 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+Each step in the diagram is one `set_inputs()` call followed by an assertion:
+
+```{.python filename="tests/test_mod_aes_input.py"}
+@pytest.mark.spec("S3")
+def test_aes_input_server_title_changes_only_on_button_click(ts):
+    scope = ts.make_scope("aes")
+    scope.set_inputs(alpha=0.7, size=4, x="first plot", update_plot_title=1)
+    assert ts.get_export("returned").value["title"] == "First Plot"
+
+    scope.set_inputs(x="second plot")  # typing does not change the title
+    assert ts.get_export("returned").value["title"] == "First Plot"
+
+    scope.set_inputs(update_plot_title=2)  # clicking the button does
+    assert ts.get_export("returned").value["title"] == "Second Plot"
+```
+
+### Values the sliders never send
+
+`aes_input_server()` logs a `WARNING` when `alpha` is outside 0 to 1, and an `ERROR` when `size` isn't positive. In a browser, the sliders keep both values in range, so those branches never run. `set_inputs()` doesn't go through the slider, though. It sets the value directly, so a test can send the values the UI never would:
+
+```{.python filename="tests/test_mod_aes_input.py"}
+def test_aes_input_server_warns_when_alpha_is_out_of_range(ts, pyap_log):
+    ts.make_scope("aes").set_inputs(alpha=1.5, size=2, x="", update_plot_title=1)
+
+    warnings = [r for r in pyap_log.records if r.levelno == logging.WARNING]
+    assert len(warnings) == 1
+    assert warnings[0].name == "pyap.mod_aes_input"
+    assert warnings[0].getMessage().startswith("alpha=1.5 is not in 0 to 1")
+
+
+def test_aes_input_server_logs_an_error_when_size_is_not_positive(ts, pyap_log):
+    ts.make_scope("aes").set_inputs(alpha=0.5, size=0, x="", update_plot_title=1)
+
+    errors = [r for r in pyap_log.records if r.levelno == logging.ERROR]
+    assert len(errors) == 1
+    assert errors[0].getMessage().startswith("size=0 must be positive (session ")
+```
+
+`len(warnings) == 1` matters as much as the message. It confirms one `set_inputs()` call wrote one warning.
+
+## Passing reactive inputs
+
+`scatter_display_server()` takes three arguments besides its id: the data frame and the two reactives from the input modules. A test could run both input modules to get those reactives, but then a bug in either one would fail the display test too. Instead, `tests/test_mod_scatter_display.py` passes stand ins: plain values we choose, wrapped so the module can call them.
+
+The values come from two new fixtures in `tests/conftest.py`. Each holds the dict an input module returns:
+
+```{.python filename="tests/conftest.py"}
+@pytest.fixture
+def var_inputs() -> dict:
+    """What `var_input_server()` returns for the app's starting dropdowns."""
+    return {"x": "critics_score", "y": "audience_score", "z": "mpaa_rating"}
+
+
+@pytest.fixture
+def aes_inputs() -> dict:
+    """What `aes_input_server()` returns for a plot with a title."""
+    return {"alpha": 0.4, "size": 2, "title": "Movie Scores"}
+```
+
+The display module calls `var_inputs()` and `aes_inputs()`, so whatever we pass must be callable. The test file builds its server function with a small factory, `make_server()`, which wraps one dict in `reactive.value()` and the other in a `lambda`:
+
+```{.python filename="tests/test_mod_scatter_display.py"}
+def make_server(movies, var_inputs, aes_inputs):
+    """Make a server function that runs the module with these stand-ins."""
+
+    def server(input: Inputs, output: Outputs, session: Session) -> None:
+        scatter_display_server(
+            "plot",
+            df=movies,
+            var_inputs=reactive.value(var_inputs),
+            aes_inputs=lambda: aes_inputs,
+        )
+
+    return server
+```
+
+Either form works. A `reactive.value()` returns its value when called, the same as a calc. A plain function does too. The module doesn't care which kind of callable it gets. It only needs the call to return a dict with the right keys. The diagram below shows the wiring:
+
+```{mermaid}
+%%| fig-cap: 'Fixtures and stand ins feeding the display module'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Fixtures["<strong>conftest.py</strong>"]
+        Mv[("<code>movies</code>")]
+        Vi("<code>var_inputs</code> dict")
+        Ai("<code>aes_inputs</code> dict")
+    end
+    subgraph Factory["<strong>make_server()</strong>"]
+        RV("<code>reactive.value(var_inputs)</code>")
+        Lm("<code>lambda: aes_inputs</code>")
+        Disp("<code>scatter_display_server('plot', ...)</code>")
+    end
+    Out[\"<code>plot-scatterplot</code><br/>status, value, error"\]
+
+    Mv -->|"df"| Disp
+    Vi --> RV
+    RV -->|"var_inputs"| Disp
+    Ai --> Lm
+    Lm -->|"aes_inputs"| Disp
+    Disp --> Out
+
+    style Fixtures fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Factory fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Mv fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Vi fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Ai fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style RV fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Lm fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Disp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Out fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+### Testing the plot output
+
+The first display test runs the module with the fixture values and reads the plot output:
+
+```{.python filename="tests/test_mod_scatter_display.py"}
+@pytest.mark.spec("S2")
+def test_scatter_display_server_renders_the_plot(movies, var_inputs, aes_inputs):
+    server = make_server(movies, var_inputs, aes_inputs)
+
+    with test_server(server) as ts:
+        plot = ts.make_scope("plot").get_output("scatterplot")
+
+        assert plot.status == "ok"
+        assert {"src", "width", "height"} <= set(plot.value)
+        assert plot.value["src"].startswith("data:image/png;base64,")
+```
+
+`render.plot` works inside `test_server()`, but the value it gives back isn't a matplotlib `Figure`. It's the dict the browser would get: an image encoded in `src`, plus `width`, `height`, and `coordmap`. The test checks the status, the keys, and that `src` holds a PNG. That's the same check the R chapter makes with `names(output$scatterplot)`.
+
+````{python}
+#| label: co_box_test_figure_in_utility
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Test the figure in the utility',
+    contents=r'''
+Don't decode the PNG in `src` to check the axis labels or the legend. `tests/test_utils.py` already checks the `Figure` that `scatter_plot()` returns. The module test only needs to confirm the module called it with the right inputs and rendered something.
+''',
+    fold=True,
+)
+````
+
+### Testing the error path
+
+The display module catches a `KeyError` or `ValueError`, logs it, and raises a `SafeException` with a short message for the user. The next test sends a column that doesn't exist (`"nope"`) and checks all three parts:
+
+```{.python filename="tests/test_mod_scatter_display.py"}
+def test_scatter_display_server_reports_a_bad_column(
+    movies, var_inputs, aes_inputs, pyap_log
+):
+    server = make_server(movies, {**var_inputs, "x": "nope"}, aes_inputs)
+
+    with test_server(server) as ts:
+        plot = ts.get_output("plot-scatterplot")
+
+        assert plot.status == "error"
+        assert plot.error == (
+            "The scatter plot could not be drawn. See the log for details."
+        )
+        assert not ts.is_ok
+
+    (record,) = [r for r in pyap_log.records if r.levelno == logging.ERROR]
+    assert record.name == "pyap.mod_scatter_display"
+    assert record.exc_info[0] is KeyError
+    assert "nope" in str(record.exc_info[1])
+```
+
+This test reads the output with the full id, `plot-scatterplot`, instead of `make_scope("plot")`. Both reach the same output. Inside the `with` block, `.status` and `.error` check what the user sees, and `ts.is_ok` confirms the session has an output in error.
+
+The log checks come after the block. `(record,) = [...]` unpacks a list that must hold exactly one `ERROR` record, so a second error fails the test. `record.exc_info` holds the exception that `logger.exception()` logged, which is the `KeyError` behind the user's message.
+
+### Testing the key that broke the app
+
+The last display test is the one that guards against the bug from [Debugging Shiny Apps](debug_apps.qmd). It removes the `title` key from the aesthetics and checks that the module fails on exactly that key:
+
+```{.python filename="tests/test_mod_scatter_display.py"}
+@pytest.mark.spec("S3")
+def test_scatter_display_server_needs_the_aesthetics_title(
+    movies, var_inputs, aes_inputs, pyap_log
+):
+    """The title key is `title`: reading `x` (the 12.2 bug) fails this test."""
+    no_title = {k: v for k, v in aes_inputs.items() if k != "title"}
+    server = make_server(movies, var_inputs, no_title)
+
+    with test_server(server) as ts:
+        assert ts.get_output("plot-scatterplot").status == "error"
+
+    (record,) = [r for r in pyap_log.records if r.levelno == logging.ERROR]
+    assert str(record.exc_info[1]) == "'title'"
+```
+
+If the module reads `title`, removing it raises `KeyError: 'title'` and the test passes. If the module reads any other key, the error names that key and the test fails. We'll put the bug back below to watch it happen.
+
+## Smoke tests for `create_app()`
+
+The module tests check each module alone. A smoke test is a quick check that the whole app starts and draws a plot, without testing the details. `tests/test_app.py` passes `create_app()` straight to `test_server()`, so the modules run with the same wiring as the real app:
+
+```{.python filename="tests/test_app.py"}
+"""Smoke tests for `create_app()`: the modules wired together as the app runs."""
+
+import pytest
+from shiny import App
+from shiny.testserver import test_server
+
+from pyap.app import create_app
+
+INPUTS = {
+    "vars-x": "critics_score",
+    "vars-y": "audience_score",
+    "vars-z": "mpaa_rating",
+    "aes-alpha": 0.5,
+    "aes-size": 3,
+    "aes-x": "movie scores",
+    "aes-update_plot_title": 1,
+}
+
+
+def test_create_app_returns_an_app():
+    assert isinstance(create_app(), App)
+
+
+@pytest.mark.spec("S2")
+def test_app_renders_the_plot_from_the_inputs():
+    with test_server(create_app()) as ts:
+        ts.set_inputs(**INPUTS)
+
+        assert ts.is_ok
+        assert ts.get_output("plot-scatterplot").status == "ok"
+
+
+def test_app_plot_is_silent_until_the_inputs_are_set():
+    with test_server(create_app()) as ts:
+        assert ts.get_output("plot-scatterplot").status == "silent"
+
+
+def test_app_logs_the_start_and_end_of_a_session(pyap_log):
+    with test_server(create_app()):
+        pass
+
+    messages = [r.getMessage() for r in pyap_log.records if r.name == "pyap.app"]
+    assert any(m.startswith("Session ") and m.endswith(" started") for m in messages)
+    assert any(m.startswith("Session ") and m.endswith(" ended") for m in messages)
+```
+
+From outside a module, there's no scope to lean on, so `INPUTS` uses the full ids. The title text box shows why that matters: `aes-x` and `vars-x` are both `x` inside their modules. The diagram below compares the two ways to name an input:
+
+```{mermaid}
+%%| fig-cap: 'Bare ids in a module test, full ids in an app test'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Inside["<strong>Module test</strong>"]
+        Sc("<code>ts.make_scope('aes')</code>")
+        Bare("<code>set_inputs(x='movie scores')</code><br/>bare id")
+        Sc --> Bare
+    end
+    subgraph Outside["<strong>App smoke test</strong>"]
+        Full("<code>ts.set_inputs()</code> with <code>INPUTS</code><br/><code>'aes-x': 'movie scores'</code>")
+    end
+    Sess[("session input<br/><code>aes-x</code>")]
+
+    Bare -->|"prefix added"| Sess
+    Full -->|"full id"| Sess
+
+    style Inside fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Outside fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Sc fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Bare fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Full fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Sess fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+The third smoke test checks the plot before any input exists. `test_server()` starts a session with no inputs, and the plot reports `silent` rather than `error`. The last test checks the `Session ... started` and `Session ... ended` records that `app_server()` writes. Leaving the `with` block ends the session, so both records are there when the assertions run.
+
+## Running the module tests
+
+We can run the four new files on their own by naming them:
+
+```bash
+uv run pytest -v tests/test_mod_var_input.py tests/test_mod_aes_input.py tests/test_mod_scatter_display.py tests/test_app.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 14 items
+
+tests/test_mod_var_input.py::test_var_input_server_returns_the_selected_variables PASSED [  7%]
+tests/test_mod_var_input.py::test_var_input_server_follows_a_changed_input PASSED [ 14%]
+tests/test_mod_var_input.py::test_var_input_server_logs_the_selection PASSED [ 21%]
+tests/test_mod_aes_input.py::test_aes_input_server_returns_alpha_size_and_title PASSED [ 28%]
+tests/test_mod_aes_input.py::test_aes_input_server_title_changes_only_on_button_click PASSED [ 35%]
+tests/test_mod_aes_input.py::test_aes_input_server_warns_when_alpha_is_out_of_range PASSED [ 42%]
+tests/test_mod_aes_input.py::test_aes_input_server_logs_an_error_when_size_is_not_positive PASSED [ 50%]
+tests/test_mod_scatter_display.py::test_scatter_display_server_renders_the_plot PASSED [ 57%]
+tests/test_mod_scatter_display.py::test_scatter_display_server_reports_a_bad_column PASSED [ 64%]
+tests/test_mod_scatter_display.py::test_scatter_display_server_needs_the_aesthetics_title PASSED [ 71%]
+tests/test_app.py::test_create_app_returns_an_app PASSED                 [ 78%]
+tests/test_app.py::test_app_renders_the_plot_from_the_inputs PASSED      [ 85%]
+tests/test_app.py::test_app_plot_is_silent_until_the_inputs_are_set PASSED [ 92%]
+tests/test_app.py::test_app_logs_the_start_and_end_of_a_session PASSED   [100%]
+
+============================== 14 passed in 1.43s ==============================
+```
+
+:::
+
+All 14 pass in under two seconds, with no browser. A plain `uv run pytest` still runs everything in one command: the tests in `tests/` and the doctests in `src/`.
+
+```bash
+uv run pytest -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+....................................................                     [100%]
+--------------------------- snapshot report summary ----------------------------
+2 snapshots passed.
+52 passed in 2.60s
+```
+
+:::
+
+Seven of the new tests carry a `spec` marker (four for S2 and three for S3). The branch adds their node ids to the traceability matrix in `tests/specs.md`, so `uv run pytest -m spec --collect-only -q` lists them with the older tests.
+
+## Catching the bug
+
+The module tests were written to catch the `KeyError: 'x'` that the unit tests missed. To check that they do, I put the bug from `12.2_mod-comms` back into `src/pyap/mod_scatter_display.py` for one run:
+
+```diff
+-                title=aes_vals["title"],
++                title=aes_vals["x"],
+```
+
+```bash
+uv run pytest -q
+```
+
+The run is long, because each failure prints the traceback and the captured log. The first and last lines are below:
+
+::: {style="font-style: italic;"}
+
+```default
+.F................FFF...............................                     [100%]
+
+=========================== short test summary info ============================
+FAILED tests/test_app.py::test_app_renders_the_plot_from_the_inputs - assert ...
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_renders_the_plot
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_reports_a_bad_column
+FAILED tests/test_mod_scatter_display.py::test_scatter_display_server_needs_the_aesthetics_title
+4 failed, 48 passed in 2.24s
+```
+
+:::
+
+Four tests fail, and every `scatter_plot()` unit test still passes. The smoke test fails at `assert ts.is_ok`, and the render test sees `error` where it expects `ok`. The failure in the title test names the bug directly:
+
+::: {style="font-style: italic;"}
+
+```default
+        (record,) = [r for r in pyap_log.records if r.levelno == logging.ERROR]
+>       assert str(record.exc_info[1]) == "'title'"
+E       assert "'x'" == "'title'"
+E
+E         - 'title'
+E         + 'x'
+
+tests/test_mod_scatter_display.py:75: AssertionError
+```
+
+:::
+
+The module failed on `'x'`, not `'title'`. The bad column test fails for the same reason. Python evaluates `aes_vals["x"]` while it builds the arguments, before `scatter_plot()` ever sees the bad column, so the logged error names `'x'` instead of `"nope"`. With the fix back in place, the suite returns to 52 passed.
+
+## Module test coverage
+
+Coverage shows which lines of `pyap` the tests ran. `pytest-cov` isn't part of the project, so `uv run --with` adds it for one run without touching `pyproject.toml`:
+
+```bash
+uv run --with pytest-cov pytest -q --cov=pyap --cov-report=term-missing
+```
+
+The end of the output is below:
+
+::: {style="font-style: italic;"}
+
+```default
+================================ tests coverage ================================
+______________ coverage: platform darwin, python 3.12.16-final-0 _______________
+
+Name                              Stmts   Miss  Cover   Missing
+---------------------------------------------------------------
+src/pyap/__init__.py                  6      0   100%
+src/pyap/app.py                      34      6    82%   109-111, 196-198
+src/pyap/datasets.py                 13      0   100%
+src/pyap/logs.py                     28      0   100%
+src/pyap/mod_aes_input.py            26      0   100%
+src/pyap/mod_scatter_display.py      21      0   100%
+src/pyap/mod_var_input.py            17      0   100%
+src/pyap/utils.py                    25      0   100%
+---------------------------------------------------------------
+TOTAL                               170      6    96%
+--------------------------- snapshot report summary ----------------------------
+2 snapshots passed.
+52 passed in 3.64s
+```
+
+:::
+
+All three module files are at 100%, because `test_server()` runs their code in the same process as `pytest`. The six missed lines are both in `app.py`. Lines 109 to 111 are the `except` block in `app_server()`, which only runs if a module server fails to start. Lines 196 to 198 are the body of `run()`, which starts a real server and opens a browser.
+
+I've found it's fine to leave `run()` uncovered. Its three lines hand the app to `shiny.run_app()`, and testing them means starting a real server. Coverage also has a limit worth keeping in mind: it counts the lines a test ran, not what the test checked. The 100% on `mod_scatter_display.py` says the title line ran. The assertion on `'title'` is what catches a wrong key.
+
+## Recap
+
+This chapter turned the `test_server()` scripts from [Debugging Shiny Apps](debug_apps.qmd) into `pytest` tests:
+
+1. `17_test-modules` raises the requirement to `shiny>=1.8.0` with `uv add`, because `shiny.testserver` arrived in that version.
+2. A module server runs inside a small wrapper server. A function scoped `ts` fixture enters `test_server()` with `with`, so each test gets a new session.
+3. `export_test_values()` exposes the calc a module returns, and `ts.get_export()` reads it. The result compares equal to its value; use `.value` to read one key.
+4. `ts.make_scope("vars")` sets inputs by bare id. From `create_app()`, the ids are full (`vars-x`, `aes-x`, `plot-scatterplot`). `set_inputs()` flushes the reactive graph, and it can send values the UI never would.
+5. `scatter_display_server()` gets stand ins for its reactive arguments: `reactive.value()` and a plain function, filled from the `var_inputs` and `aes_inputs` fixtures.
+6. `render.plot` returns the browser's dict (`src`, `width`, `height`, `coordmap`), so the tests check `.status`, `.error`, and `ts.is_ok`. The `pyap_log` fixture checks the logged `KeyError`.
+7. Smoke tests run `create_app()` in `test_server()`. With the `aes_vals["x"]` bug put back, four tests fail and every unit test passes.
+8. The module files reach 100% coverage. Only the `except` block in `app_server()` and the body of `run()` stay uncovered.
+
+In the next chapter, [System Tests](test_system.qmd), we'll launch the app in a browser with Playwright and test it the way a user sees it.
+
+For more depth on the topics in this chapter, see:
+
+* [Unit testing](https://shiny.posit.co/py/docs/unit-testing.html) and the [testing API reference](https://shiny.posit.co/py/api/testing/): `test_server()`, the test session, and `export_test_values()`.
+* [Communication between modules](https://shiny.posit.co/py/docs/module-communication.html): passing reactives into and out of module servers.
+* [How to use fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html): fixture scope and `yield` fixtures in `pytest`.
+* [How to manage logging](https://docs.pytest.org/en/stable/how-to/logging.html): the `caplog` fixture behind `pyap_log`.

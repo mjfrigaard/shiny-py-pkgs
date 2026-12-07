@@ -2,4 +2,1739 @@
 title: "Test Tools"
 ---
 
-This chapter covers `pytest` fixtures, parametrize, monkeypatching, and mocking with `unittest.mock`. These tools make tests faster, more isolated, and easier to maintain.
+In the [Test Specifications](test_specs.qmd) chapter, we wrote down what `pyap` should do in `tests/specs.md` and tied each test to a specification with the `spec` marker. The tests check the right things, but they repeat themselves. Every test in `test_utils.py` calls the same `draw()` helper and closes its own figure. This chapter covers the pytest tools that share that setup, store test data, check log messages, and compare output to a saved copy.
+
+````{python}
+#| label: co_box_comparison_to_r_test_tools
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R test tools',
+    contents=r'''
+If you've read the [Test tools](https://mjfrigaard.github.io/shiny-app-pkgs/test_tools.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll recognize most of this chapter. The branch names match, but the tools change:
+
+| R (`sap`) | Python (`pyap`) |
+|---|---|
+| `tests/testthat/helper.R` | Fixtures in `tests/conftest.py` |
+| `tests/testthat/fixtures/` and `test_path()` | `tests/data/` and `Path(__file__).parent` |
+| `test_logger()`, exported from the package | The `caplog` fixture and live logs (`log_cli`) |
+| `expect_snapshot()` and `_snaps/text_logo.md` | The `syrupy` `snapshot` fixture and `__snapshots__/test_text_logo.ambr` |
+| `testthat::snapshot_review()` | `uv run pytest --snapshot-update` |
+
+One branch covers a different topic. In `sap`, `16.1_test-help` is about the `ensure` addin, which drafts tests with an LLM. In `pyap`, `16.1_test-help` moves shared setup into `conftest.py`.
+''',
+    fold=True,
+)
+````
+
+The chapter uses four branches, one for each tool. Each builds on the one before it, starting from `15_specs`:
+
+```{mermaid}
+%%| fig-cap: 'The branches in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B15("<strong>15_specs</strong><br/><code>tests/specs.md</code>")
+    B161("<strong>16.1_test-help</strong><br/>fixtures in <code>conftest.py</code>")
+    B162("<strong>16.2_test-data</strong><br/><code>tests/data/</code>")
+    B163("<strong>16.3_test-logger</strong><br/><code>caplog</code>")
+    B164("<strong>16.4_test-snapshots</strong><br/><code>syrupy</code>")
+    B17("<strong>17_test-modules</strong><br/>next chapter")
+
+    B15 --> B161 --> B162 --> B163 --> B164 --> B17
+
+    style B15 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B161 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B162 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B163 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B164 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B17 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+## Fixtures in `conftest.py`
+
+Repeated setup is the first thing to clean up. Check out the `16.1_test-help` branch and sync the environment:
+
+```bash
+git checkout 16.1_test-help
+uv sync
+```
+
+### Repeated setup
+
+On `15_specs`, `tests/test_utils.py` builds its own data frame and helper at the top of the file. Each test calls `draw()` and then closes the figure it made. The excerpt below shows the setup and one test:
+
+```{.python filename="tests/test_utils.py"}
+matplotlib.use("Agg")  # draw to memory: no window, works on a server
+
+MOVIES = pd.DataFrame(
+    {
+        "critics_score": [10, 50, 90, 70],
+        "audience_score": [20, 60, 80, 65],
+        "mpaa_rating": ["G", "PG", "R", "PG"],
+    }
+)
+
+
+def draw(**kwargs):
+    """Call `scatter_plot()` with the small data frame above."""
+    args = {
+        "df": MOVIES,
+        "x_var": "critics_score",
+        "y_var": "audience_score",
+        "col_var": "mpaa_rating",
+        "alpha_var": 0.5,
+        "size_var": 2,
+    }
+    return scatter_plot(**{**args, **kwargs})
+
+
+@pytest.mark.spec("S2")
+def test_scatter_plot_labels_axes_from_column_names():
+    fig = draw()
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == "Critics Score"
+    assert ax.get_ylabel() == "Audience Score"
+    plt.close(fig)
+```
+
+This works, but the setup belongs to one file. A second test file that draws a plot would need its own `MOVIES`, its own `draw()`, and its own call to `matplotlib.use("Agg")`. The `plt.close(fig)` line has a gap, too. When an assertion fails, the test stops before it reaches the close, and the figure stays open for the rest of the run.
+
+### What a fixture is
+
+A fixture is just a function that a test asks for by name. We mark the function with `@pytest.fixture`, and the test lists the fixture's name as an argument. pytest calls the fixture before the test runs and passes in what it returns. A fixture can ask for other fixtures the same way.
+
+### Sharing fixtures with `conftest.py`
+
+pytest loads any file named `conftest.py` on its own. A fixture defined in `tests/conftest.py` is available to every test in `tests/`, with no import. `16.1_test-help` moves the shared setup into that file:
+
+```{.python filename="tests/conftest.py"}
+"""Shared fixtures for the pyap tests (pytest loads this file automatically)."""
+
+import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+import pytest
+
+from pyap.datasets import load_movies
+
+matplotlib.use("Agg")  # draw to memory: no window, works on a server
+
+
+@pytest.fixture(autouse=True)
+def close_figures():
+    """Close every matplotlib figure after each test (no `plt.close()` calls)."""
+    yield
+    plt.close("all")
+
+
+@pytest.fixture
+def movies() -> pd.DataFrame:
+    """The movies data shipped with pyap (a copy, so a test can change it)."""
+    return load_movies().copy()
+
+
+@pytest.fixture
+def movies_small() -> pd.DataFrame:
+    """Four movies, three ratings: small enough to check by eye."""
+    return pd.DataFrame(
+        {
+            "critics_score": [10, 50, 90, 70],
+            "audience_score": [20, 60, 80, 65],
+            "mpaa_rating": ["G", "PG", "R", "PG"],
+        }
+    )
+
+
+@pytest.fixture
+def scatter_args(movies_small: pd.DataFrame) -> dict:
+    """Arguments for `scatter_plot()`: the app's x, y, and color variables.
+
+    A test changes one argument with ``{**scatter_args, "title": "Hi"}``.
+    """
+    return {
+        "df": movies_small,
+        "x_var": "critics_score",
+        "y_var": "audience_score",
+        "col_var": "mpaa_rating",
+        "alpha_var": 0.5,
+        "size_var": 2,
+    }
+```
+
+Each piece of the old setup has a new home:
+
+* `matplotlib.use("Agg")`: runs once, when pytest loads `conftest.py`, before any test draws a figure.
+* `close_figures`: `autouse=True` runs it around every test without being asked for. The code after `yield` runs after the test, whether the test passed or failed.
+* `movies`: the full packaged data. It returns a copy because `load_movies()` is cached. A test that edited the cached frame would change it for every test after it.
+* `movies_small`: the four rows from the old `MOVIES` constant, small enough to check by eye.
+* `scatter_args`: the arguments for the app's starting plot. It asks for `movies_small`, so pytest builds that fixture first.
+
+### Setup and teardown order
+
+pytest decides the order in which fixtures run, so it helps to see it once. The diagram below follows one test that asks for `scatter_args`:
+
+```{mermaid}
+%%| fig-cap: 'Fixture setup and teardown around one test'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Tst(["<code>test_scatter_plot_sets_alpha_and_size</code><br/>asks for <code>scatter_args</code>"])
+    Auto("<code>close_figures</code><br/>autouse, runs up to <code>yield</code>")
+    Small("<code>movies_small</code><br/>four movies")
+    Args("<code>scatter_args</code><br/>a dict of arguments")
+    Body("the test body<br/>calls <code>scatter_plot()</code>")
+    Down("<code>close_figures</code> resumes<br/><code>plt.close('all')</code>")
+
+    Tst -->|"i. autouse fixtures first"| Auto
+    Auto -->|"ii. needed by scatter_args"| Small
+    Small -->|"iii. passed in"| Args
+    Args -->|"iv. passed to the test"| Body
+    Body -->|"v. teardown, pass or fail"| Down
+
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Auto fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Small fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Args fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Body fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Down fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+### Using the fixtures
+
+The tests now ask for `scatter_args` instead of calling `draw()`. A test that needs a different value overrides one key when it unpacks the dict:
+
+```{.python filename="tests/test_utils.py"}
+@pytest.mark.spec("S3")
+def test_scatter_plot_sets_alpha_and_size(scatter_args):
+    fig = scatter_plot(**{**scatter_args, "alpha_var": 0.3, "size_var": 4})
+    layer = fig.axes[0].collections[0]
+    assert layer.get_alpha() == 0.3
+    assert layer.get_sizes()[0] == 4**2 * 10
+```
+
+`{**scatter_args, "alpha_var": 0.3, "size_var": 4}` builds a new dict, so the fixture's dict stays as it was. pytest also builds a fresh `scatter_args` for each test, because a fixture's default scope is a single test function.
+
+The file gains one scenario test, `test_scatter_plot_initial_inputs_on_movies()`. It asks for `movies` and checks the app's starting variables on the real data, so it's tied to S2 like the other axis tests. No test calls `plt.close()` anymore. The full file is below:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide tests/test_utils.py'
+"""Unit tests for `pyap.utils.scatter_plot()`."""
+
+import pytest
+from matplotlib.figure import Figure
+
+from pyap.utils import scatter_plot
+
+
+@pytest.mark.spec("S2")
+def test_scatter_plot_returns_figure(scatter_args):
+    assert isinstance(scatter_plot(**scatter_args), Figure)
+
+
+@pytest.mark.spec("S2")
+def test_scatter_plot_labels_axes_from_column_names(scatter_args):
+    ax = scatter_plot(**scatter_args).axes[0]
+    assert ax.get_xlabel() == "Critics Score"
+    assert ax.get_ylabel() == "Audience Score"
+
+
+@pytest.mark.spec("S2")
+def test_scatter_plot_draws_one_layer_per_category(scatter_args):
+    ax = scatter_plot(**scatter_args).axes[0]
+    assert len(ax.collections) == 3
+    labels = [text.get_text() for text in ax.get_legend().get_texts()]
+    assert labels == ["G", "PG", "R"]
+    assert ax.get_legend().get_title().get_text() == "Mpaa Rating"
+
+
+@pytest.mark.spec("S2")
+def test_scatter_plot_initial_inputs_on_movies(movies):
+    """Scenario: the app's initial x, y, and color values on the movies data."""
+    fig = scatter_plot(movies, "critics_score", "audience_score", "mpaa_rating", 0.4, 2)
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == "Critics Score"
+    assert ax.get_ylabel() == "Audience Score"
+    labels = [text.get_text() for text in ax.get_legend().get_texts()]
+    assert labels == ["G", "NC-17", "PG", "PG-13", "R", "Unrated"]
+
+
+@pytest.mark.spec("S3")
+def test_scatter_plot_sets_alpha_and_size(scatter_args):
+    fig = scatter_plot(**{**scatter_args, "alpha_var": 0.3, "size_var": 4})
+    layer = fig.axes[0].collections[0]
+    assert layer.get_alpha() == 0.3
+    assert layer.get_sizes()[0] == 4**2 * 10
+
+
+@pytest.mark.spec("S3")
+def test_scatter_plot_title_is_optional(scatter_args):
+    assert scatter_plot(**scatter_args).axes[0].get_title() == ""
+
+    fig = scatter_plot(**{**scatter_args, "title": "Movie scores"})
+    assert fig.axes[0].get_title() == "Movie scores"
+
+
+@pytest.mark.parametrize("arg", ["x_var", "y_var", "col_var"])
+def test_scatter_plot_missing_column_raises_key_error(scatter_args, arg):
+    with pytest.raises(KeyError, match="nope"):
+        scatter_plot(**{**scatter_args, arg: "nope"})
+```
+
+### Running the tests
+
+No test file imports anything from `conftest.py`, and the suite still passes:
+
+```bash
+uv run pytest -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+testpaths: tests, src
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 15 items
+
+tests/test_datasets.py::test_load_movies_has_continuous_review_variables PASSED [  6%]
+tests/test_datasets.py::test_load_movies_has_categorical_variables PASSED [ 13%]
+tests/test_utils.py::test_scatter_plot_returns_figure PASSED             [ 20%]
+tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names PASSED [ 26%]
+tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category PASSED [ 33%]
+tests/test_utils.py::test_scatter_plot_initial_inputs_on_movies PASSED   [ 40%]
+tests/test_utils.py::test_scatter_plot_sets_alpha_and_size PASSED        [ 46%]
+tests/test_utils.py::test_scatter_plot_title_is_optional PASSED          [ 53%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[x_var] PASSED [ 60%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[y_var] PASSED [ 66%]
+tests/test_utils.py::test_scatter_plot_missing_column_raises_key_error[col_var] PASSED [ 73%]
+src/pyap/app.py::pyap.app.create_app PASSED                              [ 80%]
+src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 86%]
+src/pyap/logs.py::pyap.logs.configure_logging PASSED                     [ 93%]
+src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]
+
+============================== 15 passed in 0.64s ==============================
+```
+
+:::
+
+The new scenario test is also in the traceability matrix in `tests/specs.md`. The `spec` marker confirms it sits with the other tied tests:
+
+```bash
+uv run pytest -m spec --collect-only -q tests
+```
+
+::: {style="font-style: italic;"}
+
+```default
+tests/test_datasets.py::test_load_movies_has_continuous_review_variables
+tests/test_datasets.py::test_load_movies_has_categorical_variables
+tests/test_utils.py::test_scatter_plot_returns_figure
+tests/test_utils.py::test_scatter_plot_labels_axes_from_column_names
+tests/test_utils.py::test_scatter_plot_draws_one_layer_per_category
+tests/test_utils.py::test_scatter_plot_initial_inputs_on_movies
+tests/test_utils.py::test_scatter_plot_sets_alpha_and_size
+tests/test_utils.py::test_scatter_plot_title_is_optional
+
+8/11 tests collected (3 deselected) in 0.02s
+```
+
+:::
+
+### Listing the fixtures
+
+A test can only ask for a fixture it knows exists. `uv run pytest --fixtures` lists every fixture in reach, with the first line of each docstring. In `pyap` it lists the `conftest.py` fixtures twice, because `--doctest-modules` in `addopts` collects `conftest.py` as a module too. The command below overrides `addopts` with `-o`, and `sed` skips the fixtures that pytest itself provides:
+
+```bash
+uv run pytest --fixtures -o addopts='--strict-markers' tests | sed -n '/fixtures defined from conftest/,$p'
+```
+
+::: {style="font-style: italic;"}
+
+```default
+------------------------ fixtures defined from conftest ------------------------
+close_figures -- tests/conftest.py:13
+    Close every matplotlib figure after each test (no `plt.close()` calls).
+
+movies -- tests/conftest.py:20
+    The movies data shipped with pyap (a copy, so a test can change it).
+
+movies_small -- tests/conftest.py:26
+    Four movies, three ratings: small enough to check by eye.
+
+scatter_args -- tests/conftest.py:38
+    Arguments for `scatter_plot()`: the app's x, y, and color variables.
+
+
+============================ no tests ran in 0.03s =============================
+```
+
+:::
+
+The docstrings pay off here. The list reads as a short reference for the test suite, with the line number of each fixture.
+
+````{python}
+#| label: co_box_fixture_readability
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='Keep failing tests readable',
+    contents=r'''
+A fixture moves setup out of the test, and out of sight. That's what we want for setup that doesn't explain the test: a backend, closing figures, a small data frame. It's a problem when a value matters to the assertion. `test_scatter_plot_labels_axes_from_column_names()` expects `"Critics Score"` because `scatter_args` passes `critics_score`, and a reader has to open `conftest.py` to see that.
+
+I've found two habits help. Give each fixture a name that says what it returns, and override the values a test checks in the test itself (as `{**scatter_args, "title": "Movie scores"}` does). When the test fails, the values behind the failure are on the screen.
+''',
+    fold=True,
+)
+````
+
+## Test data
+
+`movies_small` has three columns, but the app's dropdowns offer ten variables. Five numeric ones go on the x and y axes, and five categories set the color. Testing every choice needs real columns with real values. The full data has 651 rows, which is more than a test needs and more than we can check by eye. `16.2_test-data` stores a small, fixed sample in `tests/data/`:
+
+```bash
+git checkout 16.2_test-data
+uv sync
+```
+
+The sample sits next to the script that makes it:
+
+```bash
+tree tests -I __pycache__
+```
+
+::: {style="font-style: italic;"}
+
+```default
+tests
+├── conftest.py
+├── data
+│   ├── make_movies_sample.py
+│   └── movies_sample.csv
+├── specs.md
+├── test_datasets.py
+└── test_utils.py
+
+2 directories, 6 files
+```
+
+:::
+
+The diagram below shows how the sample gets from the packaged data into a test:
+
+```{mermaid}
+%%| fig-cap: 'From the packaged data to the movies_sample fixture'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Pkg[("<code>src/pyap/data/movies.csv</code><br/>651 rows")]
+    Script("<code>tests/data/make_movies_sample.py</code><br/>five movies per rating, 11 columns")
+    Csv[("<code>tests/data/movies_sample.csv</code><br/>27 rows, committed")]
+    Fxt("<code>movies_sample</code> fixture<br/>in <code>conftest.py</code>")
+    Tests(["parametrized tests<br/>every dropdown variable"])
+
+    Pkg -->|"i. load_movies()"| Script
+    Script -->|"ii. run by hand"| Csv
+    Csv -->|"iii. read_csv()"| Fxt
+    Fxt -->|"iv. requested by"| Tests
+
+    style Pkg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Script fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Csv fill:#4CBB9D,color:#FFFFFF
+    style Fxt fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tests fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+### The make script
+
+The sample comes from `make_movies_sample.py`. The script keeps `title` and the ten dropdown variables, then takes the first five movies (by title) for each MPAA rating:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide tests/data/make_movies_sample.py'
+"""Make `tests/data/movies_sample.csv`, a small sample of the movies data.
+
+Run it from the project root when the sample needs to change::
+
+    uv run python tests/data/make_movies_sample.py
+
+The sample keeps the columns the app can plot and the first five movies (by
+title) for each MPAA rating, so every rating, genre, and title type that the
+tests rely on is present. Nothing is random, so running the script again
+gives the same file.
+"""
+
+from pathlib import Path
+
+from pyap.datasets import load_movies
+
+COLUMNS = [
+    "title",
+    "title_type",
+    "genre",
+    "runtime",
+    "mpaa_rating",
+    "imdb_rating",
+    "imdb_num_votes",
+    "critics_rating",
+    "critics_score",
+    "audience_rating",
+    "audience_score",
+]
+
+
+def make_movies_sample(per_rating: int = 5):
+    """Return `per_rating` movies for each MPAA rating, with `COLUMNS` only."""
+    movies = load_movies()[COLUMNS].sort_values("title")
+    sample = movies.groupby("mpaa_rating").head(per_rating)
+    return sample.sort_values(["mpaa_rating", "title"]).reset_index(drop=True)
+
+
+if __name__ == "__main__":
+    path = Path(__file__).parent / "movies_sample.csv"
+    movies_sample = make_movies_sample()
+    movies_sample.to_csv(path, index=False)
+
+    # quick checks, as in the R make script
+    print(
+        f"wrote {len(movies_sample)} rows and {movies_sample.shape[1]} columns to {path}"
+    )
+    print(movies_sample["mpaa_rating"].value_counts().sort_index().to_string())
+    titles = set(load_movies()["title"])
+    print("all titles come from load_movies():", set(movies_sample["title"]) <= titles)
+```
+
+The script reads from `load_movies()` rather than a download, so it runs offline. The `if __name__ == "__main__":` guard matters here. `--doctest-modules` imports every `.py` file under `tests/`, and the guard keeps that import from writing the CSV during a test run.
+
+We run the script from the project root whenever the sample needs to change:
+
+```bash
+uv run python tests/data/make_movies_sample.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+wrote 27 rows and 11 columns to /Users/mjfrigaard/projects/apps/Python/pyap/tests/data/movies_sample.csv
+mpaa_rating
+G          5
+NC-17      2
+PG         5
+PG-13      5
+R          5
+Unrated    5
+all titles come from load_movies(): True
+```
+
+:::
+
+The data has only two NC-17 movies, so the sample has 27 rows rather than 30. The last line confirms that every title in the sample came from the packaged data. The first rows of the file look like this:
+
+```bash
+head -4 tests/data/movies_sample.csv; wc -l tests/data/movies_sample.csv
+```
+
+::: {style="font-style: italic;"}
+
+```default
+title,title_type,genre,runtime,mpaa_rating,imdb_rating,imdb_num_votes,critics_rating,critics_score,audience_rating,audience_score
+101 Dalmatians,Feature Film,Action & Adventure,103.0,G,5.6,70209,Rotten,38,Spilled,40
+Aladdin,Feature Film,Action & Adventure,90.0,G,8.0,246907,Certified Fresh,94,Upright,92
+Alvin and the Chipmunks: Chipwrecked,Feature Film,Animation,87.0,G,4.4,21501,Rotten,12,Spilled,52
+      28 tests/data/movies_sample.csv
+```
+
+:::
+
+### Checking the sample is repeatable
+
+Nothing in the script is random, so a second run should write the same file. I can confirm that by hashing the CSV before and after running the script again:
+
+```bash
+ls -l tests/data; md5 tests/data/movies_sample.csv; uv run python tests/data/make_movies_sample.py > /dev/null; md5 tests/data/movies_sample.csv
+```
+
+::: {style="font-style: italic;"}
+
+```default
+total 16
+drwxr-xr-x@ 3 mjfrigaard  staff    96 Dec  7 09:51 __pycache__
+-rw-r--r--@ 1 mjfrigaard  staff  1583 Dec  7 09:51 make_movies_sample.py
+-rw-r--r--@ 1 mjfrigaard  staff  2392 Dec  7 09:51 movies_sample.csv
+MD5 (tests/data/movies_sample.csv) = 65da2b5ded0b169fc699cd46c74f2b0d
+MD5 (tests/data/movies_sample.csv) = 65da2b5ded0b169fc699cd46c74f2b0d
+```
+
+:::
+
+The two hashes match, so the sample only changes when the packaged data does.
+
+### Finding the file from a fixture
+
+The fixture that reads the sample has to find it wherever pytest starts. A path like `"tests/data/movies_sample.csv"` is relative to the working directory, so it breaks as soon as we run from another folder:
+
+```bash
+cd tests && uv run python -c "import pandas as pd; pd.read_csv(\"tests/data/movies_sample.csv\")" 2>&1 | tail -3
+```
+
+::: {style="font-style: italic;"}
+
+```default
+    handle = open(
+             ^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'tests/data/movies_sample.csv'
+```
+
+:::
+
+`conftest.py` builds the path from its own location instead. `Path(__file__).parent` is the `tests/` folder, wherever the project lives. `16.2_test-data` adds `from pathlib import Path` to the imports, a `DATA` constant, and the `movies_sample` fixture:
+
+```{.python filename="tests/conftest.py"}
+DATA = Path(__file__).parent / "data"
+
+
+@pytest.fixture
+def movies_sample() -> pd.DataFrame:
+    """27 real movies from `tests/data/movies_sample.csv` (5 per MPAA rating).
+
+    The file is made by `tests/data/make_movies_sample.py`.
+    """
+    return pd.read_csv(DATA / "movies_sample.csv")
+```
+
+With the path tied to `conftest.py`, the data tests pass from inside `tests/` as well:
+
+```bash
+cd tests && uv run pytest test_datasets.py -q 2>&1 | tail -3
+```
+
+::: {style="font-style: italic;"}
+
+```default
+...                                                                      [100%]
+3 passed in 0.02s
+```
+
+:::
+
+### Testing every dropdown choice
+
+The third test in `test_datasets.py` is new. It checks that the sample still matches the packaged data, so a change to `movies.csv` can't leave a stale sample behind unnoticed:
+
+```{.python filename="tests/test_datasets.py"}
+def test_movies_sample_rows_come_from_movies(movies, movies_sample):
+    """The sample file is made from the packaged data (see `tests/data/`)."""
+    assert len(movies_sample) == 27
+    assert set(movies_sample["title"]) <= set(movies["title"])
+    assert set(movies_sample["mpaa_rating"]) == set(movies["mpaa_rating"])
+```
+
+With 27 real movies, we can test each variable the app offers. `@pytest.mark.parametrize` runs one test once for each value in a list. The two tests below cover the color dropdown and the axis dropdowns:
+
+```{.python filename="tests/test_utils.py"}
+@pytest.mark.spec("S2")
+@pytest.mark.parametrize(
+    "col_var",
+    ["title_type", "genre", "mpaa_rating", "critics_rating", "audience_rating"],
+)
+def test_scatter_plot_colors_by_every_app_variable(movies_sample, col_var):
+    """Scenario: each variable in the app's `Color by` dropdown can color the plot."""
+    fig = scatter_plot(
+        movies_sample, "critics_score", "audience_score", col_var, 0.5, 2
+    )
+    legend = fig.axes[0].get_legend()
+    assert len(legend.get_texts()) == movies_sample[col_var].nunique()
+
+
+@pytest.mark.spec("S2")
+@pytest.mark.parametrize(
+    "var",
+    ["imdb_rating", "imdb_num_votes", "critics_score", "audience_score", "runtime"],
+)
+def test_scatter_plot_plots_every_app_variable(movies_sample, var):
+    """Scenario: each variable in the x and y dropdowns can be plotted."""
+    fig = scatter_plot(movies_sample, var, var, "mpaa_rating", 0.5, 2)
+    ax = fig.axes[0]
+    assert ax.get_xlabel() == var.replace("_", " ").title()
+    assert len(ax.collections) == 6
+```
+
+Each value becomes its own test, with the value in square brackets after the test name. The output below comes from `uv run pytest -v`. I've removed the header and the tests from earlier branches:
+
+::: {style="font-style: italic;"}
+
+```default
+tests/test_datasets.py::test_movies_sample_rows_come_from_movies PASSED  [ 11%]
+tests/test_utils.py::test_scatter_plot_colors_by_every_app_variable[title_type] PASSED [ 30%]
+tests/test_utils.py::test_scatter_plot_colors_by_every_app_variable[genre] PASSED [ 34%]
+tests/test_utils.py::test_scatter_plot_colors_by_every_app_variable[mpaa_rating] PASSED [ 38%]
+tests/test_utils.py::test_scatter_plot_colors_by_every_app_variable[critics_rating] PASSED [ 42%]
+tests/test_utils.py::test_scatter_plot_colors_by_every_app_variable[audience_rating] PASSED [ 46%]
+tests/test_utils.py::test_scatter_plot_plots_every_app_variable[imdb_rating] PASSED [ 50%]
+tests/test_utils.py::test_scatter_plot_plots_every_app_variable[imdb_num_votes] PASSED [ 53%]
+tests/test_utils.py::test_scatter_plot_plots_every_app_variable[critics_score] PASSED [ 57%]
+tests/test_utils.py::test_scatter_plot_plots_every_app_variable[audience_score] PASSED [ 61%]
+tests/test_utils.py::test_scatter_plot_plots_every_app_variable[runtime] PASSED [ 65%]
+
+============================== 26 passed in 1.25s ==============================
+```
+
+:::
+
+The suite grew from 15 tests to 26. Ten of the new ones come from two test functions, and the ids in brackets tell us which dropdown value failed if one ever does.
+
+````{python}
+#| label: co_box_test_data_commit
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Commit the data with its script',
+    contents=r'''
+Keep the CSV and the script that makes it in the same folder, and commit them together. When `src/pyap/data/movies.csv` changes, rerun `make_movies_sample.py`. `test_movies_sample_rows_come_from_movies()` then tells you whether the sample still fits the packaged data.
+''',
+    fold=True,
+)
+````
+
+## Testing logs
+
+In the [Logging](logging.qmd) chapter, every module in `pyap` got a logger, and `import pyap` added only a `NullHandler`. Log messages are part of what the code does. `load_movies()` logs how many rows it loaded, and `scatter_plot()` logs its arguments at `DEBUG`. `16.3_test-logger` tests those messages without adding anything to the package:
+
+```bash
+git checkout 16.3_test-logger
+uv sync
+```
+
+### The `caplog` fixture
+
+pytest ships a fixture named `caplog` that collects log records while a test runs. It attaches its own handler to the root logger, so it needs no logging setup. The `NullHandler` on `pyap` doesn't get in the way, either. Records from `pyap.utils` still travel up the logger tree to the root, where `caplog` keeps them.
+
+Two details shape how `pyap` uses `caplog`. First, the `pyap` loggers have no level of their own, so they inherit the root logger's `WARNING` and skip `DEBUG` and `INFO` calls. `caplog.at_level(logging.DEBUG, logger="pyap")` lowers the `pyap` level for the length of a `with` block.
+
+Second, `caplog` captures every logger, not only ours. At `DEBUG`, matplotlib logs its font search. The commands below run the one test that draws a plot and logs, with pytest's live logs at `DEBUG`, and count the matplotlib lines:
+
+```bash
+uv run pytest -o log_cli=true -o log_cli_level=DEBUG tests/test_utils.py -k logs_its | grep -c "matplotlib.font_manager"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+1227
+```
+
+:::
+
+Only one line in that output comes from `pyap`:
+
+```bash
+uv run pytest -o log_cli=true -o log_cli_level=DEBUG tests/test_utils.py -k logs_its | grep "pyap\.utils"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+DEBUG    pyap.utils:utils.py:62 scatter_plot: x=critics_score, y=audience_score, color=mpaa_rating, alpha=0.5, size=2
+```
+
+:::
+
+A test that asserted on every captured record would break whenever matplotlib logged something new.
+
+### A `pyap_log` fixture
+
+`conftest.py` on `16.3_test-logger` wraps `caplog` in a fixture that handles both details. `pyap_log` sets the level and yields a small `PyapLog` object, which reads only the records from `pyap` and its child loggers. The file also gains `import logging` at the top:
+
+```{.python filename="tests/conftest.py"}
+class PyapLog:
+    """The `pyap` records that `caplog` captured (other loggers are left out).
+
+    `caplog` captures every logger. With `--log-level=DEBUG` that includes
+    matplotlib's font search, so the tests read only the `pyap` records.
+    """
+
+    def __init__(self, caplog: pytest.LogCaptureFixture) -> None:
+        self._caplog = caplog
+
+    @property
+    def records(self) -> list[logging.LogRecord]:
+        return [
+            r
+            for r in self._caplog.records
+            if r.name == "pyap" or r.name.startswith("pyap.")
+        ]
+
+    @property
+    def tuples(self) -> list[tuple[str, int, str]]:
+        """`(logger name, level number, message)` for each record."""
+        return [(r.name, r.levelno, r.getMessage()) for r in self.records]
+
+    def clear(self) -> None:
+        self._caplog.clear()
+
+
+@pytest.fixture
+def pyap_log(caplog: pytest.LogCaptureFixture):
+    """Capture the records of every `pyap` logger, from DEBUG up.
+
+    `caplog` collects records without any logging setup, so the test sees
+    what the code logs even though `import pyap` only adds a `NullHandler`.
+    """
+    with caplog.at_level(logging.DEBUG, logger="pyap"):
+        yield PyapLog(caplog)
+```
+
+`pyap_log` is a fixture that asks for a fixture, like `scatter_args` asks for `movies_small`. The `with` block stays open until the test ends, and then `caplog.at_level()` puts the old level back. The diagram below follows one record from `scatter_plot()` to the test:
+
+```{mermaid}
+%%| fig-cap: 'How pyap_log keeps only the pyap records'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Src(["<code>scatter_plot()</code><br/>calls <code>logger.debug()</code>"])
+    Lvl("<code>pyap</code> level is DEBUG<br/>set by <code>caplog.at_level()</code>")
+    Root("root logger<br/>the <code>caplog</code> handler")
+    Recs[/"<code>caplog.records</code><br/><code>pyap.*</code> and <code>matplotlib.*</code>"/]
+    Name{"name is <code>pyap</code> or<br/>starts with <code>pyap.</code>?"}
+    Keep("<code>pyap_log.records</code><br/><code>pyap_log.tuples</code>")
+    Drop("left out")
+
+    Src -->|"i. record created"| Lvl
+    Lvl -->|"ii. goes up the tree"| Root
+    Root -->|"iii. captured"| Recs
+    Recs -->|"iv. PyapLog reads"| Name
+    Name -->|"yes"| Keep
+    Name -->|"no"| Drop
+
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Lvl fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Root fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Recs fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Name fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Keep fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Drop fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+### Asserting on a record
+
+`test_scatter_plot_logs_its_arguments()` asks for `scatter_args` and `pyap_log`. It checks the logger name, the level, and the message, and then the arguments the log call passed:
+
+```{.python filename="tests/test_utils.py"}
+def test_scatter_plot_logs_its_arguments(scatter_args, pyap_log):
+    scatter_plot(**scatter_args)
+
+    assert pyap_log.tuples == [
+        (
+            "pyap.utils",
+            logging.DEBUG,
+            (
+                "scatter_plot: x=critics_score, y=audience_score, "
+                "color=mpaa_rating, alpha=0.5, size=2"
+            ),
+        )
+    ]
+    # the log call passes %s arguments, they are not formatted ahead of time
+    assert pyap_log.records[0].args == (
+        "critics_score",
+        "audience_score",
+        "mpaa_rating",
+        0.5,
+        2,
+    )
+```
+
+The last assertion checks how the message was built. `scatter_plot()` passes its values as `%s` arguments, so `logging` builds the message only when something reads it. An f-string would arrive as one finished string, and `record.args` would be empty.
+
+### When a log test fails
+
+A failing log test shows us what the code actually logged. To see this, I changed the expected message to `x=critics` and ran the test again. pytest shows the difference and then a `Captured log call` section with the records from the test:
+
+```bash
+uv run pytest tests/test_utils.py -k logs_its -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________________ test_scatter_plot_logs_its_arguments _____________________
+
+scatter_args = {'df':    critics_score  audience_score mpaa_rating
+0             10              20           G
+1             50     ...    70              65          PG, 'x_var': 'critics_score', 'y_var': 'audience_score', 'col_var': 'mpaa_rating', ...}
+pyap_log = <conftest.PyapLog object at 0x10c4a3f20>
+
+    def test_scatter_plot_logs_its_arguments(scatter_args, pyap_log):
+        scatter_plot(**scatter_args)
+
+>       assert pyap_log.tuples == [
+            (
+                "pyap.utils",
+                logging.DEBUG,
+                (
+                    "scatter_plot: x=critics, y=audience_score, "
+                    "color=mpaa_rating, alpha=0.5, size=2"
+                ),
+            )
+        ]
+E       AssertionError: assert [('pyap.utils...0.5, size=2')] == [('pyap.utils...0.5, size=2')]
+E
+E         At index 0 diff: ('pyap.utils', 10, 'scatter_plot: x=critics_score, y=audience_score, color=mpaa_rating, alpha=0.5, size=2') != ('pyap.utils', 10, 'scatter_plot: x=critics, y=audience_score, color=mpaa_rating, alpha=0.5, size=2')
+E         Use -v to get more diff
+
+tests/test_utils.py:95: AssertionError
+------------------------------ Captured log call -------------------------------
+DEBUG    pyap.utils:utils.py:62 scatter_plot: x=critics_score, y=audience_score, color=mpaa_rating, alpha=0.5, size=2
+=========================== short test summary info ============================
+FAILED tests/test_utils.py::test_scatter_plot_logs_its_arguments - AssertionE...
+1 failed, 19 deselected in 0.27s
+```
+
+:::
+
+The captured line holds the real message, `x=critics_score`. We can see what the code logged without rerunning anything, and that points straight at the typo in the test.
+
+### The cached loader
+
+`load_movies()` gave me a test that failed when it looked like it should pass. The two tests below check that loading the data logs one `INFO` record, and that a cached call logs nothing:
+
+```{.python filename="tests/test_datasets.py"}
+def test_load_movies_logs_the_rows_it_loaded(pyap_log):
+    load_movies.cache_clear()  # load_movies() is cached: only the first call logs
+    movies = load_movies()
+
+    assert len(pyap_log.records) == 1
+    record = pyap_log.records[0]
+    assert record.name == "pyap.datasets"
+    assert record.levelno == logging.INFO
+    assert f"Loaded {len(movies)} rows from" in record.getMessage()
+
+
+def test_load_movies_does_not_log_when_cached(pyap_log):
+    load_movies.cache_clear()
+    load_movies()
+    pyap_log.clear()
+
+    load_movies()
+
+    assert pyap_log.records == []
+```
+
+Without the `cache_clear()` line, the first test fails even when it runs alone:
+
+```bash
+uv run pytest tests/test_datasets.py::test_load_movies_logs_the_rows_it_loaded -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________ test_load_movies_logs_the_rows_it_loaded ___________________
+
+pyap_log = <conftest.PyapLog object at 0x10d7d95b0>
+
+    def test_load_movies_logs_the_rows_it_loaded(pyap_log):
+        movies = load_movies()
+
+>       assert len(pyap_log.records) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+E        +    where [] = <conftest.PyapLog object at 0x10d7d95b0>.records
+
+tests/test_datasets.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_datasets.py::test_load_movies_logs_the_rows_it_loaded - ass...
+1 failed in 0.13s
+```
+
+:::
+
+The test captured no records at all. The diagram below shows where the log line went:
+
+```{mermaid}
+%%| fig-cap: 'Why load_movies() logs nothing without cache_clear()'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Imp(["<code>conftest.py</code> imports <code>pyap</code><br/>before any test runs"])
+    Build("<code>pyap.app</code> runs<br/><code>app = create_app()</code>")
+    Load("<code>load_movies()</code> logs <code>Loaded 651 rows</code><br/>and fills the cache")
+    Start("the test starts<br/><code>pyap_log</code> begins capturing")
+    Clear{"<code>load_movies.cache_clear()</code><br/>called first?"}
+    Hit("cached frame returned<br/>no record, the test fails")
+    Miss("file read again<br/>one INFO record, the test passes")
+
+    Imp -->|"i. import"| Build
+    Build -->|"ii. builds the UI"| Load
+    Load -->|"iii. later"| Start
+    Start --> Clear
+    Clear -->|"no"| Hit
+    Clear -->|"yes"| Miss
+
+    style Imp fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Build fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Load fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Start fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Clear fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Hit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Miss fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+`import pyap` imports `pyap.app`, and `pyap.app` builds the app with `create_app()`, which calls `load_movies()`. So the data is in the cache before the test starts capturing. The call inside the test returns the cached frame without reading the file, and it logs nothing. `load_movies.cache_clear()` empties the cache, so the next call reads the file and logs again.
+
+### Testing `configure_logging()`
+
+`configure_logging()` changes global state. It adds handlers to the root logger and sets the `pyap` level, and the next test would inherit both. `tests/test_logs.py` defines a `restore_logging` fixture that undoes the changes after each test. It also uses two of pytest's own fixtures. `monkeypatch` sets `PYAP_LOG_LEVEL` for one test, and `tmp_path` gives a test an empty folder for its log file:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide tests/test_logs.py'
+"""Tests for `pyap.logs.configure_logging()` and the package's logging setup."""
+
+import logging
+
+import pytest
+
+import pyap
+from pyap.logs import configure_logging
+
+NAMES = {"pyap-console", "pyap-file"}
+
+
+@pytest.fixture
+def restore_logging():
+    """Undo what `configure_logging()` does to the root and `pyap` loggers."""
+    root = logging.getLogger()
+    level = logging.getLogger("pyap").level
+    yield
+    for handler in list(root.handlers):
+        if handler.get_name() in NAMES:
+            root.removeHandler(handler)
+            handler.close()
+    logging.getLogger("pyap").setLevel(level)
+    logging.captureWarnings(False)
+
+
+def test_import_pyap_adds_only_a_null_handler():
+    handlers = logging.getLogger("pyap").handlers
+    assert handlers
+    assert all(isinstance(h, logging.NullHandler) for h in handlers)
+    assert pyap.__name__ == "pyap"
+
+
+def test_configure_logging_sets_the_pyap_level(restore_logging):
+    configure_logging(level="warning")
+    assert logging.getLogger("pyap").level == logging.WARNING
+
+
+def test_configure_logging_reads_the_level_from_the_environment(
+    monkeypatch, restore_logging
+):
+    monkeypatch.setenv("PYAP_LOG_LEVEL", "DEBUG")
+    configure_logging()
+    assert logging.getLogger("pyap").level == logging.DEBUG
+
+
+def test_configure_logging_rejects_an_unknown_level(restore_logging):
+    with pytest.raises(ValueError, match="Unknown log level 'LOUD'"):
+        configure_logging(level="loud")
+
+
+def test_configure_logging_writes_records_to_the_file(tmp_path, restore_logging):
+    log_file = tmp_path / "_logs" / "app.log"
+
+    configure_logging(level="INFO", log_file=str(log_file))
+    logging.getLogger("pyap.demo").info("hello from the test")
+
+    text = log_file.read_text(encoding="utf-8")
+    assert "INFO     pyap.demo: hello from the test" in text
+```
+
+The first run of this file failed. My first draft of the error test expected `'loud'`, the level as I passed it:
+
+```bash
+uv run pytest tests/test_logs.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collected 5 items
+
+tests/test_logs.py ...F.                                                 [100%]
+
+=================================== FAILURES ===================================
+_______________ test_configure_logging_rejects_an_unknown_level ________________
+
+restore_logging = None
+
+    def test_configure_logging_rejects_an_unknown_level(restore_logging):
+>       with pytest.raises(ValueError, match="Unknown log level 'loud'"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: "Unknown log level 'loud'"
+E         Actual message: "Unknown log level 'LOUD' (try DEBUG, INFO, or WARNING)"
+
+tests/test_logs.py:48: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_logs.py::test_configure_logging_rejects_an_unknown_level - ...
+========================= 1 failed, 4 passed in 0.13s ==========================
+```
+
+:::
+
+`match=` is a regular expression that pytest searches for in the error message. `configure_logging()` upper cases the level before it builds the message, so the message says `'LOUD'`. The function was right and the test was wrong. With the expected text changed to `'LOUD'`, all five tests pass:
+
+```bash
+uv run pytest tests/test_logs.py -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 5 items
+
+tests/test_logs.py::test_import_pyap_adds_only_a_null_handler PASSED     [ 20%]
+tests/test_logs.py::test_configure_logging_sets_the_pyap_level PASSED    [ 40%]
+tests/test_logs.py::test_configure_logging_reads_the_level_from_the_environment PASSED [ 60%]
+tests/test_logs.py::test_configure_logging_rejects_an_unknown_level PASSED [ 80%]
+tests/test_logs.py::test_configure_logging_writes_records_to_the_file PASSED [100%]
+
+============================== 5 passed in 0.04s ===============================
+```
+
+:::
+
+### Watching logs live
+
+`caplog` keeps records for assertions, but sometimes I want to watch them while the tests run. pytest's live logs print each record under the test that wrote it. The `log_cli` setting turns them on, and `-o` sets it for one run without editing `pyproject.toml`:
+
+```bash
+uv run pytest -o log_cli=true -o log_cli_level=INFO tests/test_datasets.py -k logs_the_rows
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, shiny-1.8.0, anyio-4.15.1
+collected 5 items / 4 deselected / 1 selected
+
+tests/test_datasets.py::test_load_movies_logs_the_rows_it_loaded
+-------------------------------- live log call ---------------------------------
+INFO     pyap.datasets:datasets.py:116 Loaded 651 rows from /Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/data/movies.csv
+PASSED                                                                   [100%]
+
+======================= 1 passed, 4 deselected in 0.04s ========================
+```
+
+:::
+
+The full suite now has 34 tests, and it passes at the default level. It also passes with every logger capturing at `DEBUG`. That run shows the `pyap_log` filter holds up when matplotlib floods the capture:
+
+```bash
+uv run pytest --log-level=DEBUG -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+..................................                                       [100%]
+34 passed in 1.38s
+```
+
+:::
+
+## Snapshot tests
+
+Some output is easier to look at than to describe. An HTML string is a good example. We could write an assertion for each tag, or we could save the whole string once, read it, and compare every later run to it. That saved copy is a snapshot. `16.4_test-snapshots` adds a small HTML function to `pyap` and tests it with [`syrupy`](https://github.com/syrupy-project/syrupy), a pytest plugin for snapshot tests:
+
+```bash
+git checkout 16.4_test-snapshots
+uv sync
+```
+
+The branch added `syrupy` with `uv add --dev syrupy`, which puts it in the dev group next to `pytest`:
+
+```bash
+uv add --dev syrupy
+```
+
+```{.toml filename="pyproject.toml"}
+[dependency-groups]
+dev = [
+    "pdoc>=16.0.0",
+    "pytest>=9.2.0",
+    "syrupy>=7.0.4",
+]
+```
+
+### `text_logo()`
+
+`text_logo()` lives in `pyap/utils.py` with `scatter_plot()`. It returns the HTML for a small text logo, wrapped in a heading tag from `h1` to `h6`:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide text_logo()'
+def text_logo(size: str = "h3") -> str:
+    r"""Create a text logo as an HTML string.
+
+    The logo is a face between arrows, drawn with text characters and
+    wrapped in a heading tag (``h1`` to ``h6``). The function returns a
+    plain string, so it has no Shiny dependency; wrap it in `shiny.ui.HTML()`
+    to show it in an app.
+
+    Parameters
+    ----------
+    size : str, optional
+        The heading tag around the logo: ``"h1"``, ``"h2"``, ``"h3"``,
+        ``"h4"``, ``"h5"``, or ``"h6"``. The default is ``"h3"``.
+
+    Returns
+    -------
+    str
+        The HTML for the logo (one tag per line, ending in a newline).
+
+    Raises
+    ------
+    ValueError
+        If `size` is not one of ``"h1"`` to ``"h6"``.
+
+    Examples
+    --------
+    >>> from pyap.utils import text_logo
+    >>> print(text_logo())
+    <span>
+      <h3>
+        <code>√\/--‹(•_•)›--√\/</code>
+      </h3>
+    </span>
+    <BLANKLINE>
+    >>> print(text_logo("h1"))
+    <span>
+      <h1>
+        <code>√\/--‹(•_•)›--√\/</code>
+      </h1>
+    </span>
+    <BLANKLINE>
+    >>> text_logo("massive")
+    Traceback (most recent call last):
+        ...
+    ValueError: size must be one of h1, h2, h3, h4, h5, or h6, not 'massive'
+    """
+    sizes = ("h1", "h2", "h3", "h4", "h5", "h6")
+    if size not in sizes:
+        raise ValueError(
+            f"size must be one of {', '.join(sizes[:-1])}, or {sizes[-1]}, not {size!r}"
+        )
+    return (
+        "<span>\n"
+        f"  <{size}>\n"
+        "    <code>√\\/--‹(•_•)›--√\\/</code>\n"
+        f"  </{size}>\n"
+        "</span>\n"
+    )
+```
+
+Three details are worth pointing out:
+
+1. `text_logo()` returns a plain `str`. `utils.py` doesn't import Shiny, so an app wraps the result in `ui.HTML(text_logo())` to show it.
+2. The docstring is a raw string (`r"""`), because the logo holds backslashes. `<BLANKLINE>` stands for the empty last line in the doctest output.
+3. `text_logo` is in `__all__` in `__init__.py`, so `pyap.text_logo()` works after `import pyap`.
+
+The R version closes the heading with `<h3/>`, which is a typo. The Python version uses `</h3>`. The doctests run with the rest of the suite, and we can also run them on their own:
+
+```bash
+uv run pytest --doctest-modules src/pyap/utils.py -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 2 items
+
+src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [ 50%]
+src/pyap/utils.py::pyap.utils.text_logo PASSED                           [100%]
+
+============================== 2 passed in 1.54s ===============================
+```
+
+:::
+
+### Writing a snapshot test
+
+`syrupy` adds a fixture named `snapshot`. A test compares its output to the fixture with `==`, and `syrupy` reads and writes the file:
+
+```{.python filename="tests/test_text_logo.py"}
+"""Snapshot tests for `pyap.utils.text_logo()`.
+
+The first run of a snapshot test writes `tests/__snapshots__/test_text_logo.ambr`.
+Later runs compare the output to that file. Review a change with
+`uv run pytest`, and accept it with `uv run pytest --snapshot-update`.
+"""
+
+import pytest
+
+from pyap.utils import text_logo
+
+
+def test_text_logo_default_size(snapshot):
+    """Scenario: the user does not give a size, so the logo is an h3."""
+    assert text_logo() == snapshot
+
+
+def test_text_logo_h1(snapshot):
+    """Scenario: the user wants an h1 logo."""
+    assert text_logo("h1") == snapshot
+
+
+def test_text_logo_invalid_size():
+    """Scenario: the size is not a heading tag, so the user gets an error."""
+    with pytest.raises(ValueError, match="not 'massive'"):
+        text_logo("massive")
+```
+
+The third test doesn't need a snapshot. An error message is short enough to check with `pytest.raises(..., match=)`.
+
+### The first run
+
+The first time the tests run, there is no snapshot to compare against. `syrupy` fails each snapshot test and shows the output it received:
+
+```bash
+uv run pytest tests/test_text_logo.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collected 3 items
+
+tests/test_text_logo.py FF.                                              [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_text_logo_default_size __________________________
+
+snapshot = SnapshotAssertion(name='snapshot', num_executions=1)
+
+    def test_text_logo_default_size(snapshot):
+        """Scenario: the user does not give a size, so the logo is an h3."""
+>       assert text_logo() == snapshot
+E       AssertionError: assert [+ received] == [- snapshot]
+E         Snapshot 'test_text_logo_default_size' does not exist!
+E         + '''
+E         + <span>
+E         +   <h3>
+E         +     <code>√\/--‹(•_•)›--√\/</code>
+E         +   </h3>
+E         + </span>
+E         +
+E         + '''
+
+tests/test_text_logo.py:15: AssertionError
+______________________________ test_text_logo_h1 _______________________________
+
+snapshot = SnapshotAssertion(name='snapshot', num_executions=1)
+
+    def test_text_logo_h1(snapshot):
+        """Scenario: the user wants an h1 logo."""
+>       assert text_logo("h1") == snapshot
+E       AssertionError: assert [+ received] == [- snapshot]
+E         Snapshot 'test_text_logo_h1' does not exist!
+E         + '''
+E         + <span>
+E         +   <h1>
+E         +     <code>√\/--‹(•_•)›--√\/</code>
+E         +   </h1>
+E         + </span>
+E         +
+E         + '''
+
+tests/test_text_logo.py:20: AssertionError
+--------------------------- snapshot report summary ----------------------------
+2 snapshots failed.
+=========================== short test summary info ============================
+FAILED tests/test_text_logo.py::test_text_logo_default_size - AssertionError:...
+FAILED tests/test_text_logo.py::test_text_logo_h1 - AssertionError: assert [+...
+========================= 2 failed, 1 passed in 0.14s ==========================
+```
+
+:::
+
+This is one place `syrupy` differs from `testthat`. `expect_snapshot()` writes a new snapshot and warns, but `syrupy` writes nothing until we ask. Once we've read the output and it looks right, `--snapshot-update` writes the file:
+
+```bash
+uv run pytest tests/test_text_logo.py --snapshot-update
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collected 3 items
+
+tests/test_text_logo.py ...                                              [100%]
+
+--------------------------- snapshot report summary ----------------------------
+2 snapshots generated.
+============================== 3 passed in 0.03s ===============================
+```
+
+:::
+
+The snapshots go in a `__snapshots__/` folder next to the test file, in one `.ambr` file per test file:
+
+```bash
+ls -R tests/__snapshots__; cat tests/__snapshots__/test_text_logo.ambr
+```
+
+::: {style="font-style: italic;"}
+
+```default
+test_text_logo.ambr
+# serializer version: 1
+# name: test_text_logo_default_size
+  '''
+  <span>
+    <h3>
+      <code>√\/--‹(•_•)›--√\/</code>
+    </h3>
+  </span>
+
+  '''
+# ---
+# name: test_text_logo_h1
+  '''
+  <span>
+    <h1>
+      <code>√\/--‹(•_•)›--√\/</code>
+    </h1>
+  </span>
+
+  '''
+# ---
+```
+
+:::
+
+Each entry is named after its test, the value sits between the `'''` lines, and `# ---` ends the entry. The file is plain text, so we read it in a diff and commit it with the code. The next run compares against the file and passes:
+
+```bash
+uv run pytest tests/test_text_logo.py -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/mjfrigaard/projects/apps/Python/pyap/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collecting ... collected 3 items
+
+tests/test_text_logo.py::test_text_logo_default_size PASSED              [ 33%]
+tests/test_text_logo.py::test_text_logo_h1 PASSED                        [ 66%]
+tests/test_text_logo.py::test_text_logo_invalid_size PASSED              [100%]
+
+--------------------------- snapshot report summary ----------------------------
+2 snapshots passed.
+============================== 3 passed in 0.03s ===============================
+```
+
+:::
+
+The diagram below sums up what `syrupy` does on each run:
+
+```{mermaid}
+%%| fig-cap: 'What syrupy does on each run'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Run(["<code>uv run pytest</code>"])
+    Exists{"snapshot in<br/><code>__snapshots__/</code>?"}
+    Missing("test fails<br/><code>does not exist!</code>")
+    Match{"output matches<br/>the snapshot?"}
+    Pass("test passes<br/><code>snapshots passed</code>")
+    Diff("test fails<br/>a diff of snapshot and received")
+    Meant{"was the change<br/>intended?"}
+    Update("<code>uv run pytest --snapshot-update</code><br/>review and commit the <code>.ambr</code> file")
+    Fix("fix the code")
+
+    Run --> Exists
+    Exists -->|"no"| Missing
+    Missing --> Update
+    Exists -->|"yes"| Match
+    Match -->|"yes"| Pass
+    Match -->|"no"| Diff
+    Diff --> Meant
+    Meant -->|"yes"| Update
+    Meant -->|"no"| Fix
+
+    style Run fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Exists fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Match fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Meant fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Missing fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Diff fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Pass fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Update fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Fix fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+### When a snapshot fails
+
+A snapshot test earns its keep when the output changes. To see a failure, I changed the face in `text_logo()` to `(^_^)` and removed the indent before the heading tag. I left the snapshot alone:
+
+```bash
+uv run pytest tests/test_text_logo.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collected 3 items
+
+tests/test_text_logo.py FF.                                              [100%]
+
+=================================== FAILURES ===================================
+_________________________ test_text_logo_default_size __________________________
+
+snapshot = '''
+<span>
+  <h3>
+    <code>√\/--‹(•_•)›--√\/</code>
+  </h3>
+</span>
+
+'''
+
+    def test_text_logo_default_size(snapshot):
+        """Scenario: the user does not give a size, so the logo is an h3."""
+>       assert text_logo() == snapshot
+E       AssertionError: assert [+ received] == [- snapshot]
+E           '''
+E           <span>
+E         -   <h3>
+E         + <h3>
+E         -     <code>√\/--‹(•_•)›--√\/</code>
+E         +     <code>√\/--‹(^_^)›--√\/</code>
+E             </h3>
+E            ...
+E           '''
+
+tests/test_text_logo.py:15: AssertionError
+______________________________ test_text_logo_h1 _______________________________
+
+snapshot = '''
+<span>
+  <h1>
+    <code>√\/--‹(•_•)›--√\/</code>
+  </h1>
+</span>
+
+'''
+
+    def test_text_logo_h1(snapshot):
+        """Scenario: the user wants an h1 logo."""
+>       assert text_logo("h1") == snapshot
+E       AssertionError: assert [+ received] == [- snapshot]
+E           '''
+E           <span>
+E         -   <h1>
+E         + <h1>
+E         -     <code>√\/--‹(•_•)›--√\/</code>
+E         +     <code>√\/--‹(^_^)›--√\/</code>
+E             </h1>
+E            ...
+E           '''
+
+tests/test_text_logo.py:20: AssertionError
+--------------------------- snapshot report summary ----------------------------
+2 snapshots failed.
+=========================== short test summary info ============================
+FAILED tests/test_text_logo.py::test_text_logo_default_size - AssertionError:...
+FAILED tests/test_text_logo.py::test_text_logo_h1 - AssertionError: assert [+...
+========================= 2 failed, 1 passed in 0.17s ==========================
+```
+
+:::
+
+Lines that start with `-` come from the snapshot, and lines that start with `+` come from the code. Both changes show up: the heading lost its indent, and the face changed. `syrupy` replaces the matching lines at the end with `...`.
+
+If the change were a mistake, we'd fix the code. Here we meant it, so `--snapshot-update` rewrites the file:
+
+```bash
+uv run pytest tests/test_text_logo.py --snapshot-update
+```
+
+::: {style="font-style: italic;"}
+
+```default
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/mjfrigaard/projects/apps/Python/pyap
+configfile: pyproject.toml
+plugins: platformdirs-4.12.3, syrupy-7.0.4, shiny-1.8.0, anyio-4.15.1
+collected 3 items
+
+tests/test_text_logo.py ...                                              [100%]
+
+--------------------------- snapshot report summary ----------------------------
+2 snapshots updated.
+============================== 3 passed in 0.03s ===============================
+```
+
+:::
+
+I saved a copy of the `.ambr` file before the update, so `diff` can show what changed:
+
+```bash
+diff text_logo.ambr.bak tests/__snapshots__/test_text_logo.ambr
+```
+
+::: {style="font-style: italic;"}
+
+```default
+5,6c5,6
+<     <h3>
+<       <code>√\/--‹(•_•)›--√\/</code>
+---
+>   <h3>
+>       <code>√\/--‹(^_^)›--√\/</code>
+15,16c15,16
+<     <h1>
+<       <code>√\/--‹(•_•)›--√\/</code>
+---
+>   <h1>
+>       <code>√\/--‹(^_^)›--√\/</code>
+```
+
+:::
+
+Each entry has the same two edited lines. In a real project, `git diff` shows the same thing before we commit. I restored the code and the snapshot afterward, so `16.4_test-snapshots` keeps the original logo.
+
+````{python}
+#| label: co_box_snapshot_update
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Read the diff before you update',
+    contents=r'''
+`--snapshot-update` accepts every difference in the run, whether we meant it or not. Run the tests first, read each diff, and update only when every change is one you made on purpose. Then commit the `.ambr` file with the code that changed it.
+
+Snapshots also fail on changes that don't matter to a user, like the two spaces of indent above. Keep them for output that's hard to describe with a few assertions.
+''',
+    fold=True,
+)
+````
+
+### The full suite
+
+With `syrupy` installed, the suite has 38 tests, and the snapshot report prints at the end. The output below comes from `uv run pytest -v`. I've removed the header and the tests from earlier branches:
+
+::: {style="font-style: italic;"}
+
+```default
+tests/test_text_logo.py::test_text_logo_default_size PASSED              [ 28%]
+tests/test_text_logo.py::test_text_logo_h1 PASSED                        [ 31%]
+tests/test_text_logo.py::test_text_logo_invalid_size PASSED              [ 34%]
+src/pyap/utils.py::pyap.utils.text_logo PASSED                           [100%]
+
+--------------------------- snapshot report summary ----------------------------
+2 snapshots passed.
+============================== 38 passed in 1.31s ==============================
+```
+
+:::
+
+## Recap
+
+In this chapter we added four pytest tools to the `pyap` test suite:
+
+1. `tests/conftest.py` holds fixtures that any test can ask for by name, with no import: `movies`, `movies_small`, `scatter_args`, and the autouse `close_figures`. A fixture can ask for another fixture, and the code after `yield` runs after the test, pass or fail.
+2. `uv run pytest --fixtures` lists the fixtures with their docstrings. Override `addopts` with `-o` to list each one once.
+3. Test data lives in `tests/data/`, next to the script that makes it. The script is repeatable, and the fixture finds the file with `Path(__file__).parent`, so the tests pass from any folder.
+4. `@pytest.mark.parametrize` turns one test function into one test per value, which covers every dropdown variable with two functions.
+5. `caplog` captures log records with no logging setup. The `pyap_log` fixture lowers the `pyap` level to `DEBUG` and keeps only the `pyap` records, so matplotlib's records can't break the tests.
+6. `load_movies()` is cached and runs on import, so a test of its log message calls `load_movies.cache_clear()` first. `restore_logging`, `monkeypatch`, and `tmp_path` keep the `configure_logging()` tests from leaking into each other.
+7. `syrupy` compares output to a committed `.ambr` file. A missing snapshot fails the test, and a changed one fails with a diff. `uv run pytest --snapshot-update` writes or rewrites the file once we've read the diff.
+
+Every test so far calls a plain Python function. In the next chapter, [Testing Modules](test_modules.qmd), we'll test the module servers themselves with `shiny.testserver.test_server()`.
+
+For more depth on the topics in this chapter, see:
+
+* [How to use fixtures](https://docs.pytest.org/en/stable/how-to/fixtures.html): fixture scope, `yield` teardown, autouse fixtures, and `conftest.py`.
+* [Parametrizing tests](https://docs.pytest.org/en/stable/how-to/parametrize.html): `@pytest.mark.parametrize` and test ids.
+* [How to manage logging](https://docs.pytest.org/en/stable/how-to/logging.html): `caplog`, `at_level()`, and live logs.
+* [How to use temporary directories and files in tests](https://docs.pytest.org/en/stable/how-to/tmp_path.html): the `tmp_path` fixture.
+* [How to run doctests](https://docs.pytest.org/en/stable/how-to/doctest.html): `--doctest-modules` and doctest options.
+* [`syrupy`](https://github.com/syrupy-project/syrupy): the snapshot fixture, `--snapshot-update`, and the `.ambr` format.
