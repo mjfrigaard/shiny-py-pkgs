@@ -987,7 +987,7 @@ flowchart LR
 <section id="function-docstrings" class="level3" data-number="5.3.3">
 <h3 data-number="5.3.3" class="anchored" data-anchor-id="function-docstrings"><span class="header-section-number">5.3.3</span> Function docstrings</h3>
 <p>A NumPy style function docstring has a summary line, an extended description, and a series of sections. The summary line and description for <code>scatter_plot()</code> are below:</p>
-<div id="768a83fc" class="cell" data-execution_count="3">
+<div id="95650c28" class="cell" data-execution_count="3">
 <details open="" class="code-fold">
 <summary>show/hide summary and description</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1005,7 +1005,7 @@ flowchart LR
 <section id="parameters" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="parameters"><code>Parameters</code></h4>
 <p>Parameters need one entry per argument, written as <code>name : type</code> with the description indented below it. Optional arguments add <code>optional</code> after the type.</p>
-<div id="ed038868" class="cell" data-execution_count="4">
+<div id="12832083" class="cell" data-execution_count="4">
 <details open="" class="code-fold">
 <summary>show/hide Parameters section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1036,7 +1036,7 @@ flowchart LR
 <section id="returns" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="returns"><code>Returns</code></h4>
 <p>The <code>Returns</code> section should include the type of the returned object and a short description. <code>scatter_plot()</code> returns the figure rather than drawing it, which is what <code>@render.plot</code> expects.</p>
-<div id="f66eeb57" class="cell" data-execution_count="5">
+<div id="64abb660" class="cell" data-execution_count="5">
 <details open="" class="code-fold">
 <summary>show/hide Returns section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1052,7 +1052,7 @@ flowchart LR
 <section id="notes" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="notes"><code>Notes</code></h4>
 <p><code>Notes</code> can be any details that don’t belong to a single argument. The <code>tab10</code> limit is easy to miss until a column has more than ten categories.</p>
-<div id="1e13d4c3" class="cell" data-execution_count="6">
+<div id="c5803e29" class="cell" data-execution_count="6">
 <details open="" class="code-fold">
 <summary>show/hide Notes section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1068,7 +1068,7 @@ flowchart LR
 <section id="examples" class="level4 unnumbered">
 <h4 class="unnumbered anchored" data-anchor-id="examples"><code>Examples</code></h4>
 <p>Like <code>@examples</code> in <code>roxygen2</code>, the <code>Examples</code> section holds code a reader can paste into the console, written in the <code>&gt;&gt;&gt;</code> prompt format.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
-<div id="472b35d1" class="cell" data-execution_count="7">
+<div id="c93dfcbe" class="cell" data-execution_count="7">
 <details open="" class="code-fold">
 <summary>show/hide Examples section</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_plot(df, x_var, y_var, col_var, alpha_var, size_var, title<span class="op">=</span><span class="st">""</span>):</span>
@@ -1085,7 +1085,7 @@ flowchart LR
 </div>
 <p>I’ve written the descriptions from the reader’s side of the function. <code>col_var</code> doesn’t just say “column for color”; it also says what happens to missing values, because that’s the question someone debugging a sparse plot will have. This is the same advice I gave for <code>@param</code> in the R book: include the type and what the argument does.</p>
 <p>The full docstring for <code>scatter_plot()</code> is below:</p>
-<div id="52239e47" class="cell" data-execution_count="8">
+<div id="d549e4d7" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>show/hide full scatter_plot() docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># in src/pyap/utils.py</span></span>
@@ -1163,7 +1163,7 @@ flowchart LR
 <section id="module-docstrings" class="level3" data-number="5.3.4">
 <h3 data-number="5.3.4" class="anchored" data-anchor-id="module-docstrings"><span class="header-section-number">5.3.4</span> Module docstrings</h3>
 <p>A module docstring describes the file as a whole. It must be the first statement in the file, above the imports.</p>
-<div id="9a6c6054" class="cell" data-execution_count="10">
+<div id="4006ba57" class="cell" data-execution_count="10">
 <details open="" class="code-fold">
 <summary>show/hide scatter plot module docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Plotting utilities for the pyap movies app.</span></span>
@@ -1178,7 +1178,7 @@ flowchart LR
 </details>
 </div>
 <p><code>src/pyap/app.py</code> gets a module docstring too. The <code># Run with:</code> comment can stay on the first line, because comments aren’t statements; the docstring is still the first statement in the file:</p>
-<div id="670bcd09" class="cell" data-execution_count="11">
+<div id="7f56be82" class="cell" data-execution_count="11">
 <details open="" class="code-fold">
 <summary>show/hide app module docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Run with: uv run shiny run src/pyap/app.py</span></span>
@@ -1202,7 +1202,7 @@ flowchart LR
 <section id="server-docstring" class="level4" data-number="5.3.4.1">
 <h4 data-number="5.3.4.1" class="anchored" data-anchor-id="server-docstring"><span class="header-section-number">5.3.4.1</span> <code>server</code> docstring</h4>
 <p>The <code>server()</code> function also gets a short docstring. Shiny passes it three objects, so the <code>Parameters</code> section names their types. The modules read their own inputs and render their own outputs, so the description says how <code>server()</code> connects them instead of listing ids:</p>
-<div id="1ff5a49e" class="cell" data-execution_count="12">
+<div id="8935b515" class="cell" data-execution_count="12">
 <details open="" class="code-fold">
 <summary>show/hide server docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> server(<span class="bu">input</span>, output, session):</span>
@@ -1228,7 +1228,7 @@ flowchart LR
 <section id="shiny-module-docstrings" class="level4" data-number="5.3.4.2">
 <h4 data-number="5.3.4.2" class="anchored" data-anchor-id="shiny-module-docstrings"><span class="header-section-number">5.3.4.2</span> Shiny module docstrings</h4>
 <p>The Shiny modules get the same treatment. Each file gets a module docstring, and each UI and server function gets a NumPy style docstring. We document each function as we wrote it, not as it’s called. <code>@module.server</code> adds an <code>id</code> argument when we call <code>var_input_server("vars")</code>, but the function we defined takes <code>input</code>, <code>output</code>, and <code>session</code>, so those are the parameters in its docstring:</p>
-<div id="f47cc4e2" class="cell" data-execution_count="13">
+<div id="995c016e" class="cell" data-execution_count="13">
 <details open="" class="code-fold">
 <summary>show/hide var_input_server() docstring</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>

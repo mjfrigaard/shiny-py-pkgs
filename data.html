@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,35 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#why-the-working-directory-broke" id="toc-why-the-working-directory-broke" class="nav-link active" data-scroll-target="#why-the-working-directory-broke"><span class="header-section-number">7.1</span> Why the working directory broke</a></li>
+  <li><a href="#package-data" id="toc-package-data" class="nav-link" data-scroll-target="#package-data"><span class="header-section-number">7.2</span> Package data</a></li>
+  <li><a href="#preparing-data-in-data-raw" id="toc-preparing-data-in-data-raw" class="nav-link" data-scroll-target="#preparing-data-in-data-raw"><span class="header-section-number">7.3</span> Preparing data in <code>data-raw/</code></a>
+  <ul>
+  <li><a href="#why-copy-byte-for-byte" id="toc-why-copy-byte-for-byte" class="nav-link" data-scroll-target="#why-copy-byte-for-byte"><span class="header-section-number">7.3.1</span> Why copy byte for byte?</a></li>
+  </ul></li>
+  <li><a href="#reading-data-with-importlib.resources" id="toc-reading-data-with-importlib.resources" class="nav-link" data-scroll-target="#reading-data-with-importlib.resources"><span class="header-section-number">7.4</span> Reading data with <code>importlib.resources</code></a>
+  <ul>
+  <li><a href="#where-files-looks" id="toc-where-files-looks" class="nav-link" data-scroll-target="#where-files-looks"><span class="header-section-number">7.4.1</span> Where <code>files()</code> looks</a></li>
+  <li><a href="#caching-with-cache" id="toc-caching-with-cache" class="nav-link" data-scroll-target="#caching-with-cache"><span class="header-section-number">7.4.2</span> Caching with <code>@cache</code></a></li>
+  </ul></li>
+  <li><a href="#documenting-the-dataset" id="toc-documenting-the-dataset" class="nav-link" data-scroll-target="#documenting-the-dataset"><span class="header-section-number">7.5</span> Documenting the dataset</a></li>
+  <li><a href="#using-load_movies" id="toc-using-load_movies" class="nav-link" data-scroll-target="#using-load_movies"><span class="header-section-number">7.6</span> Using <code>load_movies()</code></a>
+  <ul>
+  <li><a href="#exporting-load_movies" id="toc-exporting-load_movies" class="nav-link" data-scroll-target="#exporting-load_movies"><span class="header-section-number">7.6.1</span> Exporting <code>load_movies()</code></a></li>
+  </ul></li>
+  <li><a href="#confirming-the-data-ships" id="toc-confirming-the-data-ships" class="nav-link" data-scroll-target="#confirming-the-data-ships"><span class="header-section-number">7.7</span> Confirming the data ships</a>
+  <ul>
+  <li><a href="#installing-the-wheel" id="toc-installing-the-wheel" class="nav-link" data-scroll-target="#installing-the-wheel"><span class="header-section-number">7.7.1</span> Installing the wheel</a></li>
+  </ul></li>
+  <li><a href="#doctests-and-the-working-directory" id="toc-doctests-and-the-working-directory" class="nav-link" data-scroll-target="#doctests-and-the-working-directory"><span class="header-section-number">7.8</span> Doctests and the working directory</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">7.9</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +726,819 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers how to bundle data files (CSV, JSON, Parquet, etc.) inside a Python package so they are accessible regardless of where the package is installed, using <code>importlib.resources</code>.</p>
+<p>In the <a href="./dependencies.html">Dependencies</a> chapter, <code>pyap</code> got a public API in <code>__init__.py</code> and a clean set of declared packages. One problem stayed open: <code>src/pyap/app.py</code> reads <code>movies.csv</code> from whatever folder Python was started in. In this chapter we’ll move the data into the package, read it with <code>importlib.resources</code>, and confirm the file travels with <code>pyap</code> wherever it’s installed.</p>
+<div id="co_box_comparison_to_r_data" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R package data</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/data.html">Data</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know data in an R package lives in three folders:</p>
+<ul>
+<li><code>data/</code> holds <code>.rda</code> files written by <code>usethis::use_data()</code>. With <code>LazyData: true</code> in <code>DESCRIPTION</code>, each object loads the first time it’s used (<code>sap::movies</code>).</li>
+<li><code>data-raw/</code> holds the scripts (and raw files) that build the objects in <code>data/</code>, and it’s left out of the built package.</li>
+<li><code>inst/extdata/</code> holds files in other formats, found after installation with <code>system.file()</code>.</li>
+</ul>
+<p>Python has no <code>.rda</code> format and no <code>LazyData</code>. A dataset is just a file inside the package plus a function that reads it. <code>src/pyap/data/</code> does the job of both <code>data/</code> and <code>inst/extdata/</code>, <code>importlib.resources.files()</code> takes the place of <code>system.file()</code>, and the loader’s docstring takes the place of <code>R/data.R</code>. <code>data-raw/</code> keeps the same name and the same job.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>This chapter uses one branch. <code>07_data</code> builds on <code>06.2_imports</code>, and the next chapter’s branch (<code>08_launch</code>) builds on <code>07_data</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart LR
+    B62("&lt;strong&gt;06.2_imports&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;deptry&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;uv remove&lt;/code&gt;")
+    B7("&lt;strong&gt;07_data&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;src/pyap/data/&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;load_movies()&lt;/code&gt;")
+    B8("&lt;strong&gt;08_launch&lt;/strong&gt;&lt;br/&gt;next chapter")
+
+    B62 --&gt; B7 --&gt; B8
+
+    style B62 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B7 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B8 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Check out the <code>07_data</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 07_data</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="why-the-working-directory-broke" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="why-the-working-directory-broke"><span class="header-section-number">7.1</span> Why the working directory broke</h2>
+<p>Every chapter so far has started the app from the project root, so the problem has stayed hidden. On <code>06.2_imports</code>, <code>src/pyap/app.py</code> reads the data with a relative path when the module is imported:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> pd.read_csv(<span class="st">"movies.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>pd.read_csv()</code> resolves <code>"movies.csv"</code> against the working directory, not against the file that holds the code. If we import <code>pyap.app</code> from any other folder, the import fails:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--project</span> pyap python <span class="at">-c</span> <span class="st">"import pyap.app"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>  File ".../pyap/.venv/lib/python3.12/site-packages/pandas/io/common.py", line 930, in get_handle</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    handle = open(</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>             ^^^^^</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>FileNotFoundError: [Errno 2] No such file or directory: 'movies.csv'</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The same error waits for anyone who installs <code>pyap</code> and imports the app. Their working directory won’t hold a <code>movies.csv</code>, and <code>movies.csv</code> at our project root never makes it into the package anyway. The diagram below compares the two ways of finding the file:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    subgraph Old["&lt;strong&gt;06.2_imports&lt;/strong&gt;"]
+        O1("&lt;code&gt;pd.read_csv('movies.csv')&lt;/code&gt;")
+        O2{"Is &lt;code&gt;movies.csv&lt;/code&gt; in the&lt;br/&gt;working directory?"}
+        O3(["Data frame"])
+        O4(["&lt;code&gt;FileNotFoundError&lt;/code&gt;"])
+        O1 --&gt; O2
+        O2 --&gt;|"yes"| O3
+        O2 --&gt;|"no"| O4
+    end
+    subgraph New["&lt;strong&gt;07_data&lt;/strong&gt;"]
+        N1("&lt;code&gt;files('pyap') / 'data' / 'movies.csv'&lt;/code&gt;")
+        N2("Python finds the folder&lt;br/&gt;where &lt;code&gt;pyap&lt;/code&gt; is installed")
+        N3(["Data frame"])
+        N1 --&gt; N2 --&gt; N3
+    end
+
+    style Old fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style New fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style N1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style N2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Reading from the working directory vs.&nbsp;reading from the package</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The fix has two parts. First, the file moves inside <code>src/pyap/</code>, so it gets installed with the code. Second, the code asks Python where <code>pyap</code> lives instead of trusting the working directory.</p>
+</section>
+<section id="package-data" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="package-data"><span class="header-section-number">7.2</span> Package data</h2>
+<p>Package data is any file that isn’t Python code but sits inside the package folder. On <code>07_data</code>, the cleaned movies data lives in <code>src/pyap/data/</code>. The raw file and the script that prepares it live in a new <code>data-raw/</code> folder at the project root:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>.</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>├── .gitignore</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>├── .python-version</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>├── data-raw</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>│   ├── movies_raw.csv</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>│   └── movies.py</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>├── pyproject.toml</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>├── README.md</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>├── src</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>│   └── pyap</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>│       ├── __init__.py</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>│       ├── app.py</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>│       ├── data</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>│       │   └── movies.csv</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>│       ├── datasets.py</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>│       ├── mod_scatter_display.py</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>│       ├── mod_var_input.py</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>│       └── utils.py</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>└── uv.lock</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The root <code>movies.csv</code> was moved with <code>git mv</code>, so <code>git</code> keeps its history under the new name:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> mv movies.csv data-raw/movies_raw.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each folder has one job. The table below lists where data files can go in an app-package and whether they reach users:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Location</th>
+<th>Holds</th>
+<th>In the wheel?</th>
+<th>Read with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>src/pyap/data/</code></td>
+<td>Clean, small datasets the app needs</td>
+<td>Yes</td>
+<td><code>importlib.resources.files()</code></td>
+</tr>
+<tr class="even">
+<td><code>data-raw/</code></td>
+<td>Raw inputs and the scripts that clean them</td>
+<td>No</td>
+<td>The scripts only</td>
+</tr>
+<tr class="odd">
+<td>Outside the package</td>
+<td>Large, private, or user supplied data</td>
+<td>No</td>
+<td>A path the caller passes in</td>
+</tr>
+</tbody>
+</table>
+<p><code>movies.csv</code> is about 220 KB and the app can’t start without it, so it belongs in <code>src/pyap/data/</code>. I’ve found a few megabytes is a sensible ceiling for package data. Anything bigger (or anything licensed or private) should stay outside the package and be read from a path the user supplies.</p>
+</section>
+<section id="preparing-data-in-data-raw" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="preparing-data-in-data-raw"><span class="header-section-number">7.3</span> Preparing data in <code>data-raw/</code></h2>
+<p>The <code>data-raw/</code> folder holds the recipe for the shipped data. In R, <code>usethis::use_data_raw()</code> creates it; in Python we create it by hand. The script below checks the raw file and writes the copy that ships with <code>pyap</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>data-raw/movies.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="data-raw/movies.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Prepare the movies dataset shipped in src/pyap/data/.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">Checks the raw file for the expected shape and columns, then writes it to</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">the package. Run from the project root with</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">``uv run python data-raw/movies.py``.</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shutil</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>RAW <span class="op">=</span> Path(<span class="st">"data-raw/movies_raw.csv"</span>)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>OUT <span class="op">=</span> Path(<span class="st">"src/pyap/data/movies.csv"</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>EXPECTED_ROWS <span class="op">=</span> <span class="dv">651</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>EXPECTED_COLUMNS <span class="op">=</span> <span class="dv">34</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>REQUIRED <span class="op">=</span> [</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"title"</span>,</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"title_type"</span>,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"genre"</span>,</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">"runtime"</span>,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"mpaa_rating"</span>,</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"imdb_rating"</span>,</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"imdb_num_votes"</span>,</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"critics_rating"</span>,</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"critics_score"</span>,</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"audience_rating"</span>,</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"audience_score"</span>,</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> pd.read_csv(RAW)</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>missing <span class="op">=</span> [col <span class="cf">for</span> col <span class="kw">in</span> REQUIRED <span class="cf">if</span> col <span class="kw">not</span> <span class="kw">in</span> movies.columns]</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> missing:</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"columns missing from </span><span class="sc">{</span>RAW<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>missing<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> movies.shape <span class="op">!=</span> (EXPECTED_ROWS, EXPECTED_COLUMNS):</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>    expected <span class="op">=</span> (EXPECTED_ROWS, EXPECTED_COLUMNS)</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"expected shape </span><span class="sc">{</span>expected<span class="sc">}</span><span class="ss">, got </span><span class="sc">{</span>movies<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="co"># The raw file is already tidy, so copy it byte for byte (rewriting it</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="co"># with pandas changes how some numbers are formatted).</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>OUT.parent.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>shutil.copyfile(RAW, OUT)</span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"wrote </span><span class="sc">{</span>OUT<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>movies<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> rows, </span><span class="sc">{</span>movies<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columns)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The relative paths are fine here. <code>data-raw/movies.py</code> isn’t package code; it only ever runs from the project root, and it never reaches users. We run it with <code>uv run</code> so it uses the project’s <code>pandas</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python data-raw/movies.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>wrote src/pyap/data/movies.csv (651 rows, 34 columns)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="why-copy-byte-for-byte" class="level3" data-number="7.3.1">
+<h3 data-number="7.3.1" class="anchored" data-anchor-id="why-copy-byte-for-byte"><span class="header-section-number">7.3.1</span> Why copy byte for byte?</h3>
+<p>The script reads the file with <code>pandas</code> to check it, but it writes the output with <code>shutil.copyfile()</code>. The <code>movies</code> data are already tidy, so there’s nothing to change. Writing them back out with <code>movies.to_csv()</code> would still change the file. The code below compares the first 14 fields of the first row in the raw file with the same row after a round trip through <code>pandas</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> io</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> <span class="st">"data-raw/movies_raw.csv"</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> pd.read_csv(raw)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>buf <span class="op">=</span> io.StringIO()</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>movies.to_csv(buf, index<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">","</span>.join(<span class="bu">open</span>(raw).readlines()[<span class="dv">1</span>].split(<span class="st">","</span>)[:<span class="dv">14</span>]))</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">","</span>.join(buf.getvalue().splitlines()[<span class="dv">1</span>].split(<span class="st">","</span>)[:<span class="dv">14</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Filly Brown,Feature Film,Drama,80,R,Indomina Media Inc.,2013-04-19T04:00:00Z,2013,4,19,2013-07-30T04:00:00Z,2013,7,30</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>Filly Brown,Feature Film,Drama,80.0,R,Indomina Media Inc.,2013-04-19T04:00:00Z,2013,4,19,2013-07-30T04:00:00Z,2013.0,7.0,30.0</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>runtime</code> and the three <code>dvd_rel_*</code> columns have missing values, so <code>pandas</code> stores them as floats. On the way back out, <code>80</code> becomes <code>80.0</code> and <code>2013</code> becomes <code>2013.0</code>. The copy keeps the shipped file identical to the raw one, which makes any future change in <code>data-raw/movies.py</code> easy to spot in a <code>git diff</code>. If the data ever need cleaning, the script is the place to do it, and the output can be written with <code>pandas</code> then.</p>
+<div id="co_box_data_raw_twice" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">The CSV is stored twice</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>data-raw/movies_raw.csv</code> and <code>src/pyap/data/movies.csv</code> hold the same bytes, so the repository stores the data twice. The R book does the same thing: the raw <code>.csv</code> stays in <code>data-raw/</code> next to the script, and the <code>.rda</code> in <code>data/</code> is the output. For a 220 KB file the duplicate costs nothing, and it keeps the script runnable from a fresh clone.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="reading-data-with-importlib.resources" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="reading-data-with-importlib.resources"><span class="header-section-number">7.4</span> Reading data with <code>importlib.resources</code></h2>
+<p><code>importlib.resources</code> is the standard library module for reading files that live inside a package. <code>files("pyap")</code> returns the folder <code>pyap</code> was imported from, and the <code>/</code> operator joins the rest of the path. The <code>07_data</code> branch puts the reader in a new module, <code>src/pyap/datasets.py</code> (the docstring is shortened here; the full version is in the next section):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/datasets.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="src/pyap/datasets.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Datasets shipped with pyap."""</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> functools <span class="im">import</span> cache</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> importlib.resources <span class="im">import</span> files</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="va">__all__</span> <span class="op">=</span> [<span class="st">"load_movies"</span>]</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="at">@cache</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_movies() <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Load the movies dataset shipped with the package.</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="co">    ...</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> files(<span class="st">"pyap"</span>) <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"movies.csv"</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> path.<span class="bu">open</span>(<span class="st">"rb"</span>) <span class="im">as</span> f:</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pd.read_csv(f)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The module is called <code>datasets.py</code>, not <code>data.py</code>. A <code>data.py</code> module next to a <code>data/</code> folder makes <code>pyap.data</code> mean two things, and Python imports the module, so the folder name only confuses readers.</p>
+<p><code>files()</code> returns a <code>Traversable</code> object rather than a plain string path. We open it with <code>.open("rb")</code> and hand the open file to <code>pd.read_csv()</code>. That works even when the package isn’t unpacked into ordinary folders (a zipped install, for example). If a library insists on a real file path, <code>importlib.resources.as_file()</code> provides one.</p>
+<section id="where-files-looks" class="level3" data-number="7.4.1">
+<h3 data-number="7.4.1" class="anchored" data-anchor-id="where-files-looks"><span class="header-section-number">7.4.1</span> Where <code>files()</code> looks</h3>
+<p>The path <code>files()</code> returns depends on how <code>pyap</code> was installed. <code>uv sync</code> installs the project in editable mode, so <code>pyap</code> is imported straight from <code>src/pyap/</code>. An install from a wheel copies <code>pyap</code> into the environment’s <code>site-packages/</code> folder, and <code>files()</code> follows it there:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    Start1(["&lt;code&gt;files('pyap') / 'data' / 'movies.csv'&lt;/code&gt;"])
+    Spec("Python looks up where&lt;br/&gt;the &lt;code&gt;pyap&lt;/code&gt; package was imported from")
+    How{"How was&lt;br/&gt;&lt;code&gt;pyap&lt;/code&gt; installed?"}
+    subgraph Edit["&lt;strong&gt;Editable&lt;/strong&gt;"]
+        E1("&lt;code&gt;uv sync&lt;/code&gt;")
+        E2[("&lt;code&gt;src/pyap/data/movies.csv&lt;/code&gt;")]
+        E1 --&gt; E2
+    end
+    subgraph Wheel["&lt;strong&gt;Wheel&lt;/strong&gt;"]
+        W1("&lt;code&gt;uv pip install pyap-0.1.0-py3-none-any.whl&lt;/code&gt;")
+        W2[("&lt;code&gt;site-packages/pyap/data/movies.csv&lt;/code&gt;")]
+        W1 --&gt; W2
+    end
+
+    Start1 --&gt; Spec --&gt; How
+    How --&gt;|"development"| Edit
+    How --&gt;|"users"| Wheel
+
+    style Edit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Wheel fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Start1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style E2 fill:#4CBB9D,color:#FFFFFF
+    style W2 fill:#4CBB9D,color:#FFFFFF
+</pre>
+</div>
+<p></p><figcaption> How files() finds movies.csv</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>We can confirm the editable case by printing the path from the project’s environment (the start of the path is trimmed):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"from importlib.resources import files; print(files('pyap') / 'data' / 'movies.csv')"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>.../pyap/src/pyap/data/movies.csv</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The editable install is convenient, but it reads from <code>src/</code>, so it hides files that never make it into the wheel. We’ll check the wheel case in <a href="#confirming-the-data-ships">Confirming the data ships</a>.</p>
+</section>
+<section id="caching-with-cache" class="level3" data-number="7.4.2">
+<h3 data-number="7.4.2" class="anchored" data-anchor-id="caching-with-cache"><span class="header-section-number">7.4.2</span> Caching with <code>@cache</code></h3>
+<p><code>load_movies()</code> is wrapped in <code>functools.cache</code>. The first call reads the CSV; every later call in the same Python process returns the stored data frame without touching the file:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    C1(["&lt;code&gt;load_movies()&lt;/code&gt;"])
+    Hit{"Already in&lt;br/&gt;the cache?"}
+    Read("i. open &lt;code&gt;movies.csv&lt;/code&gt;&lt;br/&gt;with &lt;code&gt;files()&lt;/code&gt;")
+    Parse("ii. &lt;code&gt;pd.read_csv()&lt;/code&gt;")
+    Store[("iii. store the&lt;br/&gt;data frame")]
+    Same(["the same data frame object"])
+
+    C1 --&gt; Hit
+    Hit --&gt;|"no (first call)"| Read --&gt; Parse --&gt; Store --&gt; Same
+    Hit --&gt;|"yes"| Same
+
+    style C1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Store fill:#4CBB9D,color:#FFFFFF
+</pre>
+</div>
+<p></p><figcaption> How the cache decorator handles calls to load_movies()</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Calling it twice and printing the cache statistics shows one miss (the read) and one hit:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="st">from pyap import load_movies</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="st">a = load_movies(); b = load_movies(); print(a is b); print(load_movies.cache_info())"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>True</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>CacheInfo(hits=1, misses=1, maxsize=None, currsize=1)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>a is b</code> is <code>True</code>: both names point to the same object. That’s what makes the cache cheap, and it’s also the catch.</p>
+<div id="co_box_cache_copy" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">Copy before changing the cached data</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Every caller of <code>load_movies()</code> shares one data frame. If one piece of code changes it in place (adding a column, dropping rows with <code>inplace=True</code>), every other caller sees the change for the rest of the process. In a Shiny app, that includes every user session. Make a copy first:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> load_movies().copy()</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>movies[<span class="st">"score_diff"</span>] <span class="op">=</span> movies[<span class="st">"audience_score"</span>] <span class="op">-</span> movies[<span class="st">"critics_score"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Data that depends on a session (a filtered view, an upload) belongs in reactive state, not in a module level cache.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="documenting-the-dataset" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="documenting-the-dataset"><span class="header-section-number">7.5</span> Documenting the dataset</h2>
+<p>In R, <code>sap</code> documents <code>movies</code> in <code>R/data.R</code> with a roxygen2 block: a title, a description, a <code>@details</code> section, and a <code>@format</code> section that lists every column. A Python package has no dataset object to attach that block to, so we document the data on the function that loads it. The NumPy docstring sections line up with the roxygen2 tags:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>roxygen2 (<code>R/data.R</code>)</th>
+<th>NumPy docstring (<code>load_movies()</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Title and description</td>
+<td>Summary line and extended summary</td>
+</tr>
+<tr class="even">
+<td><code>@format</code> with <code>\describe{\item{}{}}</code></td>
+<td><code>Returns</code>, one entry per column</td>
+</tr>
+<tr class="odd">
+<td><code>@details</code> (or <code>@source</code>)</td>
+<td><code>Notes</code></td>
+</tr>
+<tr class="even">
+<td><code>@examples</code></td>
+<td><code>Examples</code> (run as doctests)</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>Returns</code> section gives the shape and then lists each column with its type and meaning, the same information R’s <code>@format</code> carries. The <code>Notes</code> section credits the course the data come from and names the script that built the file. The full docstring is below:</p>
+<div id="58dfc4a5" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>show/hide load_movies() docstring</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="at">@cache</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load_movies() <span class="op">-&gt;</span> pd.DataFrame:</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Load the movies dataset shipped with the package.</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">    The file is found with `importlib.resources`, so this works from any</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="co">    working directory. The result is cached: every call returns the same</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="co">    object, so use ``.copy()`` before changing it in place.</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="co">    -------</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="co">    pandas.DataFrame</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="co">        One row per movie (651 rows) with 34 columns:</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="co">        title : str</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="co">            Movie title.</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="co">        title_type : str</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="co">            ``Documentary``, ``Feature Film``, or ``TV Movie``.</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="co">        genre : str</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="co">            Movie genre (``Action &amp; Adventure``, ``Animation``, ...).</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="co">        runtime : float</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="co">            Movie length in minutes.</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="co">        mpaa_rating : str</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="co">            ``G``, ``NC-17``, ``PG``, ``PG-13``, ``R``, or ``Unrated``.</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="co">        studio : str</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the studio.</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="co">        thtr_rel_date : str</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="co">            Theater release date (ISO 8601 text).</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a><span class="co">        thtr_rel_year : int</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="co">            Theater release year.</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a><span class="co">        thtr_rel_month : int</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="co">            Theater release month.</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a><span class="co">        thtr_rel_day : int</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="co">            Theater release day.</span></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a><span class="co">        dvd_rel_date : str</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a><span class="co">            DVD release date (ISO 8601 text).</span></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a><span class="co">        dvd_rel_year : float</span></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a><span class="co">            DVD release year.</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a><span class="co">        dvd_rel_month : float</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a><span class="co">            DVD release month.</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a><span class="co">        dvd_rel_day : float</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a><span class="co">            DVD release day.</span></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a><span class="co">        imdb_rating : float</span></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a><span class="co">            Internet Movie Database rating.</span></span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a><span class="co">        imdb_num_votes : int</span></span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a><span class="co">            Internet Movie Database number of votes.</span></span>
+<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a><span class="co">        critics_rating : str</span></span>
+<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a><span class="co">            Rotten Tomatoes rating: ``Certified Fresh``, ``Fresh``, or</span></span>
+<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a><span class="co">            ``Rotten``.</span></span>
+<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a><span class="co">        critics_score : int</span></span>
+<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a><span class="co">            Rotten Tomatoes critics score, 0 to 100.</span></span>
+<span id="cb18-51"><a href="#cb18-51" aria-hidden="true" tabindex="-1"></a><span class="co">        audience_rating : str</span></span>
+<span id="cb18-52"><a href="#cb18-52" aria-hidden="true" tabindex="-1"></a><span class="co">            Audience rating: ``Spilled`` or ``Upright``.</span></span>
+<span id="cb18-53"><a href="#cb18-53" aria-hidden="true" tabindex="-1"></a><span class="co">        audience_score : int</span></span>
+<span id="cb18-54"><a href="#cb18-54" aria-hidden="true" tabindex="-1"></a><span class="co">            Rotten Tomatoes audience score, 0 to 100.</span></span>
+<span id="cb18-55"><a href="#cb18-55" aria-hidden="true" tabindex="-1"></a><span class="co">        best_pic_nom : str</span></span>
+<span id="cb18-56"><a href="#cb18-56" aria-hidden="true" tabindex="-1"></a><span class="co">            Best picture nomination (``no`` or ``yes``).</span></span>
+<span id="cb18-57"><a href="#cb18-57" aria-hidden="true" tabindex="-1"></a><span class="co">        best_pic_win : str</span></span>
+<span id="cb18-58"><a href="#cb18-58" aria-hidden="true" tabindex="-1"></a><span class="co">            Best picture win (``no`` or ``yes``).</span></span>
+<span id="cb18-59"><a href="#cb18-59" aria-hidden="true" tabindex="-1"></a><span class="co">        best_actor_win : str</span></span>
+<span id="cb18-60"><a href="#cb18-60" aria-hidden="true" tabindex="-1"></a><span class="co">            Best actor win (``no`` or ``yes``).</span></span>
+<span id="cb18-61"><a href="#cb18-61" aria-hidden="true" tabindex="-1"></a><span class="co">        best_actress_win : str</span></span>
+<span id="cb18-62"><a href="#cb18-62" aria-hidden="true" tabindex="-1"></a><span class="co">            Best actress win (``no`` or ``yes``).</span></span>
+<span id="cb18-63"><a href="#cb18-63" aria-hidden="true" tabindex="-1"></a><span class="co">        best_dir_win : str</span></span>
+<span id="cb18-64"><a href="#cb18-64" aria-hidden="true" tabindex="-1"></a><span class="co">            Best director win (``no`` or ``yes``).</span></span>
+<span id="cb18-65"><a href="#cb18-65" aria-hidden="true" tabindex="-1"></a><span class="co">        top200_box : str</span></span>
+<span id="cb18-66"><a href="#cb18-66" aria-hidden="true" tabindex="-1"></a><span class="co">            In the top 200 box office (``no`` or ``yes``).</span></span>
+<span id="cb18-67"><a href="#cb18-67" aria-hidden="true" tabindex="-1"></a><span class="co">        director : str</span></span>
+<span id="cb18-68"><a href="#cb18-68" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the director.</span></span>
+<span id="cb18-69"><a href="#cb18-69" aria-hidden="true" tabindex="-1"></a><span class="co">        actor1 : str</span></span>
+<span id="cb18-70"><a href="#cb18-70" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the leading actor.</span></span>
+<span id="cb18-71"><a href="#cb18-71" aria-hidden="true" tabindex="-1"></a><span class="co">        actor2 : str</span></span>
+<span id="cb18-72"><a href="#cb18-72" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the supporting actor.</span></span>
+<span id="cb18-73"><a href="#cb18-73" aria-hidden="true" tabindex="-1"></a><span class="co">        actor3 : str</span></span>
+<span id="cb18-74"><a href="#cb18-74" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the third actor.</span></span>
+<span id="cb18-75"><a href="#cb18-75" aria-hidden="true" tabindex="-1"></a><span class="co">        actor4 : str</span></span>
+<span id="cb18-76"><a href="#cb18-76" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the fourth actor.</span></span>
+<span id="cb18-77"><a href="#cb18-77" aria-hidden="true" tabindex="-1"></a><span class="co">        actor5 : str</span></span>
+<span id="cb18-78"><a href="#cb18-78" aria-hidden="true" tabindex="-1"></a><span class="co">            Name of the fifth actor.</span></span>
+<span id="cb18-79"><a href="#cb18-79" aria-hidden="true" tabindex="-1"></a><span class="co">        imdb_url : str</span></span>
+<span id="cb18-80"><a href="#cb18-80" aria-hidden="true" tabindex="-1"></a><span class="co">            Internet Movie Database URL.</span></span>
+<span id="cb18-81"><a href="#cb18-81" aria-hidden="true" tabindex="-1"></a><span class="co">        rt_url : str</span></span>
+<span id="cb18-82"><a href="#cb18-82" aria-hidden="true" tabindex="-1"></a><span class="co">            Rotten Tomatoes URL.</span></span>
+<span id="cb18-83"><a href="#cb18-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-84"><a href="#cb18-84" aria-hidden="true" tabindex="-1"></a><span class="co">    Notes</span></span>
+<span id="cb18-85"><a href="#cb18-85" aria-hidden="true" tabindex="-1"></a><span class="co">    -----</span></span>
+<span id="cb18-86"><a href="#cb18-86" aria-hidden="true" tabindex="-1"></a><span class="co">    The data come from the `Building Web Applications with Shiny</span></span>
+<span id="cb18-87"><a href="#cb18-87" aria-hidden="true" tabindex="-1"></a><span class="co">    &lt;https://rstudio-education.github.io/shiny-course/&gt;`_ course. The file</span></span>
+<span id="cb18-88"><a href="#cb18-88" aria-hidden="true" tabindex="-1"></a><span class="co">    in ``src/pyap/data/`` is made from ``data-raw/movies_raw.csv`` by</span></span>
+<span id="cb18-89"><a href="#cb18-89" aria-hidden="true" tabindex="-1"></a><span class="co">    ``data-raw/movies.py``.</span></span>
+<span id="cb18-90"><a href="#cb18-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-91"><a href="#cb18-91" aria-hidden="true" tabindex="-1"></a><span class="co">    Examples</span></span>
+<span id="cb18-92"><a href="#cb18-92" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb18-93"><a href="#cb18-93" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; from pyap.datasets import load_movies</span></span>
+<span id="cb18-94"><a href="#cb18-94" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; movies = load_movies()</span></span>
+<span id="cb18-95"><a href="#cb18-95" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; movies.shape</span></span>
+<span id="cb18-96"><a href="#cb18-96" aria-hidden="true" tabindex="-1"></a><span class="co">    (651, 34)</span></span>
+<span id="cb18-97"><a href="#cb18-97" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; list(movies.columns[:3])</span></span>
+<span id="cb18-98"><a href="#cb18-98" aria-hidden="true" tabindex="-1"></a><span class="co">    ['title', 'title_type', 'genre']</span></span>
+<span id="cb18-99"><a href="#cb18-99" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb18-100"><a href="#cb18-100" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> files(<span class="st">"pyap"</span>) <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"movies.csv"</span></span>
+<span id="cb18-101"><a href="#cb18-101" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> path.<span class="bu">open</span>(<span class="st">"rb"</span>) <span class="im">as</span> f:</span>
+<span id="cb18-102"><a href="#cb18-102" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pd.read_csv(f)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The types in <code>Returns</code> match what <code>pd.read_csv()</code> produces, not what the columns mean. <code>dvd_rel_year</code> is listed as <code>float</code> because its missing values force <code>pandas</code> to store it that way (the same reason the round trip above turned <code>2013</code> into <code>2013.0</code>). Documenting the real types saves users a surprise when they compare columns.</p>
+<p>The <code>Examples</code> section doubles as a test. <code>movies.shape</code> returning <code>(651, 34)</code> checks the same shape that <code>data-raw/movies.py</code> checks, but against the file inside the package.</p>
+</section>
+<section id="using-load_movies" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="using-load_movies"><span class="header-section-number">7.6</span> Using <code>load_movies()</code></h2>
+<p>With the loader in place, the rest of the package can stop reading files. <code>src/pyap/app.py</code> drops its <code>pandas</code> import and calls <code>load_movies()</code> instead:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="src/pyap/app.py"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a> from shiny import App, ui</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="st">-import pandas as pd</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="va">+from pyap.datasets import load_movies</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a> from pyap.mod_var_input import var_input_ui, var_input_server</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a> from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="st">-movies = pd.read_csv("movies.csv")</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="va">+movies = load_movies()</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>scatter_plot()</code> docstring example had the same working directory problem. It now loads the data the same way the app does:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/utils.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="src/pyap/utils.py"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>     Examples</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>     --------</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="st">-    &gt;&gt;&gt; import pandas as pd</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="va">+    &gt;&gt;&gt; from pyap.datasets import load_movies</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>     &gt;&gt;&gt; from pyap.utils import scatter_plot</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="st">-    &gt;&gt;&gt; movies = pd.read_csv("movies.csv")</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="va">+    &gt;&gt;&gt; movies = load_movies()</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>     &gt;&gt;&gt; fig = scatter_plot(movies, "critics_score", "audience_score",</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>     ...                    "mpaa_rating", 0.4, 3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>app.py</code> still calls <code>load_movies()</code> when the module is imported. That’s no longer a problem for the working directory, but reading data at import time still slows every <code>import pyap.app</code> and ties the data to module load. The <a href="./launch.html">Launch</a> chapter moves the call inside the UI and server functions.</p>
+<section id="exporting-load_movies" class="level3" data-number="7.6.1">
+<h3 data-number="7.6.1" class="anchored" data-anchor-id="exporting-load_movies"><span class="header-section-number">7.6.1</span> Exporting <code>load_movies()</code></h3>
+<p><code>load_movies()</code> is useful outside the app: anyone who installs <code>pyap</code> can explore the same data the app plots. Following the guidelines from the <a href="./dependencies.html">Dependencies</a> chapter, <code>__init__.py</code> imports it and adds it to <code>__all__</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/__init__.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="src/pyap/__init__.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""A Shiny for Python app-package.</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="co">`pyap` packages the movies review app as an installable Python package.</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="co">The app (UI, server, and the `app` object) lives in `pyap.app`, the</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co">Shiny modules live in `pyap.mod_var_input` and `pyap.mod_scatter_display`,</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="co">the plotting code they call lives in `pyap.utils`, and the movies data</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co">are loaded by `pyap.datasets`.</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="co">The public API is the names in `__all__`: `scatter_plot()` and</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="co">`load_movies()` can be called as `pyap.scatter_plot()` and</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="co">`pyap.load_movies()` after `import pyap`.</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.datasets <span class="im">import</span> load_movies</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a><span class="va">__all__</span> <span class="op">=</span> [<span class="st">"load_movies"</span>, <span class="st">"scatter_plot"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Importing <code>pyap.datasets</code> in <code>__init__.py</code> is safe because the module only defines a function. Nothing is read until someone calls <code>load_movies()</code>. The diagram below shows the three callers of <code>load_movies()</code> on this branch:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    subgraph Pkg["&lt;strong&gt;pyap&lt;/strong&gt;"]
+        DS[["&lt;code&gt;datasets.load_movies()&lt;/code&gt;"]]
+        CSV[("&lt;code&gt;data/movies.csv&lt;/code&gt;")]
+        APP("&lt;code&gt;app.py&lt;/code&gt;&lt;br/&gt;&lt;code&gt;movies = load_movies()&lt;/code&gt;")
+        UT("&lt;code&gt;utils.py&lt;/code&gt;&lt;br/&gt;&lt;code&gt;scatter_plot()&lt;/code&gt; doctest")
+        INIT("&lt;code&gt;__init__.py&lt;/code&gt;&lt;br/&gt;&lt;code&gt;__all__&lt;/code&gt;")
+    end
+    Users(["Users&lt;br/&gt;&lt;code&gt;pyap.load_movies()&lt;/code&gt;"])
+
+    CSV --&gt;|"read once"| DS
+    DS --&gt; APP
+    DS --&gt; UT
+    DS --&gt; INIT --&gt; Users
+
+    style Pkg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style DS fill:#4CBB9D,color:#FFFFFF
+    style CSV fill:#4CBB9D,color:#FFFFFF
+</pre>
+</div>
+<p></p><figcaption> Who calls load_movies() on 07_data</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>We can confirm both exports and the app import from a folder outside the project:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--project</span> pyap python <span class="at">-c</span> <span class="st">"import pyap.app, pyap; print(pyap.load_movies().shape, pyap.__all__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>(651, 34) ['load_movies', 'scatter_plot']</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The same command failed with <code>FileNotFoundError</code> on <code>06.2_imports</code>. Running <code>deptry</code> again confirms that moving the <code>pandas</code> import from <code>app.py</code> to <code>datasets.py</code> left the declarations intact:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--with</span> deptry deptry src</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>Scanning 6 files...</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>Success! No dependency issues found.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+</section>
+<section id="confirming-the-data-ships" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="confirming-the-data-ships"><span class="header-section-number">7.7</span> Confirming the data ships</h2>
+<p>An editable install reads from <code>src/</code>, so the checks so far would pass even if <code>movies.csv</code> were missing from the wheel. The real test is to build the wheel, list its contents, and install it somewhere new. The diagram below follows the CSV from <code>data-raw/</code> to an installed copy:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    subgraph Proj["&lt;strong&gt;Project&lt;/strong&gt;"]
+        RAW[("&lt;code&gt;data-raw/movies_raw.csv&lt;/code&gt;")]
+        PKG[("&lt;code&gt;src/pyap/data/movies.csv&lt;/code&gt;")]
+    end
+    WHL[("&lt;code&gt;pyap-0.1.0-py3-none-any.whl&lt;/code&gt;&lt;br/&gt;&lt;code&gt;pyap/data/movies.csv&lt;/code&gt;")]
+    SITE[("&lt;code&gt;site-packages/pyap/data/movies.csv&lt;/code&gt;")]
+
+    RAW --&gt;|"i. &lt;code&gt;uv run python data-raw/movies.py&lt;/code&gt;"| PKG
+    PKG --&gt;|"ii. &lt;code&gt;uv build&lt;/code&gt;"| WHL
+    WHL --&gt;|"iii. &lt;code&gt;uv pip install&lt;/code&gt;"| SITE
+    RAW -.-x|"not in the wheel"| WHL
+
+    style Proj fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style PKG fill:#4CBB9D,color:#FFFFFF
+    style WHL fill:#4CBB9D,color:#FFFFFF
+    style SITE fill:#4CBB9D,color:#FFFFFF
+</pre>
+</div>
+<p></p><figcaption> From data-raw/ to site-packages/</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>We build the wheel and the source distribution with <code>uv build</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> build</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>Successfully built dist/pyap-0.1.0.tar.gz</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>Successfully built dist/pyap-0.1.0-py3-none-any.whl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A wheel is just a zip file, so <code>unzip -l</code> lists what’s inside:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> <span class="at">-l</span> dist/pyap-0.1.0-py3-none-any.whl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>Archive:  dist/pyap-0.1.0-py3-none-any.whl</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  Length      Date    Time    Name</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>---------  ---------- -----   ----</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>        0  01-01-1980 00:00   pyap/</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>      640  01-01-1980 00:00   pyap/__init__.py</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>     1831  01-01-1980 00:00   pyap/app.py</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>        0  01-01-1980 00:00   pyap/data/</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>   223945  01-01-1980 00:00   pyap/data/movies.csv</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>     3577  01-01-1980 00:00   pyap/datasets.py</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>     1615  01-01-1980 00:00   pyap/mod_scatter_display.py</span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>     3181  01-01-1980 00:00   pyap/mod_var_input.py</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>     2603  01-01-1980 00:00   pyap/utils.py</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>        0  01-01-1980 00:00   pyap-0.1.0.dist-info/</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a>       81  01-01-1980 00:00   pyap-0.1.0.dist-info/WHEEL</span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>     2139  01-01-1980 00:00   pyap-0.1.0.dist-info/METADATA</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>      721  01-01-1980 00:00   pyap-0.1.0.dist-info/RECORD</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>---------                     -------</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>   240333                     13 files</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>pyap/data/movies.csv</code> is in the wheel, and nothing from <code>data-raw/</code> is. We didn’t change <code>pyproject.toml</code> to get this result. The <code>uv_build</code> backend includes every file under <code>src/pyap/</code>, data files included, with no configuration.</p>
+<div id="co_box_other_backends" class="cell" data-execution_count="5">
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><span style="font-weight: bold; font-size: 1.05em;">Other build backends</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Not every backend behaves like <code>uv_build</code>. <code>setuptools</code> leaves data files out of the wheel unless they’re declared under <code>[tool.setuptools.package-data]</code>, and <code>hatchling</code> skips files matched by <code>.gitignore</code>. If you switch backends (or work on a package that uses one of these), build the wheel and list it every time you add a data file.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="installing-the-wheel" class="level3" data-number="7.7.1">
+<h3 data-number="7.7.1" class="anchored" data-anchor-id="installing-the-wheel"><span class="header-section-number">7.7.1</span> Installing the wheel</h3>
+<p>Last, we install the wheel into a clean environment and import <code>pyap</code> from a folder that has nothing to do with the project. <code>files()</code> now points into <code>site-packages/</code> (the start of the path is trimmed):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> venv /tmp/pyap-check</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="va">VIRTUAL_ENV</span><span class="op">=</span>/tmp/pyap-check <span class="ex">uv</span> pip install dist/pyap-0.1.0-py3-none-any.whl</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="ex">/tmp/pyap-check/bin/python</span> <span class="at">-c</span> <span class="st">"</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="st">from importlib.resources import files</span></span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a><span class="st">import pyap</span></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="st">print(files('pyap') / 'data' / 'movies.csv')</span></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="st">print(pyap.load_movies().shape)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>.../lib/python3.12/site-packages/pyap/data/movies.csv</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>(651, 34)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The installed <code>pyap</code> found its own copy of <code>movies.csv</code> and loaded all 651 rows.</p>
+</section>
+</section>
+<section id="doctests-and-the-working-directory" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="doctests-and-the-working-directory"><span class="header-section-number">7.8</span> Doctests and the working directory</h2>
+<p>The doctests are a good place to see the change as a whole. On <code>06.2_imports</code>, running them from a sibling folder fails before a single example runs, because collecting <code>app.py</code> imports it and the import reads <code>movies.csv</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../other</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--project</span> ../pyap <span class="at">--with</span> pytest pytest <span class="at">--doctest-modules</span> ../pyap/src <span class="at">-q</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>=========================== short test summary info ============================</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>ERROR ../pyap/src/pyap/app.py - FileNotFoundError: [Errno 2] No such file or ...</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>1 error in 1.66s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>On <code>07_data</code>, <code>load_movies()</code> has its own doctest, and both examples pass from the project root:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb34"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--with</span> pytest pytest <span class="at">--doctest-modules</span> src <span class="at">-v</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb35"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a>src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 50%]</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>============================== 2 passed in 2.40s ===============================</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The same command from the sibling folder (the one that failed above) now passes as well:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb36"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>..                                                                       [100%]</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>2 passed in 1.58s</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The tests no longer depend on where we run them. That matters more than it looks: CI runners, editors, and documentation tools all start Python in folders we don’t control.</p>
+</section>
+<section id="recap" class="level2" data-number="7.9">
+<h2 data-number="7.9" class="anchored" data-anchor-id="recap"><span class="header-section-number">7.9</span> Recap</h2>
+<p>In this chapter <code>movies.csv</code> became part of <code>pyap</code> instead of a file that had to sit next to it:</p>
+<ol type="1">
+<li><code>pd.read_csv("movies.csv")</code> resolves the path against the working directory, so <code>import pyap.app</code> failed from any folder except the project root.</li>
+<li>The cleaned data now live in <code>src/pyap/data/movies.csv</code>. The raw file moved to <code>data-raw/movies_raw.csv</code>, and <code>data-raw/movies.py</code> checks its shape and columns before copying it byte for byte (a <code>pandas</code> round trip would turn <code>2013</code> into <code>2013.0</code>).</li>
+<li><code>load_movies()</code> in <code>src/pyap/datasets.py</code> finds the file with <code>importlib.resources.files("pyap")</code>, which follows the package to <code>src/</code> in an editable install and to <code>site-packages/</code> in a wheel install. <code>@cache</code> reads the file once per process, so callers should <code>.copy()</code> before changing the data frame.</li>
+<li>The <code>load_movies()</code> docstring documents the dataset: <code>Returns</code> lists every column (R’s <code>@format</code>), <code>Notes</code> gives the source, and <code>Examples</code> doubles as a doctest. <code>__init__.py</code> exports it in <code>__all__</code>.</li>
+<li><code>uv build</code> puts <code>pyap/data/movies.csv</code> in the wheel with no extra configuration, and the installed package loads all 651 rows from an unrelated folder. The doctests pass from any working directory.</li>
+</ol>
+<p>The app can now be imported from anywhere, but we still launch it with <code>uv run shiny run src/pyap/app.py</code> from the project root. In the next chapter, <a href="./launch.html">Launch</a>, we’ll wrap the app in a <code>create_app()</code> function and add a <code>run()</code> function and a <code>pyap</code> console command. That change also lets the package switch to relative imports.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://docs.python.org/3/library/importlib.resources.html"><code>importlib.resources</code></a>: the standard library reference for <code>files()</code>, <code>as_file()</code>, and <code>Traversable</code>.</li>
+<li><a href="https://setuptools.pypa.io/en/latest/userguide/datafiles.html">Data files support</a>: the PyPA (setuptools) guide to including data files in a package.</li>
+<li><a href="https://py-pkgs.org/04-package-structure">Including data in a package</a>: the package structure chapter of Python Packages (py-pkgs.org), which covers non code files.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/build-backend/">The uv build backend</a>: which files <code>uv_build</code> puts in the wheel and how to change it.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +2122,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/data.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,45 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#why-the-file-path-has-to-go" id="toc-why-the-file-path-has-to-go" class="nav-link active" data-scroll-target="#why-the-file-path-has-to-go"><span class="header-section-number">8.1</span> Why the file path has to go</a>
+  <ul>
+  <li><a href="#how-shiny-run-reads-a-file-path" id="toc-how-shiny-run-reads-a-file-path" class="nav-link" data-scroll-target="#how-shiny-run-reads-a-file-path"><span class="header-section-number">8.1.1</span> How <code>shiny run</code> reads a file path</a></li>
+  <li><a href="#launching-with-the-module-path" id="toc-launching-with-the-module-path" class="nav-link" data-scroll-target="#launching-with-the-module-path"><span class="header-section-number">8.1.2</span> Launching with the module path</a></li>
+  </ul></li>
+  <li><a href="#building-the-app-with-create_app" id="toc-building-the-app-with-create_app" class="nav-link" data-scroll-target="#building-the-app-with-create_app"><span class="header-section-number">8.2</span> Building the app with <code>create_app()</code></a>
+  <ul>
+  <li><a href="#what-each-function-does" id="toc-what-each-function-does" class="nav-link" data-scroll-target="#what-each-function-does"><span class="header-section-number">8.2.1</span> What each function does</a></li>
+  <li><a href="#why-app_ui-is-a-function" id="toc-why-app_ui-is-a-function" class="nav-link" data-scroll-target="#why-app_ui-is-a-function"><span class="header-section-number">8.2.2</span> Why <code>app_ui</code> is a function</a></li>
+  <li><a href="#viewing-the-call-tree" id="toc-viewing-the-call-tree" class="nav-link" data-scroll-target="#viewing-the-call-tree"><span class="header-section-number">8.2.3</span> Viewing the call tree</a></li>
+  </ul></li>
+  <li><a href="#the-run-function" id="toc-the-run-function" class="nav-link" data-scroll-target="#the-run-function"><span class="header-section-number">8.3</span> The <code>run()</code> function</a>
+  <ul>
+  <li><a href="#why-run-passes-a-string" id="toc-why-run-passes-a-string" class="nav-link" data-scroll-target="#why-run-passes-a-string"><span class="header-section-number">8.3.1</span> Why <code>run()</code> passes a string</a></li>
+  <li><a href="#the-run-call-tree" id="toc-the-run-call-tree" class="nav-link" data-scroll-target="#the-run-call-tree"><span class="header-section-number">8.3.2</span> The <code>run()</code> call tree</a></li>
+  </ul></li>
+  <li><a href="#exporting-run" id="toc-exporting-run" class="nav-link" data-scroll-target="#exporting-run"><span class="header-section-number">8.4</span> Exporting <code>run()</code></a>
+  <ul>
+  <li><a href="#what-import-pyap-does-now" id="toc-what-import-pyap-does-now" class="nav-link" data-scroll-target="#what-import-pyap-does-now"><span class="header-section-number">8.4.1</span> What <code>import pyap</code> does now</a></li>
+  </ul></li>
+  <li><a href="#the-pyap-command" id="toc-the-pyap-command" class="nav-link" data-scroll-target="#the-pyap-command"><span class="header-section-number">8.5</span> The <code>pyap</code> command</a>
+  <ul>
+  <li><a href="#from-pyproject.toml-to-a-command" id="toc-from-pyproject.toml-to-a-command" class="nav-link" data-scroll-target="#from-pyproject.toml-to-a-command"><span class="header-section-number">8.5.1</span> From <code>pyproject.toml</code> to a command</a></li>
+  <li><a href="#running-the-command" id="toc-running-the-command" class="nav-link" data-scroll-target="#running-the-command"><span class="header-section-number">8.5.2</span> Running the command</a></li>
+  <li><a href="#running-from-another-folder" id="toc-running-from-another-folder" class="nav-link" data-scroll-target="#running-from-another-folder"><span class="header-section-number">8.5.3</span> Running from another folder</a></li>
+  </ul></li>
+  <li><a href="#a-root-app.py-for-deployment" id="toc-a-root-app.py-for-deployment" class="nav-link" data-scroll-target="#a-root-app.py-for-deployment"><span class="header-section-number">8.6</span> A root <code>app.py</code> for deployment</a>
+  <ul>
+  <li><a href="#why-the-root-app.py-isnt-in-the-wheel" id="toc-why-the-root-app.py-isnt-in-the-wheel" class="nav-link" data-scroll-target="#why-the-root-app.py-isnt-in-the-wheel"><span class="header-section-number">8.6.1</span> Why the root <code>app.py</code> isn’t in the wheel</a></li>
+  </ul></li>
+  <li><a href="#which-launch-should-we-use" id="toc-which-launch-should-we-use" class="nav-link" data-scroll-target="#which-launch-should-we-use"><span class="header-section-number">8.7</span> Which launch should we use?</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">8.8</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/launch.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +736,700 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers how to define a package entry point so users can launch the Shiny app with a single command (e.g., <code>myapp run</code>) instead of calling <code>shiny run app.py</code> directly.</p>
+<p>In the <a href="./data.html">Data</a> chapter, <code>movies.csv</code> moved inside the package, and <code>import pyap.app</code> started working from any directory. The app still starts the same way it did in the <a href="./whole_game.html">Whole Game</a> chapter, though: we hand <code>shiny run</code> the path to <code>src/pyap/app.py</code>. This chapter replaces that file path with a launch function, a terminal command, and a small <code>app.py</code> for deployment.</p>
+<div id="co_box_comparison_to_r_launch" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to launching R app-packages</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/launch.html">Launch</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know <code>sap</code> launches its app in three ways:</p>
+<ul>
+<li><code>launch_app()</code> is an exported function that wraps <code>shinyApp(ui = movies_ui(), server = movies_server)</code></li>
+<li><code>shinyApp()</code>, <code>shinyAppDir()</code>, <code>runApp()</code>, and <code>startApp()</code> build or run the app object</li>
+<li><code>app.R</code> in the project root loads the package and calls <code>launch_app()</code> so Posit Connect and shinyapps.io can deploy it</li>
+</ul>
+<p>Python has the same pieces under different names. <code>create_app()</code> builds the app object (like <code>shinyApp()</code>), <code>run()</code> starts a server with <code>shiny.run_app()</code> (like <code>runApp()</code>), and a root <code>app.py</code> serves deployment. Python adds one thing R packages don’t have: a terminal command, declared in <code>pyproject.toml</code>, that launches the app without opening Python at all.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The <code>08_launch</code> branch builds on <code>07_data</code>, and the next chapter’s branch, <code>09_www</code>, builds on this one:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B07("&lt;strong&gt;07_data&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;load_movies()&lt;/code&gt;")
+    B08("&lt;strong&gt;08_launch&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;create_app()&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;run()&lt;/code&gt;")
+    B09("&lt;strong&gt;09_www&lt;/strong&gt;&lt;br/&gt;next chapter")
+
+    B07 --&gt; B08 --&gt; B09
+
+    style B07 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B08 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B09 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The branches around this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Check out the <code>08_launch</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 08_launch</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="why-the-file-path-has-to-go" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="why-the-file-path-has-to-go"><span class="header-section-number">8.1</span> Why the file path has to go</h2>
+<p>Every chapter so far has started the app with <code>uv run shiny run src/pyap/app.py</code>. That command works, but it treats <code>app.py</code> as a script that happens to live in a folder, not as part of the <code>pyap</code> package. In the <a href="./dependencies.html">Dependencies</a> chapter, this was the reason the modules in <code>src/pyap/</code> imported each other with absolute imports (<code>from pyap.utils import ...</code>).</p>
+<section id="how-shiny-run-reads-a-file-path" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="how-shiny-run-reads-a-file-path"><span class="header-section-number">8.1.1</span> How <code>shiny run</code> reads a file path</h3>
+<p>When <code>shiny run</code> gets a path that ends in <code>.py</code>, it splits it into a folder and a file name. It adds the folder (<code>src/pyap/</code>) to Python’s import path, then imports the file as a top level module named <code>app</code>. A module path like <code>pyap.app:app</code> skips that step: Python finds <code>pyap</code> in <code>.venv/</code>, then imports <code>app</code> as a module <em>inside</em> the package.</p>
+<p>The diagram below shows both routes:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph FilePath["&lt;strong&gt;File path&lt;/strong&gt;"]
+        F1(["&lt;code&gt;shiny run src/pyap/app.py&lt;/code&gt;"])
+        F2("i. add &lt;code&gt;src/pyap/&lt;/code&gt;&lt;br/&gt;to the import path")
+        F3("ii. import module &lt;code&gt;app&lt;/code&gt;&lt;br/&gt;(no parent package)")
+        F4("iii. &lt;code&gt;from .datasets import ...&lt;/code&gt;")
+        F1 --&gt; F2 --&gt; F3 --&gt; F4
+    end
+    subgraph ModPath["&lt;strong&gt;Module path&lt;/strong&gt;"]
+        M1(["&lt;code&gt;shiny run pyap.app:app&lt;/code&gt;"])
+        M2("i. find &lt;code&gt;pyap&lt;/code&gt;&lt;br/&gt;in &lt;code&gt;.venv/&lt;/code&gt;")
+        M3("ii. import module &lt;code&gt;pyap.app&lt;/code&gt;&lt;br/&gt;(parent package: &lt;code&gt;pyap&lt;/code&gt;)")
+        M4("iii. &lt;code&gt;from .datasets import ...&lt;/code&gt;")
+        M1 --&gt; M2 --&gt; M3 --&gt; M4
+    end
+    F4 --x Fail{{"&lt;code&gt;ImportError&lt;/code&gt;"}}
+    M4 --&gt; Ok("&lt;code&gt;pyap.datasets&lt;/code&gt; found")
+
+    style FilePath fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style ModPath fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style M1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style M2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style M3 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style M4 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Ok fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> File path launch vs.&nbsp;module path launch</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>A relative import like <code>from .datasets import load_movies</code> tells Python to import <code>datasets</code> from the package this module belongs to. Under the file path launch, <code>app</code> belongs to no package, so Python has nowhere to look. The <code>08_launch</code> branch switches the modules to relative imports, and the old command now fails (the traceback is trimmed to its last lines):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run src/pyap/app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>  File ".../src/pyap/app.py", line 17, in &lt;module&gt;</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    from .datasets import load_movies</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>ImportError: attempted relative import with no known parent package</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is the error the <a href="./dependencies.html">Dependencies</a> chapter warned about. The fix isn’t to go back to absolute imports. It’s to stop launching the app by file path.</p>
+</section>
+<section id="launching-with-the-module-path" class="level3" data-number="8.1.2">
+<h3 data-number="8.1.2" class="anchored" data-anchor-id="launching-with-the-module-path"><span class="header-section-number">8.1.2</span> Launching with the module path</h3>
+<p>The module path names the package, the module, and the app object as <code>package.module:object</code>. <code>shiny run</code> imports <code>pyap.app</code> the same way any other Python code would, so relative imports inside the package resolve:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run pyap.app:app</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>INFO:     Started server process [55084]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application startup.</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>INFO:     Application startup complete.</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can confirm the app is working by opening <code>http://127.0.0.1:8000</code> in a browser. The module path also works from any folder, because Python finds <code>pyap</code> in the environment instead of on disk next to us. During development, add <code>--reload</code> (and <code>--launch-browser</code>) to get the edit and save loop from the <a href="./development.html">Development Workflow</a> chapter:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run <span class="at">--reload</span> <span class="at">--launch-browser</span> pyap.app:app</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The README on <code>08_launch</code> makes the same change, so anyone who clones the repository sees the new commands first.</p>
+</section>
+</section>
+<section id="building-the-app-with-create_app" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="building-the-app-with-create_app"><span class="header-section-number">8.2</span> Building the app with <code>create_app()</code></h2>
+<p>The second change on this branch is the shape of <code>src/pyap/app.py</code>. Until now, the file built the UI and the app object as module level variables. <code>08_launch</code> wraps each piece in a function and adds a factory that combines them.</p>
+<div id="co_box_new_names" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><span style="font-weight: bold; font-size: 1.05em;">New names in <code>app.py</code></span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Two names from earlier chapters change on this branch:</p>
+<ul>
+<li>The <code>server()</code> function is renamed <code>app_server()</code></li>
+<li>The <code>app_ui</code> object becomes a function, <code>app_ui()</code>, that returns the UI</li>
+</ul>
+<p>The <code>app</code> object keeps its name, because <code>shiny run</code>, <code>shiny.run_app()</code>, and deployment servers all look for an attribute called <code>app</code>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The full file is below. The docstrings are the same style as the <a href="./document.html">Documentation</a> chapter, so I’ve folded the code:</p>
+<div id="231706ea" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>show/hide src/pyap/app.py (app_ui, app_server, create_app)</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shiny</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, Inputs, Outputs, Session, ui</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .datasets <span class="im">import</span> load_movies</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .mod_scatter_display <span class="im">import</span> scatter_display_server, scatter_display_ui</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .mod_var_input <span class="im">import</span> var_input_server, var_input_ui</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> app_ui() <span class="op">-&gt;</span> ui.Tag:</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Build the UI for the movies app.</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">    -------</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">    shiny.ui.Tag</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co">        A sidebar page holding the inputs from `var_input_ui()`, a note</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">        on the data source, and the plot from `scatter_display_ui()`.</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    movies <span class="op">=</span> load_movies()</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.page_sidebar(</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        ui.sidebar(var_input_ui(<span class="st">"vars"</span>)),</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>        ui.p(</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>            <span class="st">"These data were obtained from "</span>,</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>            ui.a(<span class="st">"IMDB"</span>, href<span class="op">=</span><span class="st">"http://www.imdb.com/"</span>),</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">" and "</span>,</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>            ui.a(<span class="st">"Rotten Tomatoes"</span>, href<span class="op">=</span><span class="st">"https://www.rottentomatoes.com/"</span>),</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>            <span class="st">"."</span>,</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>        ui.p(</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>            <span class="ss">f"The data represent </span><span class="sc">{</span><span class="bu">len</span>(movies)<span class="sc">}</span><span class="ss"> randomly sampled movies "</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>            <span class="st">"released between 1972 to 2014 in the United States."</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        scatter_display_ui(<span class="st">"plot"</span>),</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> app_server(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Server logic for the movies app.</span></span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="co">    Calls the server function of each module with the same id used in</span></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="co">    `app_ui()`, and passes the selected inputs from `var_input_server()`</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="co">    to `scatter_display_server()`.</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="co">    input : shiny.Inputs</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a><span class="co">        The app inputs.</span></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="co">    output : shiny.Outputs</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a><span class="co">        The app outputs.</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a><span class="co">    session : shiny.Session</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a><span class="co">        The current user session.</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>    selected_vars <span class="op">=</span> var_input_server(<span class="st">"vars"</span>)</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a>    scatter_display_server(<span class="st">"plot"</span>, df<span class="op">=</span>load_movies(), var_inputs<span class="op">=</span>selected_vars)</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_app() <span class="op">-&gt;</span> App:</span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Create the movies app.</span></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a><span class="co">    -------</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a><span class="co">    shiny.App</span></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a><span class="co">        The app built from `app_ui()` and `app_server()`.</span></span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a><span class="co">    Examples</span></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; from pyap.app import create_app</span></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; type(create_app()).__name__</span></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a><span class="co">    'App'</span></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> App(app_ui(), app_server)</span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a>app <span class="op">=</span> create_app()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The imports at the top are now relative (<code>from .datasets import ...</code>), and <code>mod_scatter_display.py</code> makes the same change (<code>from .utils import scatter_plot</code>). A relative import doesn’t repeat the package name, so the modules keep working if the package is ever renamed.</p>
+<section id="what-each-function-does" class="level3" data-number="8.2.1">
+<h3 data-number="8.2.1" class="anchored" data-anchor-id="what-each-function-does"><span class="header-section-number">8.2.1</span> What each function does</h3>
+<p><code>create_app()</code> is the only function that calls <code>App()</code>. It builds the UI by calling <code>app_ui()</code>, and passes <code>app_server</code> (the function itself, not a call) for Shiny to run once per session. The modules from the <a href="./shiny.html">Shiny for Python</a> chapter sit one level below:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Factory[["&lt;code&gt;create_app()&lt;/code&gt;"]]
+    subgraph UI["&lt;strong&gt;UI&lt;/strong&gt;"]
+        AppUI("&lt;code&gt;app_ui()&lt;/code&gt;")
+        VarUI("&lt;code&gt;var_input_ui('vars')&lt;/code&gt;")
+        PlotUI("&lt;code&gt;scatter_display_ui('plot')&lt;/code&gt;")
+        AppUI --&gt; VarUI
+        AppUI --&gt; PlotUI
+    end
+    subgraph Server["&lt;strong&gt;Server&lt;/strong&gt;"]
+        AppSrv("&lt;code&gt;app_server()&lt;/code&gt;")
+        VarSrv("&lt;code&gt;var_input_server('vars')&lt;/code&gt;")
+        PlotSrv("&lt;code&gt;scatter_display_server('plot')&lt;/code&gt;")
+        AppSrv --&gt; VarSrv
+        AppSrv --&gt; PlotSrv
+    end
+    Data[("&lt;code&gt;load_movies()&lt;/code&gt;")]
+    AppObj(["&lt;code&gt;App&lt;/code&gt; object"])
+
+    Factory --&gt; AppUI
+    Factory --&gt; AppSrv
+    Data -.-&gt; AppUI
+    Data -.-&gt; AppSrv
+    Factory --&gt; AppObj
+
+    style UI fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Server fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Factory fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style AppObj fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The structure of create_app()</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The module ids (<code>'vars'</code> and <code>'plot'</code>) still pair each UI function with its server function. Nothing inside the modules changed except the one import.</p>
+</section>
+<section id="why-app_ui-is-a-function" class="level3" data-number="8.2.2">
+<h3 data-number="8.2.2" class="anchored" data-anchor-id="why-app_ui-is-a-function"><span class="header-section-number">8.2.2</span> Why <code>app_ui</code> is a function</h3>
+<p>On <code>07_data</code>, <code>app.py</code> called <code>load_movies()</code> at the top of the file, so the data were read the moment anything imported <code>pyap.app</code>. <code>08_launch</code> moves that call inside <code>app_ui()</code> and <code>app_server()</code>. The data are read when the app is built, not when the module is imported.</p>
+<p><code>load_movies()</code> is cached (the <code>@cache</code> decorator from the <a href="./data.html">Data</a> chapter), so calling it in both functions still reads <code>movies.csv</code> once. Each server session gets the same data frame back.</p>
+<p>Making <code>app_ui()</code> a function also gives tests a clean way in. A test can call <code>create_app()</code> to build a fresh app, or <code>app_ui()</code> to check the UI alone, without importing a module that has already built one. We’ll use both in the testing chapters.</p>
+</section>
+<section id="viewing-the-call-tree" class="level3" data-number="8.2.3">
+<h3 data-number="8.2.3" class="anchored" data-anchor-id="viewing-the-call-tree"><span class="header-section-number">8.2.3</span> Viewing the call tree</h3>
+<p>A diagram like the one above is easy to draw and easy to get wrong. I’ve found it’s more reliable to build the tree from the code itself with <a href="https://mjfrigaard.github.io/callgrove/"><code>callgrove</code></a>, which reads the source files without importing or running them. It’s a documentation tool, so we don’t need to add it to the project. <code>uv run --with</code> installs it for one session:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--with</span> <span class="st">"callgrove @ git+https://github.com/mjfrigaard/callgrove"</span> python</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>max_depth</code> argument limits the tree to the functions <code>create_app()</code> calls directly:</p>
+<div id="f02d3a55" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> callgrove <span class="im">import</span> call_tree_dir</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(call_tree_dir(<span class="st">"src/pyap"</span>, root<span class="op">=</span><span class="st">"create_app"</span>, max_depth<span class="op">=</span><span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>█─create_app</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>├─app_ui</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>└─app_server</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>modules_only=True</code> keeps only the functions decorated with <code>@module.ui</code> or <code>@module.server</code>. <code>app_ui()</code> and <code>app_server()</code> aren’t decorated, so they drop out and the four module functions move up a level:</p>
+<div id="a37ddc8b" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(call_tree_dir(<span class="st">"src/pyap"</span>, root<span class="op">=</span><span class="st">"create_app"</span>, modules_only<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>█─create_app</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>├─var_input_ui</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>├─scatter_display_ui</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>├─var_input_server</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>└─scatter_display_server</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The complete tree (with <code>load_movies()</code>, the reactive functions inside each server, and <code>scatter_plot()</code>) is in the Notes section of the <code>create_app()</code> docstring. We’ll print it from <code>run()</code> in the next section.</p>
+</section>
+</section>
+<section id="the-run-function" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="the-run-function"><span class="header-section-number">8.3</span> The <code>run()</code> function</h2>
+<p><code>run()</code> is the launch function users call. It’s the Python version of <code>launch_app()</code> in <code>sap</code>, and it lives at the bottom of <code>src/pyap/app.py</code>:</p>
+<div id="15df2d2a" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-9"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-9-1"><a href="#annotated-cell-9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="1">1</button><span id="annotated-cell-9-2" class="code-annotation-target"><a href="#annotated-cell-9-2" aria-hidden="true" tabindex="-1"></a>    host: <span class="bu">str</span> <span class="op">=</span> <span class="st">"127.0.0.1"</span>,</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="2">2</button><span id="annotated-cell-9-3" class="code-annotation-target"><a href="#annotated-cell-9-3" aria-hidden="true" tabindex="-1"></a>    port: <span class="bu">int</span> <span class="op">=</span> <span class="dv">8000</span>,</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="3">3</button><span id="annotated-cell-9-4" class="code-annotation-target"><a href="#annotated-cell-9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">reload</span>: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>,</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="4">4</button><span id="annotated-cell-9-5" class="code-annotation-target"><a href="#annotated-cell-9-5" aria-hidden="true" tabindex="-1"></a>    launch_browser: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="annotated-cell-9-6"><a href="#annotated-cell-9-6" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="annotated-cell-9-7"><a href="#annotated-cell-9-7" aria-hidden="true" tabindex="-1"></a>    shiny.run_app(</span>
+<button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="5">5</button><span id="annotated-cell-9-8" class="code-annotation-target"><a href="#annotated-cell-9-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pyap.app:app"</span>,</span>
+<span id="annotated-cell-9-9"><a href="#annotated-cell-9-9" aria-hidden="true" tabindex="-1"></a>        host<span class="op">=</span>host,</span>
+<span id="annotated-cell-9-10"><a href="#annotated-cell-9-10" aria-hidden="true" tabindex="-1"></a>        port<span class="op">=</span>port,</span>
+<span id="annotated-cell-9-11"><a href="#annotated-cell-9-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">reload</span><span class="op">=</span><span class="bu">reload</span>,</span>
+<span id="annotated-cell-9-12"><a href="#annotated-cell-9-12" aria-hidden="true" tabindex="-1"></a>        launch_browser<span class="op">=</span>launch_browser,</span>
+<span id="annotated-cell-9-13"><a href="#annotated-cell-9-13" aria-hidden="true" tabindex="-1"></a>    )</span><div class="code-annotation-gutter-bg"></div><div class="code-annotation-gutter"></div></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-annotation">
+<dl class="code-annotation-container-hidden code-annotation-container-grid">
+<dt data-target-cell="annotated-cell-9" data-target-annotation="1">1</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="2" data-code-annotation="1">The address to listen on. <code>127.0.0.1</code> keeps the app on this machine.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="2">2</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="3" data-code-annotation="2">The port to listen on. <code>0</code> picks a random free port.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="3">3</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="4" data-code-annotation="3">Restart the app when the source files change.</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="4">4</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="5" data-code-annotation="4">Open the app in a browser once the server starts (<code>shiny.run_app()</code> defaults to <code>False</code>).</span>
+</dd>
+<dt data-target-cell="annotated-cell-9" data-target-annotation="5">5</dt>
+<dd>
+<span data-code-cell="annotated-cell-9" data-code-lines="8" data-code-annotation="5">The app as an import string, the same module path we gave <code>shiny run</code>.</span>
+</dd>
+</dl>
+</div>
+</div>
+<p><code>run()</code> calls <code>shiny.run_app()</code>, the Python function behind the <code>shiny run</code> command. We import <code>shiny</code> and call it with the <code>shiny.</code> prefix, so the source of the call stays visible (the same reason we write <code>pd.read_csv()</code> instead of importing <code>read_csv</code>).</p>
+<section id="why-run-passes-a-string" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="why-run-passes-a-string"><span class="header-section-number">8.3.1</span> Why <code>run()</code> passes a string</h3>
+<p><code>shiny.run_app()</code> accepts either an <code>App</code> object or an import string, so it’s tempting to write <code>shiny.run_app(app)</code>. That works until we ask for <code>reload=True</code>. A reload starts a new Python process, and the new process can’t receive an object from the old one. It needs a string it can import.</p>
+<p>Here’s what a small test app printed when I passed the <code>App</code> object with <code>reload=True</code>:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>WARNING:  Current configuration will not reload as not all conditions are met, please refer to documentation.</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>WARNING:  You must pass the application as an import string to enable 'reload' or 'workers'.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The app never started. With <code>"pyap.app:app"</code>, the same request works. We can confirm this by calling <code>run()</code> with <code>reload=True</code> from the project root:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"from pyap import run; run(port=8198, reload=True, launch_browser=False)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>INFO:     Will watch for changes in these directories: ['.../pyap']</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>INFO:     Uvicorn running on http://127.0.0.1:8198 (Press CTRL+C to quit)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>INFO:     Started reloader process [55149] using WatchFiles</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>INFO:     Started server process [55158]</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application startup.</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>INFO:     Application startup complete.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The reloader watches the current folder, so run it from the project root when you want saves in <code>src/pyap/</code> to restart the app.</p>
+</section>
+<section id="the-run-call-tree" class="level3" data-number="8.3.2">
+<h3 data-number="8.3.2" class="anchored" data-anchor-id="the-run-call-tree"><span class="header-section-number">8.3.2</span> The <code>run()</code> call tree</h3>
+<p><code>callgrove</code> follows the <code>"pyap.app:app"</code> string from <code>run()</code> to the <code>app</code> object, and from there into <code>create_app()</code>. Passing <code>root="run"</code> prints the whole app:</p>
+<div id="2ee887b5" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(call_tree_dir(<span class="st">"src/pyap"</span>, root<span class="op">=</span><span class="st">"run"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>█─run</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>└─█─pyap.app:app</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  └─█─create_app</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    ├─█─app_ui</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    │ ├─load_movies</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    │ ├─var_input_ui</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    │ └─scatter_display_ui</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    └─█─app_server</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>      ├─█─var_input_server</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>      │ ├─var_input_server.plot_title</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>      │ └─var_input_server.selected</span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>      ├─█─scatter_display_server</span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>      │ └─█─scatter_display_server.scatterplot</span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>      │   └─scatter_plot</span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>      └─load_movies</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Nested functions get dotted names, so <code>var_input_server.selected</code> is the reactive defined inside <code>var_input_server()</code>. <code>scatter_plot()</code> sits at the bottom of the tree, inside the render function that draws the plot.</p>
+</section>
+</section>
+<section id="exporting-run" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="exporting-run"><span class="header-section-number">8.4</span> Exporting <code>run()</code></h2>
+<p>In the <a href="./dependencies.html">Dependencies</a> chapter, the app stayed out of <code>__init__.py</code> because importing it read <code>movies.csv</code> from the working directory. The <a href="./data.html">Data</a> chapter fixed that, so <code>08_launch</code> adds <code>run()</code> to the public API. All three imports in <code>__init__.py</code> are now relative:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/__init__.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="src/pyap/__init__.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .app <span class="im">import</span> run</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .datasets <span class="im">import</span> load_movies</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .utils <span class="im">import</span> scatter_plot</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="va">__all__</span> <span class="op">=</span> [<span class="st">"load_movies"</span>, <span class="st">"run"</span>, <span class="st">"scatter_plot"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Printing <code>__all__</code> confirms the export:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap; print(pyap.__all__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>['load_movies', 'run', 'scatter_plot']</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="what-import-pyap-does-now" class="level3" data-number="8.4.1">
+<h3 data-number="8.4.1" class="anchored" data-anchor-id="what-import-pyap-does-now"><span class="header-section-number">8.4.1</span> What <code>import pyap</code> does now</h3>
+<p>Exporting <code>run()</code> has a cost. <code>from .app import run</code> imports all of <code>pyap.app</code>, and the last line of that module is <code>app = create_app()</code>. Every <code>import pyap</code> now builds the app, even for a user who only wants <code>scatter_plot()</code>. We can see it by checking whether <code>pyap.app</code> was loaded and what <code>app</code> is:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap, sys; print('pyap.app' in sys.modules, type(pyap.app.app).__name__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>True App</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>For <code>pyap</code>, this is cheap: building the app reads one cached CSV and creates the UI objects. I’ve kept it because <code>pyap.run()</code> is how most users will start the app. A package with a slow app (a large model or a database connection) should do that work inside the server, not when <code>app_ui()</code> runs.</p>
+</section>
+</section>
+<section id="the-pyap-command" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="the-pyap-command"><span class="header-section-number">8.5</span> The <code>pyap</code> command</h2>
+<p>Most users shouldn’t need to open Python to start the app. <code>[project.scripts]</code> in <code>pyproject.toml</code> turns <code>run()</code> into a terminal command. We first saw this table in the <a href="./whole_game.html">Whole Game</a> chapter, and <code>08_launch</code> adds it to <code>pyap</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23" data-filename="pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[project.scripts]</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="dt">pyap</span> <span class="op">=</span> <span class="st">"pyap.app:run"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The key (<code>pyap</code>) is the command name. The value points to a function with the same <code>module:object</code> form as the app’s module path, but here the object is a function that Python calls.</p>
+<section id="from-pyproject.toml-to-a-command" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="from-pyproject.toml-to-a-command"><span class="header-section-number">8.5.1</span> From <code>pyproject.toml</code> to a command</h3>
+<p>A build tool copies the entry into the wheel’s metadata, and the installer reads it and writes a small executable into the environment. The diagram below follows the entry from <code>pyproject.toml</code> to the <code>pyap</code> command:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Source["&lt;strong&gt;Source&lt;/strong&gt;"]
+        Toml[/"&lt;code&gt;pyproject.toml&lt;/code&gt;&lt;br/&gt;&lt;code&gt;pyap = 'pyap.app:run'&lt;/code&gt;"/]
+    end
+    subgraph Wheel["&lt;strong&gt;Wheel&lt;/strong&gt;"]
+        Entry[/"&lt;code&gt;entry_points.txt&lt;/code&gt;&lt;br/&gt;&lt;code&gt;[console_scripts]&lt;/code&gt;"/]
+    end
+    subgraph Venv["&lt;strong&gt;Environment&lt;/strong&gt;"]
+        Exe("&lt;code&gt;.venv/bin/pyap&lt;/code&gt;")
+        RunFn[["&lt;code&gt;pyap.app.run()&lt;/code&gt;"]]
+    end
+    Toml --&gt;|"i. &lt;code&gt;uv build&lt;/code&gt;"| Entry
+    Entry --&gt;|"ii. &lt;code&gt;uv sync&lt;/code&gt; or&lt;br/&gt;&lt;code&gt;uv pip install&lt;/code&gt;"| Exe
+    Exe --&gt;|"iii. &lt;code&gt;uv run pyap&lt;/code&gt;"| RunFn
+
+    style Source fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Wheel fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Venv fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Exe fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style RunFn fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> What [project.scripts] does</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>We can check the first step by building the wheel and printing its entry points file:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> build</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> <span class="at">-p</span> dist/pyap-0.1.0-py3-none-any.whl pyap-0.1.0.dist-info/entry_points.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>[console_scripts]</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>pyap = pyap.app:run</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>console_scripts</code> is the name the <a href="https://packaging.python.org/en/latest/specifications/entry-points/">entry points specification</a> uses for <code>[project.scripts]</code>. Any installer (<code>uv</code>, <code>pip</code>, <code>pipx</code>) reads this file and creates the command.</p>
+</section>
+<section id="running-the-command" class="level3" data-number="8.5.2">
+<h3 data-number="8.5.2" class="anchored" data-anchor-id="running-the-command"><span class="header-section-number">8.5.2</span> Running the command</h3>
+<p><code>uv sync</code> installs <code>pyap</code> into <code>.venv/</code> and writes the command there. Adding <code>[project.scripts]</code> didn’t change any dependency, so <code>uv.lock</code> stays the same:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The app opens in a browser on port 8000. The command is a short Python script that imports <code>run()</code> and calls it:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>.venv/bin/pyap</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename=".venv/bin/pyap"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/.../pyap/.venv/bin/python3</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># -*- coding: utf-8 -*-</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> run</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> sys.argv[<span class="dv">0</span>].endswith(<span class="st">"-script.pyw"</span>):</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>        sys.argv[<span class="dv">0</span>] <span class="op">=</span> sys.argv[<span class="dv">0</span>][:<span class="op">-</span><span class="dv">11</span>]</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> sys.argv[<span class="dv">0</span>].endswith(<span class="st">".exe"</span>):</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>        sys.argv[<span class="dv">0</span>] <span class="op">=</span> sys.argv[<span class="dv">0</span>][:<span class="op">-</span><span class="dv">4</span>]</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    sys.exit(run())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The script calls <code>run()</code> with no arguments, so the command always uses the defaults. <code>pyap --port 9000</code> won’t change the port, because <code>run()</code> never reads the command line. For other settings, call <code>pyap.run(port=9000)</code> from Python or use <code>shiny run</code> with its options.</p>
+</section>
+<section id="running-from-another-folder" class="level3" data-number="8.5.3">
+<h3 data-number="8.5.3" class="anchored" data-anchor-id="running-from-another-folder"><span class="header-section-number">8.5.3</span> Running from another folder</h3>
+<p>The command also works outside the project folder. <code>uv run --project</code> points <code>uv</code> at the <code>pyap</code> environment from anywhere:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--project</span> ~/projects/apps/Python/pyap pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="co_box_python_m_pyap" class="cell" data-execution_count="8">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">What about <code>python -m pyap</code>?</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>python -m pyap</code> runs a package’s <code>__main__.py</code> file. <code>pyap</code> doesn’t have one, so this command fails on <code>08_launch</code>. Adding it takes two lines in <code>src/pyap/__main__.py</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> run</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>run()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>I’ve left it out because <code>uv run pyap</code> and <code>pyap.run()</code> already cover the same ground.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="a-root-app.py-for-deployment" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="a-root-app.py-for-deployment"><span class="header-section-number">8.6</span> A root <code>app.py</code> for deployment</h2>
+<p>Deployment servers don’t run terminal commands. <a href="https://shiny.posit.co/py/get-started/deploy-cloud.html">Posit Connect Cloud</a> and shinyapps.io deploy a Shiny for Python app from a file in the repository. By convention it’s <code>app.py</code>, and it holds an object named <code>app</code> (the same default <code>shiny run</code> uses). <code>08_launch</code> adds a three line <code>app.py</code> to the project root (next to <code>pyproject.toml</code>, not in <code>src/pyap/</code>):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30" data-filename="app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Deployment entry point."""</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> app  <span class="co"># noqa: F401</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The file imports the app object and does nothing else. The <code># noqa: F401</code> comment tells <code>ruff</code> the import is used on purpose, even though nothing in the file calls <code>app</code>. Root <code>app.py</code> imports <code>pyap</code> as an installed package, so relative imports inside <code>pyap</code> still work.</p>
+<p>We can confirm it with the file path launch that failed earlier. This time the path points to the root <code>app.py</code>, not the one in <code>src/pyap/</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The app starts on <code>http://127.0.0.1:8000</code>, the same as the module path launch.</p>
+<section id="why-the-root-app.py-isnt-in-the-wheel" class="level3" data-number="8.6.1">
+<h3 data-number="8.6.1" class="anchored" data-anchor-id="why-the-root-app.py-isnt-in-the-wheel"><span class="header-section-number">8.6.1</span> Why the root <code>app.py</code> isn’t in the wheel</h3>
+<p><code>uv build</code> packages only what’s inside <code>src/pyap/</code>, so the root <code>app.py</code> never reaches users who install <code>pyap</code>. That’s what we want. Installed users have <code>pyap</code> and <code>pyap.run()</code>, and the root file only matters where the whole repository is deployed:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Repo["&lt;strong&gt;Repository&lt;/strong&gt;"]
+        RootApp("&lt;code&gt;app.py&lt;/code&gt;")
+        subgraph Src["&lt;strong&gt;src/pyap/&lt;/strong&gt;"]
+            PkgApp("&lt;code&gt;app.py&lt;/code&gt;&lt;br/&gt;&lt;code&gt;datasets.py&lt;/code&gt;&lt;br/&gt;&lt;code&gt;mod_*.py&lt;/code&gt;, &lt;code&gt;utils.py&lt;/code&gt;")
+        end
+    end
+    Whl[("&lt;code&gt;pyap-0.1.0-py3-none-any.whl&lt;/code&gt;")]
+    Deploy(["Connect Cloud&lt;br/&gt;shinyapps.io"])
+    Users(["&lt;code&gt;uv pip install&lt;/code&gt;&lt;br/&gt;users"])
+
+    Src --&gt;|"&lt;code&gt;uv build&lt;/code&gt;"| Whl
+    Whl --&gt; Users
+    RootApp --&gt;|"&lt;code&gt;from pyap.app import app&lt;/code&gt;"| PkgApp
+    Repo --&gt; Deploy
+
+    style Repo fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style RootApp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style PkgApp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> What goes in the wheel and what stays in the repository</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The deployment server still has to install <code>pyap</code> before the root <code>app.py</code> can import it. Connect Cloud installs packages from a <code>requirements.txt</code> file, and the <a href="./deploy.html">Deploy</a> chapters cover writing one for an app-package.</p>
+</section>
+</section>
+<section id="which-launch-should-we-use" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="which-launch-should-we-use"><span class="header-section-number">8.7</span> Which launch should we use?</h2>
+<p>We now have four ways to start the app, and all of them end at the same <code>app</code> object in <code>pyap.app</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["&lt;code&gt;uv run pyap&lt;/code&gt;"])
+    PyRun(["&lt;code&gt;pyap.run()&lt;/code&gt;"])
+    ShinyRun(["&lt;code&gt;shiny run pyap.app:app&lt;/code&gt;"])
+    Root(["root &lt;code&gt;app.py&lt;/code&gt;"])
+
+    RunFn[["&lt;code&gt;run()&lt;/code&gt;"]]
+    RunApp("&lt;code&gt;shiny.run_app('pyap.app:app')&lt;/code&gt;")
+
+    subgraph Module["&lt;strong&gt;pyap.app&lt;/strong&gt;"]
+        AppObj("&lt;code&gt;app = create_app()&lt;/code&gt;")
+    end
+
+    Cmd --&gt; RunFn
+    PyRun --&gt; RunFn
+    RunFn --&gt; RunApp
+    RunApp --&gt; AppObj
+    ShinyRun --&gt; AppObj
+    Root --&gt;|"&lt;code&gt;from pyap.app import app&lt;/code&gt;"| AppObj
+
+    style Module fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style AppObj fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style RunFn fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Four launch routes, one app object</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Each one has a place. This is how I use them:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>uv run pyap</code></td>
+<td>Running the app the way users will</td>
+</tr>
+<tr class="even">
+<td><code>pyap.run(port=..., reload=...)</code></td>
+<td>Changing a setting from Python</td>
+</tr>
+<tr class="odd">
+<td><code>uv run shiny run --reload pyap.app:app</code></td>
+<td>Development, with reload and the full set of <code>shiny run</code> options</td>
+</tr>
+<tr class="even">
+<td><code>app.py</code> in the project root</td>
+<td>Deployment (and the end-to-end tests in a later chapter)</td>
+</tr>
+</tbody>
+</table>
+<p>All four reach the same object, so a bug fixed in <code>create_app()</code> is fixed for every route.</p>
+</section>
+<section id="recap" class="level2" data-number="8.8">
+<h2 data-number="8.8" class="anchored" data-anchor-id="recap"><span class="header-section-number">8.8</span> Recap</h2>
+<p>This chapter changed how <code>pyap</code> starts and gave users three new ways to start it:</p>
+<ol type="1">
+<li><code>uv run shiny run src/pyap/app.py</code> imports <code>app.py</code> as a top level module with no parent package, so relative imports fail with an <code>ImportError</code>. The module path, <code>uv run shiny run pyap.app:app</code>, imports <code>app.py</code> inside <code>pyap</code>, and the package now uses relative imports.</li>
+<li><code>server()</code> became <code>app_server()</code>, <code>app_ui</code> became the function <code>app_ui()</code>, and <code>create_app()</code> combines them with <code>App()</code>. <code>app = create_app()</code> stays at module level, because every launcher looks for <code>app</code>.</li>
+<li><code>run()</code> wraps <code>shiny.run_app("pyap.app:app")</code> with <code>host</code>, <code>port</code>, <code>reload</code>, and <code>launch_browser</code> arguments. The import string is what makes <code>reload=True</code> work.</li>
+<li><code>run()</code> joins <code>__all__</code>, so <code>pyap.run()</code> starts the app. In exchange, every <code>import pyap</code> builds the app.</li>
+<li><code>[project.scripts]</code> becomes <code>entry_points.txt</code> in the wheel, and installing the wheel creates the <code>pyap</code> command.</li>
+<li>A three line <code>app.py</code> in the project root gives deployment servers the <code>app</code> object. It stays out of the wheel.</li>
+</ol>
+<p>In the next chapter, <a href="./resources.html">Resources</a>, we’ll add a CSS file and a logo to <code>src/pyap/www/</code> and serve them with <code>static_assets</code> and <code>ui.include_css()</code>.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://shiny.posit.co/py/api/core/run_app.html"><code>shiny.run_app()</code></a>: every argument <code>run()</code> can pass through.</li>
+<li><a href="https://shiny.posit.co/py/get-started/create-run.html">Create and run a Shiny app</a>: how <code>shiny run</code> finds <code>app.py</code> and the <code>app</code> object.</li>
+<li><a href="https://packaging.python.org/en/latest/specifications/entry-points/">Entry points specification</a>: how <code>console_scripts</code> become commands.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/config/#command-line-interfaces">Command line interfaces in uv</a>: declaring <code>[project.scripts]</code> in a uv project.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/run/">Running commands with uv</a>: <code>uv run</code>, <code>--project</code>, and <code>--with</code>.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +2013,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/launch.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/launch.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,33 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#static-files-in-a-package" id="toc-static-files-in-a-package" class="nav-link active" data-scroll-target="#static-files-in-a-package"><span class="header-section-number">9.1</span> Static files in a package</a></li>
+  <li><a href="#finding-the-folder" id="toc-finding-the-folder" class="nav-link" data-scroll-target="#finding-the-folder"><span class="header-section-number">9.2</span> Finding the folder</a></li>
+  <li><a href="#serving-www-with-static_assets" id="toc-serving-www-with-static_assets" class="nav-link" data-scroll-target="#serving-www-with-static_assets"><span class="header-section-number">9.3</span> Serving <code>www/</code> with <code>static_assets</code></a></li>
+  <li><a href="#adding-the-logo" id="toc-adding-the-logo" class="nav-link" data-scroll-target="#adding-the-logo"><span class="header-section-number">9.4</span> Adding the logo</a></li>
+  <li><a href="#adding-the-css" id="toc-adding-the-css" class="nav-link" data-scroll-target="#adding-the-css"><span class="header-section-number">9.5</span> Adding the CSS</a>
+  <ul>
+  <li><a href="#ui.include_css" id="toc-ui.include_css" class="nav-link" data-scroll-target="#ui.include_css"><span class="header-section-number">9.5.1</span> <code>ui.include_css()</code></a></li>
+  <li><a href="#two-urls-for-one-file" id="toc-two-urls-for-one-file" class="nav-link" data-scroll-target="#two-urls-for-one-file"><span class="header-section-number">9.5.2</span> Two URLs for one file</a></li>
+  </ul></li>
+  <li><a href="#confirming-the-routes" id="toc-confirming-the-routes" class="nav-link" data-scroll-target="#confirming-the-routes"><span class="header-section-number">9.6</span> Confirming the routes</a>
+  <ul>
+  <li><a href="#the-rendered-html" id="toc-the-rendered-html" class="nav-link" data-scroll-target="#the-rendered-html"><span class="header-section-number">9.6.1</span> The rendered HTML</a></li>
+  </ul></li>
+  <li><a href="#keep-www-public" id="toc-keep-www-public" class="nav-link" data-scroll-target="#keep-www-public"><span class="header-section-number">9.7</span> Keep <code>www/</code> public</a></li>
+  <li><a href="#shipping-www-in-the-wheel" id="toc-shipping-www-in-the-wheel" class="nav-link" data-scroll-target="#shipping-www-in-the-wheel"><span class="header-section-number">9.8</span> Shipping <code>www/</code> in the wheel</a>
+  <ul>
+  <li><a href="#running-an-installed-copy" id="toc-running-an-installed-copy" class="nav-link" data-scroll-target="#running-an-installed-copy"><span class="header-section-number">9.8.1</span> Running an installed copy</a></li>
+  </ul></li>
+  <li><a href="#what-the-r-book-covers" id="toc-what-the-r-book-covers" class="nav-link" data-scroll-target="#what-the-r-book-covers"><span class="header-section-number">9.9</span> What the R book covers</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">9.10</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/resources.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +724,526 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers how to include static resources — CSS, JavaScript, images, and HTML templates — inside a Python package and serve them correctly from a Shiny app.</p>
+<p>In the <a href="./launch.html">Launch</a> chapter, <code>pyap</code> got a <code>create_app()</code> factory, a <code>run()</code> function, and a <code>pyap</code> console command. The app now starts from any working directory, but it still looks like every other Shiny app: no logo and no styles of its own. A browser needs those files (images, CSS, JavaScript) at a URL, so they need a home in the package and a route in the app. This chapter gives <code>pyap</code> both.</p>
+<div id="co_box_comparison_to_r_resources" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R package resources</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/resources.html">Resources</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know an R app-package serves static files in three steps:</p>
+<ul>
+<li>The files go in <code>inst/www/</code>, and installing the package copies them to <code>www/</code> in the installed folder</li>
+<li><code>system.file("www", package = "sap")</code> finds that installed folder</li>
+<li><code>addResourcePath("www", ...)</code> serves it to the browser under the <code>www/</code> prefix</li>
+</ul>
+<p>Python has no <code>inst/</code> folder. The files sit next to the code in <code>src/pyap/www/</code>, <code>Path(__file__).parent / "www"</code> finds them in the installed package, and <code>App(..., static_assets={"/www": WWW})</code> serves them at <code>/www</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>addResourcePath(<span class="st">"www"</span>, system.<span class="bu">file</span>(<span class="st">"www"</span>, package <span class="op">=</span> <span class="st">"sap"</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Python</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>WWW <span class="op">=</span> Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"www"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>App(app_ui(), app_server, static_assets<span class="op">=</span>{<span class="st">"/www"</span>: WWW})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The chapter uses one branch. <code>09_www</code> builds on <code>08_launch</code> and closes out the App-Packages part of the book:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B8("&lt;strong&gt;08_launch&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;create_app()&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;run()&lt;/code&gt;")
+    B9("&lt;strong&gt;09_www&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;www/&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;static_assets&lt;/code&gt;")
+    Dbg(["&lt;strong&gt;Debugging&lt;/strong&gt;&lt;br/&gt;next part"])
+
+    B8 --&gt; B9 --&gt; Dbg
+
+    style B8 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B9 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Dbg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="static-files-in-a-package" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="static-files-in-a-package"><span class="header-section-number">9.1</span> Static files in a package</h2>
+<p>Static files are files the browser downloads as they are. Python never runs them. Check out the <code>09_www</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 09_www</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The branch adds a <code>www/</code> folder inside the package, next to the <code>data/</code> folder from the <a href="./data.html">Data</a> chapter:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tree</span> src</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>src</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>└── pyap</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    ├── __init__.py</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    ├── app.py</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    ├── data</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    │   └── movies.csv</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    ├── datasets.py</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    ├── mod_scatter_display.py</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    ├── mod_var_input.py</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    ├── utils.py</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    └── www</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>        ├── shiny.png</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>        └── style.css</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>4 directories, 9 files</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>shiny.png</code> is the Shiny hex logo (the same file the R book’s <code>sap</code> package uses), and <code>style.css</code> holds two rules for the app. The folder sits inside <code>src/pyap/</code> for the same reason <code>data/</code> does. <code>uv_build</code> puts everything under <code>src/pyap/</code> into the wheel, so the files travel with the code. A <code>www/</code> folder at the project root would work in development and then vanish the first time someone installs <code>pyap</code>.</p>
+<p>The two folders hold different things, and the app reaches them in different ways:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder</th>
+<th>Holds</th>
+<th>Who reads it</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>src/pyap/data/</code></td>
+<td><code>movies.csv</code></td>
+<td>Python code</td>
+<td><code>importlib.resources.files()</code> in <code>load_movies()</code></td>
+</tr>
+<tr class="even">
+<td><code>src/pyap/www/</code></td>
+<td><code>shiny.png</code>, <code>style.css</code></td>
+<td>The browser</td>
+<td>A URL served by <code>App(static_assets=...)</code></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="finding-the-folder" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="finding-the-folder"><span class="header-section-number">9.2</span> Finding the folder</h2>
+<p>The app needs the absolute path to <code>www/</code> before it can serve anything. <code>09_www</code> adds a module level constant to <code>src/pyap/app.py</code>, right after the imports:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shiny</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> App, Inputs, Outputs, Session, ui</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .datasets <span class="im">import</span> load_movies</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .mod_scatter_display <span class="im">import</span> scatter_display_server, scatter_display_ui</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .mod_var_input <span class="im">import</span> var_input_server, var_input_ui</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>WWW <span class="op">=</span> Path(<span class="va">__file__</span>).parent <span class="op">/</span> <span class="st">"www"</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co">"""Folder of static resources (CSS and images) shipped with the package."""</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>__file__</code> is the path of <code>app.py</code> itself, wherever it lives. In development that’s <code>src/pyap/app.py</code>. After an install it’s the copy in <code>site-packages/pyap/app.py</code>. <code>Path(__file__).parent / "www"</code> is the <code>www/</code> folder beside it in both places, which is the job <code>system.file()</code> does in R.</p>
+<p>In the <a href="./data.html">Data</a> chapter we read <code>movies.csv</code> with <code>importlib.resources</code>, so why not use it here? <code>importlib.resources.files()</code> returns a <code>Traversable</code>, and Python code opens it and reads the bytes. <code>static_assets</code> needs something different: a real folder on disk that the web server can read from on every request, given as an absolute path. A package installed from a wheel is a normal folder, so <code>Path(__file__).parent</code> gives the web server exactly that.</p>
+<p>The diagram below follows <code>shiny.png</code> from the folder on disk to the URL the browser asks for:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Disk["&lt;strong&gt;On disk&lt;/strong&gt;"]
+        Folder[("&lt;code&gt;src/pyap/www/&lt;/code&gt;&lt;br/&gt;&lt;code&gt;shiny.png&lt;/code&gt;&lt;br/&gt;&lt;code&gt;style.css&lt;/code&gt;")]
+    end
+    subgraph Pkg["&lt;strong&gt;app.py&lt;/strong&gt;"]
+        Const("&lt;code&gt;WWW = Path(__file__).parent / 'www'&lt;/code&gt;")
+        Mount("&lt;code&gt;App(..., static_assets={'/www': WWW})&lt;/code&gt;")
+    end
+    subgraph Web["&lt;strong&gt;Browser&lt;/strong&gt;"]
+        Url(["&lt;code&gt;/www/shiny.png&lt;/code&gt;&lt;br/&gt;&lt;code&gt;/www/style.css&lt;/code&gt;"])
+    end
+
+    Folder --&gt;|"i. located by"| Const
+    Const --&gt;|"ii. mounted by"| Mount
+    Mount --&gt;|"iii. served at"| Url
+
+    style Disk fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Pkg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Web fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Folder fill:#4CBB9D,color:#FFFFFF
+    style Const fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mount fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Url fill:#4CBB9D,color:#FFFFFF
+</pre>
+</div>
+<p></p><figcaption> From the www/ folder on disk to the /www URL</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="serving-www-with-static_assets" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="serving-www-with-static_assets"><span class="header-section-number">9.3</span> Serving <code>www/</code> with <code>static_assets</code></h2>
+<p><code>App()</code> takes a <code>static_assets</code> argument that maps URL paths to folders. The only change to <code>create_app()</code> is that argument:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> create_app() <span class="op">-&gt;</span> App:</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># docstring omitted</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> App(app_ui(), app_server, static_assets<span class="op">=</span>{<span class="st">"/www"</span>: WWW})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>static_assets</code> also accepts a single path (<code>static_assets=WWW</code>), which mounts the folder at <code>/</code>. I prefer the dictionary with a <code>"/www"</code> key for two reasons:</p>
+<ol type="1">
+<li>It mirrors <code>addResourcePath("www", ...)</code> in the R version, so the URLs in both apps look the same (<code>www/shiny.png</code>).</li>
+<li>It keeps the files off <code>/</code>. With a prefix, every static file lives under one path, and nothing in <code>www/</code> can collide with a route Shiny uses itself.</li>
+</ol>
+<p>The dictionary form also scales. If <code>pyap</code> later needs a second folder (fonts, for example), it gets its own key instead of being mixed into <code>www/</code>.</p>
+</section>
+<section id="adding-the-logo" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="adding-the-logo"><span class="header-section-number">9.4</span> Adding the logo</h2>
+<p>The logo goes at the top of the sidebar. <code>09_www</code> adds a <code>ui.img()</code> to <code>ui.sidebar()</code> in <code>app_ui()</code>, above the inputs from <code>var_input_ui()</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>        ui.sidebar(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>            ui.img(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                src<span class="op">=</span><span class="st">"www/shiny.png"</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                alt<span class="op">=</span><span class="st">"Shiny logo"</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                height<span class="op">=</span><span class="dv">60</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                class_<span class="op">=</span><span class="st">"pyap-logo"</span>,</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>            ),</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            var_input_ui(<span class="st">"vars"</span>),</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        ),</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>src="www/shiny.png"</code> is a URL, not a file path. The browser asks the server for <code>/www/shiny.png</code>, and the <code>"/www"</code> mount answers with <code>src/pyap/www/shiny.png</code>. The <code>alt</code> text is for screen readers (and for anyone whose image fails to load). <code>class_</code> has a trailing underscore because <code>class</code> is a reserved word in Python, and the <code>pyap-logo</code> class is the hook the stylesheet uses below.</p>
+</section>
+<section id="adding-the-css" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="adding-the-css"><span class="header-section-number">9.5</span> Adding the CSS</h2>
+<p><code>style.css</code> is short. It centers the logo and gives the sidebar a light blue background:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/www/style.css</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="src/pyap/www/style.css"><pre class="sourceCode css code-with-copy"><code class="sourceCode css"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* Styles for the pyap movies app (loaded with ui.include_css()). */</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">.pyap-logo</span> {</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">display</span><span class="ch">:</span> <span class="dv">block</span><span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">margin</span><span class="ch">:</span> <span class="dv">10</span><span class="dt">px</span> <span class="bu">auto</span> <span class="dv">20</span><span class="dt">px</span> <span class="bu">auto</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">.bslib-sidebar-layout</span> <span class="op">&gt;</span> <span class="fu">.sidebar</span> {</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="kw">background-color</span><span class="ch">:</span> <span class="cn">#f4f8fb</span><span class="op">;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The first rule targets the class we gave the image. An <code>&lt;img&gt;</code> is an inline element, so <code>display: block</code> lets <code>auto</code> margins on the left and right center it. The second rule targets the sidebar that <code>ui.page_sidebar()</code> builds. Shiny uses the <code>bslib</code> sidebar layout, so the sidebar is an element with the <code>sidebar</code> class directly inside one with the <code>bslib-sidebar-layout</code> class.</p>
+<section id="ui.include_css" class="level3" data-number="9.5.1">
+<h3 data-number="9.5.1" class="anchored" data-anchor-id="ui.include_css"><span class="header-section-number">9.5.1</span> <code>ui.include_css()</code></h3>
+<p><code>ui.include_css()</code> takes a path to a CSS file and adds a <code>&lt;link&gt;</code> tag for it to the page <code>&lt;head&gt;</code>. <code>09_www</code> adds it to <code>app_ui()</code>, right after the sidebar:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.page_sidebar(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>        ui.sidebar(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>            <span class="co"># logo and inputs</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        ui.include_css(WWW <span class="op">/</span> <span class="st">"style.css"</span>),</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        ui.p(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>            <span class="co"># data source note</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>        scatter_display_ui(<span class="st">"plot"</span>),</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The argument is a file path (<code>WWW / "style.css"</code>), not a URL. <code>ui.include_css()</code> copies the file into a hashed <code>lib/include-css-&lt;hash&gt;/</code> route and points the <code>&lt;link&gt;</code> tag there. That’s why it works without <code>static_assets</code>. The <code>/www</code> mount still matters for the logo, which has no <code>include_</code> helper.</p>
+<div id="co_box_include_css_sidebar" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><span style="font-weight: bold; font-size: 1.05em;"><code>ui.include_css()</code> goes after <code>ui.sidebar()</code></span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>ui.page_sidebar()</code> treats its first argument as the sidebar. Putting <code>ui.include_css()</code> at the top of the page (where a <code>&lt;link&gt;</code> tag usually goes) stops the app before it starts:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>ui.page_sidebar(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    ui.include_css(WWW <span class="op">/</span> <span class="st">"style.css"</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    ui.sidebar(var_input_ui(<span class="st">"vars"</span>)),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="co"># ...</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>TypeError: `sidebar=` is not a `Sidebar` instance. Use `ui.sidebar(...)` to create one.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>&lt;link&gt;</code> tag ends up in the <code>&lt;head&gt;</code> no matter where the call sits, so moving <code>ui.include_css()</code> after <code>ui.sidebar(...)</code> fixes the error and changes nothing else.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="two-urls-for-one-file" class="level3" data-number="9.5.2">
+<h3 data-number="9.5.2" class="anchored" data-anchor-id="two-urls-for-one-file"><span class="header-section-number">9.5.2</span> Two URLs for one file</h3>
+<p><code>style.css</code> now has two URLs. <code>ui.include_css()</code> serves a copy under <code>lib/</code>, and <code>static_assets</code> serves the original under <code>/www</code>. Only the <code>lib/</code> copy is linked from the page:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Css[("&lt;code&gt;src/pyap/www/style.css&lt;/code&gt;")]
+    subgraph Inc["&lt;strong&gt;ui.include_css()&lt;/strong&gt;"]
+        Lib("copy at&lt;br/&gt;&lt;code&gt;lib/include-css-&amp;lt;hash&amp;gt;/style.css&lt;/code&gt;")
+        Link("&lt;code&gt;&amp;lt;link&amp;gt;&lt;/code&gt; tag in &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt;")
+    end
+    subgraph Stat["&lt;strong&gt;static_assets&lt;/strong&gt;"]
+        Www("original at&lt;br/&gt;&lt;code&gt;/www/style.css&lt;/code&gt;")
+        NoLink("served, but&lt;br/&gt;not linked")
+    end
+
+    Css --&gt; Lib --&gt; Link
+    Css --&gt; Www --&gt; NoLink
+
+    style Inc fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Stat fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Css fill:#4CBB9D,color:#FFFFFF
+    style Lib fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Link fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Www fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style NoLink fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> ui.include_css() and static_assets serve style.css at two URLs</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The extra URL does no harm. It’s a side effect of keeping the stylesheet in the same folder as the logo. If you’d rather link the <code>/www</code> copy yourself, replace <code>ui.include_css()</code> with <code>ui.head_content(ui.tags.link(rel="stylesheet", href="www/style.css"))</code>. I kept <code>ui.include_css()</code> because it takes a path we already have (<code>WWW</code>) and builds the tag for us.</p>
+</section>
+</section>
+<section id="confirming-the-routes" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="confirming-the-routes"><span class="header-section-number">9.6</span> Confirming the routes</h2>
+<p>The quickest way to check the routes is to run the app and ask for each URL with <code>curl</code>. Start the app in one terminal:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run pyap.app:app <span class="at">--port</span> 8147</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In a second terminal, the loop below requests each path and prints the status code, the content type, and the size in bytes. The list includes three paths that should fail:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> / /www/shiny.png /www/style.css /shiny.png /www/missing.png /style.css<span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">printf</span> <span class="st">'%s -&gt; '</span> <span class="st">"</span><span class="va">$p</span><span class="st">"</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">curl</span> <span class="at">-s</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">'%{http_code} %{content_type} %{size_download}\n'</span> <span class="st">"http://127.0.0.1:8147</span><span class="va">$p</span><span class="st">"</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>/ -&gt; 200 text/html; charset=utf-8 7779</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>/www/shiny.png -&gt; 200 image/png 174038</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>/www/style.css -&gt; 200 text/css; charset=utf-8 201</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>/shiny.png -&gt; 404 text/plain; charset=utf-8 9</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>/www/missing.png -&gt; 404 text/plain; charset=utf-8 9</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>/style.css -&gt; 404 text/plain; charset=utf-8 9</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The first three lines are what we want. The logo comes back as <code>image/png</code> at 174,038 bytes (the size of <code>shiny.png</code>), and the stylesheet as <code>text/css</code> at 201 bytes. The 404s matter just as much:</p>
+<ul>
+<li><code>/shiny.png</code> and <code>/style.css</code> fail because the folder is mounted at <code>/www</code>, not <code>/</code>.</li>
+<li><code>/www/missing.png</code> fails because the mount only serves files that exist in <code>www/</code>.</li>
+</ul>
+<p>All three 404 responses are the 9 byte body <code>Not Found</code>. The diagram below traces two of these requests:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Browser(["Browser"])
+    Prefix{"i. Does the path&lt;br/&gt;start with &lt;code&gt;/www&lt;/code&gt;?"}
+    Exists{"ii. Is the file&lt;br/&gt;in &lt;code&gt;src/pyap/www/&lt;/code&gt;?"}
+    Ok("&lt;strong&gt;200&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;/www/shiny.png&lt;/code&gt;&lt;br/&gt;&lt;code&gt;image/png&lt;/code&gt;")
+    NoFile("&lt;strong&gt;404&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;/www/missing.png&lt;/code&gt;")
+    NoRoute("&lt;strong&gt;404&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;/shiny.png&lt;/code&gt;")
+
+    Browser --&gt;|"GET"| Prefix
+    Prefix --&gt;|"yes"| Exists
+    Prefix --&gt;|"no"| NoRoute
+    Exists --&gt;|"yes"| Ok
+    Exists --&gt;|"no"| NoFile
+
+    style Browser fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Prefix fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Exists fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Ok fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style NoFile fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style NoRoute fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Requests for /www/shiny.png and /shiny.png</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="the-rendered-html" class="level3" data-number="9.6.1">
+<h3 data-number="9.6.1" class="anchored" data-anchor-id="the-rendered-html"><span class="header-section-number">9.6.1</span> The rendered HTML</h3>
+<p>Next, we can confirm the page links to both files. The command below pulls the <code>&lt;link&gt;</code> and <code>&lt;img&gt;</code> tags out of the HTML that Shiny sends:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:8147/ <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-oE</span> <span class="st">'&lt;link[^&gt;]*include-css[^&gt;]*&gt;|&lt;img[^&gt;]*shiny.png[^&gt;]*&gt;'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>&lt;link href="lib/include-css-7cb4e1ea24d11f2988574923b3c87235f0ba7714-0.0/style.css" rel="stylesheet"/&gt;</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>&lt;img src="www/shiny.png" alt="Shiny logo" height="60" class="pyap-logo"/&gt;</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The hash in the <code>lib/</code> folder name will be different on your machine. I can confirm that copy is served too by requesting it the same way:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">'%{http_code} %{content_type} %{size_download}\n'</span> <span class="dt">\</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  http://127.0.0.1:8147/lib/include-css-7cb4e1ea24d11f2988574923b3c87235f0ba7714-0.0/style.css</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>200 text/css; charset=utf-8 201</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The same 201 bytes come back from <code>lib/</code> and from <code>/www</code>. That’s the one stylesheet at the two URLs from the diagram above.</p>
+</section>
+</section>
+<section id="keep-www-public" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="keep-www-public"><span class="header-section-number">9.7</span> Keep <code>www/</code> public</h2>
+<p><code>static_assets</code> serves every file in the folder it’s given. It doesn’t check a list, and it doesn’t hide files the UI never mentions. If a file is in <code>src/pyap/www/</code>, anyone who can reach the app can download it by guessing its name.</p>
+<div id="co_box_www_public" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">Everything in <code>www/</code> is public</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Only put files in <code>www/</code> that you’d be comfortable posting on a public web page: images, stylesheets, scripts, and fonts. Keep these somewhere else:</p>
+<ul>
+<li>Data files (they belong in <code>src/pyap/data/</code>, which is not mounted)</li>
+<li>Credentials, <code>.env</code> files, and API keys</li>
+<li>Notes, drafts, and source files for the images</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The <code>data/</code> folder shows the difference. <code>movies.csv</code> ships in the same wheel as <code>shiny.png</code>, but no URL reaches it, because only <code>www/</code> is passed to <code>static_assets</code>.</p>
+</section>
+<section id="shipping-www-in-the-wheel" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="shipping-www-in-the-wheel"><span class="header-section-number">9.8</span> Shipping <code>www/</code> in the wheel</h2>
+<p>The last check is the one that matters for users: do the files survive an install? <code>uv_build</code> includes every file under <code>src/pyap/</code>, so we don’t need to change <code>pyproject.toml</code>. We can confirm that by building the wheel and listing what’s inside it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> build <span class="at">--wheel</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> <span class="at">-l</span> dist/pyap-0.1.0-py3-none-any.whl <span class="kw">|</span> <span class="fu">grep</span> www</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>        0  01-01-1980 00:00   pyap/www/</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>   174038  01-01-1980 00:00   pyap/www/shiny.png</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>      201  01-01-1980 00:00   pyap/www/style.css</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Both files are in the wheel with the same sizes <code>curl</code> reported. The diagram below shows where they go from here:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Src["&lt;strong&gt;Source&lt;/strong&gt;"]
+        SrcWww[("&lt;code&gt;src/pyap/www/&lt;/code&gt;")]
+    end
+    subgraph Whl["&lt;strong&gt;Wheel&lt;/strong&gt;"]
+        WhlWww[("&lt;code&gt;pyap/www/&lt;/code&gt;")]
+    end
+    subgraph Env["&lt;strong&gt;Installed&lt;/strong&gt;"]
+        SiteWww[("&lt;code&gt;site-packages/pyap/www/&lt;/code&gt;")]
+        Const("&lt;code&gt;WWW&lt;/code&gt; points here")
+    end
+
+    SrcWww --&gt;|"i. uv build"| WhlWww
+    WhlWww --&gt;|"ii. uv pip install"| SiteWww
+    SiteWww --&gt;|"iii. Path(__file__).parent"| Const
+
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Whl fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Env fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style SrcWww fill:#4CBB9D,color:#FFFFFF
+    style WhlWww fill:#4CBB9D,color:#FFFFFF
+    style SiteWww fill:#4CBB9D,color:#FFFFFF
+    style Const fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> www/ travels from the source folder to site-packages</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="running-an-installed-copy" class="level3" data-number="9.8.1">
+<h3 data-number="9.8.1" class="anchored" data-anchor-id="running-an-installed-copy"><span class="header-section-number">9.8.1</span> Running an installed copy</h3>
+<p>To test an installed copy, I create a clean virtual environment outside the project and install the wheel into it. <code>pyap</code> requires Python 3.12 or later, so we ask <code>uv</code> for that version:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> venv <span class="at">--python</span> 3.12 pyap-check</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install <span class="at">--python</span> pyap-check/bin/python path/to/pyap/dist/pyap-0.1.0-py3-none-any.whl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Now <code>WWW</code> should point inside that environment, not at the project. The command below prints its path relative to the environment and lists the folder:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pyap-check/bin/python</span> <span class="at">-c</span> <span class="st">"import sys, pyap.app; print(pyap.app.WWW.relative_to(sys.prefix)); print(sorted(p.name for p in pyap.app.WWW.iterdir()))"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>lib/python3.12/site-packages/pyap/www</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>['shiny.png', 'style.css']</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>WWW</code> found the installed folder with no change to the code. To finish, we can run the installed app with <code>run()</code> from the <a href="./launch.html">Launch</a> chapter and request the same URLs:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pyap-check/bin/python</span> <span class="at">-c</span> <span class="st">"from pyap import run; run(port=8149, launch_browser=False)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In a second terminal, the <code>curl</code> loop from above (with <code>8149</code> as the port and the first three paths) prints:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>/ -&gt; 200 text/html; charset=utf-8 7785</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>/www/shiny.png -&gt; 200 image/png 174038</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>/www/style.css -&gt; 200 text/css; charset=utf-8 201</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The installed app serves the logo and the stylesheet from <code>site-packages</code>. The <code>pyap</code> console command in <code>pyap-check/bin/</code> runs the same <code>run()</code> function, so it serves the same files.</p>
+</section>
+</section>
+<section id="what-the-r-book-covers" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="what-the-r-book-covers"><span class="header-section-number">9.9</span> What the R book covers</h2>
+<p>The <a href="https://mjfrigaard.github.io/shiny-app-pkgs/resources.html">Resources</a> chapter of the R book uses <code>inst/</code> for more than static files. It ships alternate versions of the app: a <code>bslib</code> layout and an app built on the <code>ggplot2movies</code> data. It also ships a Quarto document that runs as a Shiny app, and an <code>inst/prod/</code> folder laid out for deployment. <code>launch_app()</code> gets an <code>app</code> argument to pick among them.</p>
+<p><code>pyap</code> doesn’t do any of that on this branch. Its one app reads one dataset, and <code>www/</code> holds only the files that app’s browser needs. If you need alternate apps in a Python package, the same tools apply. Put each app’s files in its own folder under <code>src/pyap/</code>, find them with <code>Path(__file__).parent</code>, and give each app its own <code>static_assets</code> mount.</p>
+</section>
+<section id="recap" class="level2" data-number="9.10">
+<h2 data-number="9.10" class="anchored" data-anchor-id="recap"><span class="header-section-number">9.10</span> Recap</h2>
+<p>In this chapter we gave <code>pyap</code> a logo and a stylesheet, and confirmed they work from source and from an install:</p>
+<ol type="1">
+<li>Static files go in <code>src/pyap/www/</code>, inside the package, so <code>uv_build</code> puts them in the wheel with no change to <code>pyproject.toml</code>.</li>
+<li><code>WWW = Path(__file__).parent / "www"</code> finds the folder in development and in <code>site-packages</code>. It plays the part of <code>system.file()</code>.</li>
+<li><code>App(..., static_assets={"/www": WWW})</code> serves the folder at <code>/www</code>, the way <code>addResourcePath("www", ...)</code> does in R. The prefix keeps the files off <code>/</code>, so <code>/shiny.png</code> returns a 404.</li>
+<li><code>ui.img(src="www/shiny.png")</code> uses a URL, not a file path. <code>ui.include_css(WWW / "style.css")</code> uses a file path, serves a copy under <code>lib/</code>, and must come after <code>ui.sidebar()</code> in <code>ui.page_sidebar()</code>.</li>
+<li><code>curl</code> confirmed the 200s and the 404s, and the rendered HTML confirmed the <code>&lt;link&gt;</code> and <code>&lt;img&gt;</code> tags. A clean install served the same files.</li>
+<li><code>static_assets</code> exposes the whole folder, so <code>www/</code> holds only files that are safe to publish.</li>
+</ol>
+<p>This chapter ends the App-Packages part of the book. <code>pyap</code> is now an installable package that ships its data and its static files, and launches with one command. In the next part, <a href="./debug.html">Debugging</a>, we’ll look at what to do when that app doesn’t behave the way we expect.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://shiny.posit.co/py/docs/ui-customize.html#serve-local-files">Serve local files</a>: the Shiny for Python guide to <code>static_assets</code> (the same page covers CSS files).</li>
+<li><a href="https://shiny.posit.co/py/api/core/ui.include_css.html"><code>ui.include_css()</code></a>: the API reference, including the <code>method</code> argument.</li>
+<li><a href="https://docs.python.org/3/library/importlib.resources.html"><code>importlib.resources</code></a>: reading package data, as in the <a href="./data.html">Data</a> chapter.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1827,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/resources.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/resources.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
