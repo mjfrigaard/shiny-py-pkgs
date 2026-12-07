@@ -2,4 +2,730 @@
 title: "Launch"
 ---
 
-This chapter covers how to define a package entry point so users can launch the Shiny app with a single command (e.g., `myapp run`) instead of calling `shiny run app.py` directly.
+In the [Data](data.qmd) chapter, `movies.csv` moved inside the package, and `import pyap.app` started working from any directory. The app still starts the same way it did in the [Whole Game](whole_game.qmd) chapter, though: we hand `shiny run` the path to `src/pyap/app.py`. This chapter replaces that file path with a launch function, a terminal command, and a small `app.py` for deployment.
+
+````{python}
+#| label: co_box_comparison_to_r_launch
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to launching R app-packages',
+    contents=r'''
+If you've read the [Launch](https://mjfrigaard.github.io/shiny-app-pkgs/launch.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know `sap` launches its app in three ways:
+
+* `launch_app()` is an exported function that wraps `shinyApp(ui = movies_ui(), server = movies_server)`
+* `shinyApp()`, `shinyAppDir()`, `runApp()`, and `startApp()` build or run the app object
+* `app.R` in the project root loads the package and calls `launch_app()` so Posit Connect and shinyapps.io can deploy it
+
+Python has the same pieces under different names. `create_app()` builds the app object (like `shinyApp()`), `run()` starts a server with `shiny.run_app()` (like `runApp()`), and a root `app.py` serves deployment. Python adds one thing R packages don't have: a terminal command, declared in `pyproject.toml`, that launches the app without opening Python at all.
+''',
+    fold=True,
+)
+````
+
+The `08_launch` branch builds on `07_data`, and the next chapter's branch, `09_www`, builds on this one:
+
+```{mermaid}
+%%| fig-cap: 'The branches around this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B07("<strong>07_data</strong><br/><code>load_movies()</code>")
+    B08("<strong>08_launch</strong><br/><code>create_app()</code> +<br/><code>run()</code>")
+    B09("<strong>09_www</strong><br/>next chapter")
+
+    B07 --> B08 --> B09
+
+    style B07 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B08 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B09 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+Check out the `08_launch` branch and sync the environment:
+
+```bash
+git checkout 08_launch
+uv sync
+```
+
+## Why the file path has to go
+
+Every chapter so far has started the app with `uv run shiny run src/pyap/app.py`. That command works, but it treats `app.py` as a script that happens to live in a folder, not as part of the `pyap` package. In the [Dependencies](dependencies.qmd) chapter, this was the reason the modules in `src/pyap/` imported each other with absolute imports (`from pyap.utils import ...`).
+
+### How `shiny run` reads a file path
+
+When `shiny run` gets a path that ends in `.py`, it splits it into a folder and a file name. It adds the folder (`src/pyap/`) to Python's import path, then imports the file as a top level module named `app`. A module path like `pyap.app:app` skips that step: Python finds `pyap` in `.venv/`, then imports `app` as a module *inside* the package.
+
+The diagram below shows both routes:
+
+```{mermaid}
+%%| fig-cap: 'File path launch vs. module path launch'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph FilePath["<strong>File path</strong>"]
+        F1(["<code>shiny run src/pyap/app.py</code>"])
+        F2("i. add <code>src/pyap/</code><br/>to the import path")
+        F3("ii. import module <code>app</code><br/>(no parent package)")
+        F4("iii. <code>from .datasets import ...</code>")
+        F1 --> F2 --> F3 --> F4
+    end
+    subgraph ModPath["<strong>Module path</strong>"]
+        M1(["<code>shiny run pyap.app:app</code>"])
+        M2("i. find <code>pyap</code><br/>in <code>.venv/</code>")
+        M3("ii. import module <code>pyap.app</code><br/>(parent package: <code>pyap</code>)")
+        M4("iii. <code>from .datasets import ...</code>")
+        M1 --> M2 --> M3 --> M4
+    end
+    F4 --x Fail{{"<code>ImportError</code>"}}
+    M4 --> Ok("<code>pyap.datasets</code> found")
+
+    style FilePath fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style ModPath fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style M1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style M2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style M3 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style M4 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Ok fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+A relative import like `from .datasets import load_movies` tells Python to import `datasets` from the package this module belongs to. Under the file path launch, `app` belongs to no package, so Python has nowhere to look. The `08_launch` branch switches the modules to relative imports, and the old command now fails (the traceback is trimmed to its last lines):
+
+```bash
+uv run shiny run src/pyap/app.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+  File ".../src/pyap/app.py", line 17, in <module>
+    from .datasets import load_movies
+ImportError: attempted relative import with no known parent package
+```
+
+:::
+
+This is the error the [Dependencies](dependencies.qmd) chapter warned about. The fix isn't to go back to absolute imports. It's to stop launching the app by file path.
+
+### Launching with the module path
+
+The module path names the package, the module, and the app object as `package.module:object`. `shiny run` imports `pyap.app` the same way any other Python code would, so relative imports inside the package resolve:
+
+```bash
+uv run shiny run pyap.app:app
+```
+
+::: {style="font-style: italic;"}
+
+```default
+INFO:     Started server process [55084]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+```
+
+:::
+
+We can confirm the app is working by opening `http://127.0.0.1:8000` in a browser. The module path also works from any folder, because Python finds `pyap` in the environment instead of on disk next to us. During development, add `--reload` (and `--launch-browser`) to get the edit and save loop from the [Development Workflow](development.qmd) chapter:
+
+```bash
+uv run shiny run --reload --launch-browser pyap.app:app
+```
+
+The README on `08_launch` makes the same change, so anyone who clones the repository sees the new commands first.
+
+## Building the app with `create_app()`
+
+The second change on this branch is the shape of `src/pyap/app.py`. Until now, the file built the UI and the app object as module level variables. `08_launch` wraps each piece in a function and adds a factory that combines them.
+
+````{python}
+#| label: co_box_new_names
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='o',
+    look='default',
+    header='New names in `app.py`',
+    contents=r'''
+Two names from earlier chapters change on this branch:
+
+* The `server()` function is renamed `app_server()`
+* The `app_ui` object becomes a function, `app_ui()`, that returns the UI
+
+The `app` object keeps its name, because `shiny run`, `shiny.run_app()`, and deployment servers all look for an attribute called `app`.
+''',
+    fold=False,
+)
+````
+
+The full file is below. The docstrings are the same style as the [Documentation](document.qmd) chapter, so I've folded the code:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide src/pyap/app.py (app_ui, app_server, create_app)'
+import shiny
+from shiny import App, Inputs, Outputs, Session, ui
+
+from .datasets import load_movies
+from .mod_scatter_display import scatter_display_server, scatter_display_ui
+from .mod_var_input import var_input_server, var_input_ui
+
+
+def app_ui() -> ui.Tag:
+    """Build the UI for the movies app.
+
+    Returns
+    -------
+    shiny.ui.Tag
+        A sidebar page holding the inputs from `var_input_ui()`, a note
+        on the data source, and the plot from `scatter_display_ui()`.
+    """
+    movies = load_movies()
+    return ui.page_sidebar(
+        ui.sidebar(var_input_ui("vars")),
+        ui.p(
+            "These data were obtained from ",
+            ui.a("IMDB", href="http://www.imdb.com/"),
+            " and ",
+            ui.a("Rotten Tomatoes", href="https://www.rottentomatoes.com/"),
+            ".",
+        ),
+        ui.p(
+            f"The data represent {len(movies)} randomly sampled movies "
+            "released between 1972 to 2014 in the United States."
+        ),
+        scatter_display_ui("plot"),
+    )
+
+
+def app_server(input: Inputs, output: Outputs, session: Session) -> None:
+    """Server logic for the movies app.
+
+    Calls the server function of each module with the same id used in
+    `app_ui()`, and passes the selected inputs from `var_input_server()`
+    to `scatter_display_server()`.
+
+    Parameters
+    ----------
+    input : shiny.Inputs
+        The app inputs.
+    output : shiny.Outputs
+        The app outputs.
+    session : shiny.Session
+        The current user session.
+    """
+    selected_vars = var_input_server("vars")
+    scatter_display_server("plot", df=load_movies(), var_inputs=selected_vars)
+
+
+def create_app() -> App:
+    """Create the movies app.
+
+    Returns
+    -------
+    shiny.App
+        The app built from `app_ui()` and `app_server()`.
+
+    Examples
+    --------
+    >>> from pyap.app import create_app
+    >>> type(create_app()).__name__
+    'App'
+    """
+    return App(app_ui(), app_server)
+
+
+app = create_app()
+```
+
+The imports at the top are now relative (`from .datasets import ...`), and `mod_scatter_display.py` makes the same change (`from .utils import scatter_plot`). A relative import doesn't repeat the package name, so the modules keep working if the package is ever renamed.
+
+### What each function does
+
+`create_app()` is the only function that calls `App()`. It builds the UI by calling `app_ui()`, and passes `app_server` (the function itself, not a call) for Shiny to run once per session. The modules from the [Shiny for Python](shiny.qmd) chapter sit one level below:
+
+```{mermaid}
+%%| fig-cap: 'The structure of create_app()'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Factory[["<code>create_app()</code>"]]
+    subgraph UI["<strong>UI</strong>"]
+        AppUI("<code>app_ui()</code>")
+        VarUI("<code>var_input_ui('vars')</code>")
+        PlotUI("<code>scatter_display_ui('plot')</code>")
+        AppUI --> VarUI
+        AppUI --> PlotUI
+    end
+    subgraph Server["<strong>Server</strong>"]
+        AppSrv("<code>app_server()</code>")
+        VarSrv("<code>var_input_server('vars')</code>")
+        PlotSrv("<code>scatter_display_server('plot')</code>")
+        AppSrv --> VarSrv
+        AppSrv --> PlotSrv
+    end
+    Data[("<code>load_movies()</code>")]
+    AppObj(["<code>App</code> object"])
+
+    Factory --> AppUI
+    Factory --> AppSrv
+    Data -.-> AppUI
+    Data -.-> AppSrv
+    Factory --> AppObj
+
+    style UI fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Server fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Factory fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style AppObj fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+The module ids (`'vars'` and `'plot'`) still pair each UI function with its server function. Nothing inside the modules changed except the one import.
+
+### Why `app_ui` is a function
+
+On `07_data`, `app.py` called `load_movies()` at the top of the file, so the data were read the moment anything imported `pyap.app`. `08_launch` moves that call inside `app_ui()` and `app_server()`. The data are read when the app is built, not when the module is imported.
+
+`load_movies()` is cached (the `@cache` decorator from the [Data](data.qmd) chapter), so calling it in both functions still reads `movies.csv` once. Each server session gets the same data frame back.
+
+Making `app_ui()` a function also gives tests a clean way in. A test can call `create_app()` to build a fresh app, or `app_ui()` to check the UI alone, without importing a module that has already built one. We'll use both in the testing chapters.
+
+### Viewing the call tree
+
+A diagram like the one above is easy to draw and easy to get wrong. I've found it's more reliable to build the tree from the code itself with [`callgrove`](https://mjfrigaard.github.io/callgrove/), which reads the source files without importing or running them. It's a documentation tool, so we don't need to add it to the project. `uv run --with` installs it for one session:
+
+```bash
+uv run --with "callgrove @ git+https://github.com/mjfrigaard/callgrove" python
+```
+
+The `max_depth` argument limits the tree to the functions `create_app()` calls directly:
+
+```{python}
+#| eval: false
+#| code-fold: false
+from callgrove import call_tree_dir
+
+print(call_tree_dir("src/pyap", root="create_app", max_depth=1))
+```
+
+::: {style="font-style: italic;"}
+
+```default
+█─create_app
+├─app_ui
+└─app_server
+```
+
+:::
+
+`modules_only=True` keeps only the functions decorated with `@module.ui` or `@module.server`. `app_ui()` and `app_server()` aren't decorated, so they drop out and the four module functions move up a level:
+
+```{python}
+#| eval: false
+#| code-fold: false
+print(call_tree_dir("src/pyap", root="create_app", modules_only=True))
+```
+
+::: {style="font-style: italic;"}
+
+```default
+█─create_app
+├─var_input_ui
+├─scatter_display_ui
+├─var_input_server
+└─scatter_display_server
+```
+
+:::
+
+The complete tree (with `load_movies()`, the reactive functions inside each server, and `scatter_plot()`) is in the Notes section of the `create_app()` docstring. We'll print it from `run()` in the next section.
+
+## The `run()` function
+
+`run()` is the launch function users call. It's the Python version of `launch_app()` in `sap`, and it lives at the bottom of `src/pyap/app.py`:
+
+```{python}
+#| eval: false
+#| code-fold: false
+def run(
+    host: str = "127.0.0.1", # <1>
+    port: int = 8000, # <2>
+    reload: bool = False, # <3>
+    launch_browser: bool = True, # <4>
+) -> None:
+    shiny.run_app(
+        "pyap.app:app", # <5>
+        host=host,
+        port=port,
+        reload=reload,
+        launch_browser=launch_browser,
+    )
+```
+1. The address to listen on. `127.0.0.1` keeps the app on this machine.
+2. The port to listen on. `0` picks a random free port.
+3. Restart the app when the source files change.
+4. Open the app in a browser once the server starts (`shiny.run_app()` defaults to `False`).
+5. The app as an import string, the same module path we gave `shiny run`.
+
+`run()` calls `shiny.run_app()`, the Python function behind the `shiny run` command. We import `shiny` and call it with the `shiny.` prefix, so the source of the call stays visible (the same reason we write `pd.read_csv()` instead of importing `read_csv`).
+
+### Why `run()` passes a string
+
+`shiny.run_app()` accepts either an `App` object or an import string, so it's tempting to write `shiny.run_app(app)`. That works until we ask for `reload=True`. A reload starts a new Python process, and the new process can't receive an object from the old one. It needs a string it can import.
+
+Here's what a small test app printed when I passed the `App` object with `reload=True`:
+
+::: {style="font-style: italic;"}
+
+```default
+WARNING:  Current configuration will not reload as not all conditions are met, please refer to documentation.
+WARNING:  You must pass the application as an import string to enable 'reload' or 'workers'.
+```
+
+:::
+
+The app never started. With `"pyap.app:app"`, the same request works. We can confirm this by calling `run()` with `reload=True` from the project root:
+
+```bash
+uv run python -c "from pyap import run; run(port=8198, reload=True, launch_browser=False)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+INFO:     Will watch for changes in these directories: ['.../pyap']
+INFO:     Uvicorn running on http://127.0.0.1:8198 (Press CTRL+C to quit)
+INFO:     Started reloader process [55149] using WatchFiles
+INFO:     Started server process [55158]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+```
+
+:::
+
+The reloader watches the current folder, so run it from the project root when you want saves in `src/pyap/` to restart the app.
+
+### The `run()` call tree
+
+`callgrove` follows the `"pyap.app:app"` string from `run()` to the `app` object, and from there into `create_app()`. Passing `root="run"` prints the whole app:
+
+```{python}
+#| eval: false
+#| code-fold: false
+print(call_tree_dir("src/pyap", root="run"))
+```
+
+::: {style="font-style: italic;"}
+
+```default
+█─run
+└─█─pyap.app:app
+  └─█─create_app
+    ├─█─app_ui
+    │ ├─load_movies
+    │ ├─var_input_ui
+    │ └─scatter_display_ui
+    └─█─app_server
+      ├─█─var_input_server
+      │ ├─var_input_server.plot_title
+      │ └─var_input_server.selected
+      ├─█─scatter_display_server
+      │ └─█─scatter_display_server.scatterplot
+      │   └─scatter_plot
+      └─load_movies
+```
+
+:::
+
+Nested functions get dotted names, so `var_input_server.selected` is the reactive defined inside `var_input_server()`. `scatter_plot()` sits at the bottom of the tree, inside the render function that draws the plot.
+
+## Exporting `run()`
+
+In the [Dependencies](dependencies.qmd) chapter, the app stayed out of `__init__.py` because importing it read `movies.csv` from the working directory. The [Data](data.qmd) chapter fixed that, so `08_launch` adds `run()` to the public API. All three imports in `__init__.py` are now relative:
+
+```{.python filename="src/pyap/__init__.py"}
+from .app import run
+from .datasets import load_movies
+from .utils import scatter_plot
+
+__all__ = ["load_movies", "run", "scatter_plot"]
+```
+
+Printing `__all__` confirms the export:
+
+```bash
+uv run python -c "import pyap; print(pyap.__all__)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+['load_movies', 'run', 'scatter_plot']
+```
+
+:::
+
+### What `import pyap` does now
+
+Exporting `run()` has a cost. `from .app import run` imports all of `pyap.app`, and the last line of that module is `app = create_app()`. Every `import pyap` now builds the app, even for a user who only wants `scatter_plot()`. We can see it by checking whether `pyap.app` was loaded and what `app` is:
+
+```bash
+uv run python -c "import pyap, sys; print('pyap.app' in sys.modules, type(pyap.app.app).__name__)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+True App
+```
+
+:::
+
+For `pyap`, this is cheap: building the app reads one cached CSV and creates the UI objects. I've kept it because `pyap.run()` is how most users will start the app. A package with a slow app (a large model or a database connection) should do that work inside the server, not when `app_ui()` runs.
+
+## The `pyap` command
+
+Most users shouldn't need to open Python to start the app. `[project.scripts]` in `pyproject.toml` turns `run()` into a terminal command. We first saw this table in the [Whole Game](whole_game.qmd) chapter, and `08_launch` adds it to `pyap`:
+
+```{.toml filename="pyproject.toml"}
+[project.scripts]
+pyap = "pyap.app:run"
+```
+
+The key (`pyap`) is the command name. The value points to a function with the same `module:object` form as the app's module path, but here the object is a function that Python calls.
+
+### From `pyproject.toml` to a command
+
+A build tool copies the entry into the wheel's metadata, and the installer reads it and writes a small executable into the environment. The diagram below follows the entry from `pyproject.toml` to the `pyap` command:
+
+```{mermaid}
+%%| fig-cap: 'What [project.scripts] does'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Source["<strong>Source</strong>"]
+        Toml[/"<code>pyproject.toml</code><br/><code>pyap = 'pyap.app:run'</code>"/]
+    end
+    subgraph Wheel["<strong>Wheel</strong>"]
+        Entry[/"<code>entry_points.txt</code><br/><code>[console_scripts]</code>"/]
+    end
+    subgraph Venv["<strong>Environment</strong>"]
+        Exe("<code>.venv/bin/pyap</code>")
+        RunFn[["<code>pyap.app.run()</code>"]]
+    end
+    Toml -->|"i. <code>uv build</code>"| Entry
+    Entry -->|"ii. <code>uv sync</code> or<br/><code>uv pip install</code>"| Exe
+    Exe -->|"iii. <code>uv run pyap</code>"| RunFn
+
+    style Source fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Wheel fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Venv fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Exe fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style RunFn fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+We can check the first step by building the wheel and printing its entry points file:
+
+```bash
+uv build
+unzip -p dist/pyap-0.1.0-py3-none-any.whl pyap-0.1.0.dist-info/entry_points.txt
+```
+
+::: {style="font-style: italic;"}
+
+```default
+[console_scripts]
+pyap = pyap.app:run
+```
+
+:::
+
+`console_scripts` is the name the [entry points specification](https://packaging.python.org/en/latest/specifications/entry-points/) uses for `[project.scripts]`. Any installer (`uv`, `pip`, `pipx`) reads this file and creates the command.
+
+### Running the command
+
+`uv sync` installs `pyap` into `.venv/` and writes the command there. Adding `[project.scripts]` didn't change any dependency, so `uv.lock` stays the same:
+
+```bash
+uv sync
+uv run pyap
+```
+
+The app opens in a browser on port 8000. The command is a short Python script that imports `run()` and calls it:
+
+```{.python filename=".venv/bin/pyap"}
+#!/.../pyap/.venv/bin/python3
+# -*- coding: utf-8 -*-
+import sys
+from pyap.app import run
+if __name__ == "__main__":
+    if sys.argv[0].endswith("-script.pyw"):
+        sys.argv[0] = sys.argv[0][:-11]
+    elif sys.argv[0].endswith(".exe"):
+        sys.argv[0] = sys.argv[0][:-4]
+    sys.exit(run())
+```
+
+The script calls `run()` with no arguments, so the command always uses the defaults. `pyap --port 9000` won't change the port, because `run()` never reads the command line. For other settings, call `pyap.run(port=9000)` from Python or use `shiny run` with its options.
+
+### Running from another folder
+
+The command also works outside the project folder. `uv run --project` points `uv` at the `pyap` environment from anywhere:
+
+```bash
+uv run --project ~/projects/apps/Python/pyap pyap
+```
+
+````{python}
+#| label: co_box_python_m_pyap
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='What about `python -m pyap`?',
+    contents=r'''
+`python -m pyap` runs a package's `__main__.py` file. `pyap` doesn't have one, so this command fails on `08_launch`. Adding it takes two lines in `src/pyap/__main__.py`:
+
+```python
+from pyap.app import run
+
+run()
+```
+
+I've left it out because `uv run pyap` and `pyap.run()` already cover the same ground.
+''',
+    fold=True,
+)
+````
+
+## A root `app.py` for deployment
+
+Deployment servers don't run terminal commands. [Posit Connect Cloud](https://shiny.posit.co/py/get-started/deploy-cloud.html) and shinyapps.io deploy a Shiny for Python app from a file in the repository. By convention it's `app.py`, and it holds an object named `app` (the same default `shiny run` uses). `08_launch` adds a three line `app.py` to the project root (next to `pyproject.toml`, not in `src/pyap/`):
+
+```{.python filename="app.py"}
+"""Deployment entry point."""
+
+from pyap.app import app  # noqa: F401
+```
+
+The file imports the app object and does nothing else. The `# noqa: F401` comment tells `ruff` the import is used on purpose, even though nothing in the file calls `app`. Root `app.py` imports `pyap` as an installed package, so relative imports inside `pyap` still work.
+
+We can confirm it with the file path launch that failed earlier. This time the path points to the root `app.py`, not the one in `src/pyap/`:
+
+```bash
+uv run shiny run app.py
+```
+
+The app starts on `http://127.0.0.1:8000`, the same as the module path launch.
+
+### Why the root `app.py` isn't in the wheel
+
+`uv build` packages only what's inside `src/pyap/`, so the root `app.py` never reaches users who install `pyap`. That's what we want. Installed users have `pyap` and `pyap.run()`, and the root file only matters where the whole repository is deployed:
+
+```{mermaid}
+%%| fig-cap: 'What goes in the wheel and what stays in the repository'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Repo["<strong>Repository</strong>"]
+        RootApp("<code>app.py</code>")
+        subgraph Src["<strong>src/pyap/</strong>"]
+            PkgApp("<code>app.py</code><br/><code>datasets.py</code><br/><code>mod_*.py</code>, <code>utils.py</code>")
+        end
+    end
+    Whl[("<code>pyap-0.1.0-py3-none-any.whl</code>")]
+    Deploy(["Connect Cloud<br/>shinyapps.io"])
+    Users(["<code>uv pip install</code><br/>users"])
+
+    Src -->|"<code>uv build</code>"| Whl
+    Whl --> Users
+    RootApp -->|"<code>from pyap.app import app</code>"| PkgApp
+    Repo --> Deploy
+
+    style Repo fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style RootApp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style PkgApp fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+The deployment server still has to install `pyap` before the root `app.py` can import it. Connect Cloud installs packages from a `requirements.txt` file, and the [Deploy](deploy.qmd) chapters cover writing one for an app-package.
+
+## Which launch should we use?
+
+We now have four ways to start the app, and all of them end at the same `app` object in `pyap.app`:
+
+```{mermaid}
+%%| fig-cap: 'Four launch routes, one app object'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["<code>uv run pyap</code>"])
+    PyRun(["<code>pyap.run()</code>"])
+    ShinyRun(["<code>shiny run pyap.app:app</code>"])
+    Root(["root <code>app.py</code>"])
+
+    RunFn[["<code>run()</code>"]]
+    RunApp("<code>shiny.run_app('pyap.app:app')</code>")
+
+    subgraph Module["<strong>pyap.app</strong>"]
+        AppObj("<code>app = create_app()</code>")
+    end
+
+    Cmd --> RunFn
+    PyRun --> RunFn
+    RunFn --> RunApp
+    RunApp --> AppObj
+    ShinyRun --> AppObj
+    Root -->|"<code>from pyap.app import app</code>"| AppObj
+
+    style Module fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style AppObj fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style RunFn fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+Each one has a place. This is how I use them:
+
+| Command | Use it for |
+|---|---|
+| `uv run pyap` | Running the app the way users will |
+| `pyap.run(port=..., reload=...)` | Changing a setting from Python |
+| `uv run shiny run --reload pyap.app:app` | Development, with reload and the full set of `shiny run` options |
+| `app.py` in the project root | Deployment (and the end-to-end tests in a later chapter) |
+
+All four reach the same object, so a bug fixed in `create_app()` is fixed for every route.
+
+## Recap
+
+This chapter changed how `pyap` starts and gave users three new ways to start it:
+
+1. `uv run shiny run src/pyap/app.py` imports `app.py` as a top level module with no parent package, so relative imports fail with an `ImportError`. The module path, `uv run shiny run pyap.app:app`, imports `app.py` inside `pyap`, and the package now uses relative imports.
+2. `server()` became `app_server()`, `app_ui` became the function `app_ui()`, and `create_app()` combines them with `App()`. `app = create_app()` stays at module level, because every launcher looks for `app`.
+3. `run()` wraps `shiny.run_app("pyap.app:app")` with `host`, `port`, `reload`, and `launch_browser` arguments. The import string is what makes `reload=True` work.
+4. `run()` joins `__all__`, so `pyap.run()` starts the app. In exchange, every `import pyap` builds the app.
+5. `[project.scripts]` becomes `entry_points.txt` in the wheel, and installing the wheel creates the `pyap` command.
+6. A three line `app.py` in the project root gives deployment servers the `app` object. It stays out of the wheel.
+
+In the next chapter, [Resources](resources.qmd), we'll add a CSS file and a logo to `src/pyap/www/` and serve them with `static_assets` and `ui.include_css()`.
+
+For more depth on the topics in this chapter, see:
+
+* [`shiny.run_app()`](https://shiny.posit.co/py/api/core/run_app.html): every argument `run()` can pass through.
+* [Create and run a Shiny app](https://shiny.posit.co/py/get-started/create-run.html): how `shiny run` finds `app.py` and the `app` object.
+* [Entry points specification](https://packaging.python.org/en/latest/specifications/entry-points/): how `console_scripts` become commands.
+* [Command line interfaces in uv](https://docs.astral.sh/uv/concepts/projects/config/#command-line-interfaces): declaring `[project.scripts]` in a uv project.
+* [Running commands with uv](https://docs.astral.sh/uv/concepts/projects/run/): `uv run`, `--project`, and `--with`.

@@ -2,4 +2,541 @@
 title: "Resources"
 ---
 
-This chapter covers how to include static resources — CSS, JavaScript, images, and HTML templates — inside a Python package and serve them correctly from a Shiny app.
+In the [Launch](launch.qmd) chapter, `pyap` got a `create_app()` factory, a `run()` function, and a `pyap` console command. The app now starts from any working directory, but it still looks like every other Shiny app: no logo and no styles of its own. A browser needs those files (images, CSS, JavaScript) at a URL, so they need a home in the package and a route in the app. This chapter gives `pyap` both.
+
+````{python}
+#| label: co_box_comparison_to_r_resources
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R package resources',
+    contents=r'''
+If you've read the [Resources](https://mjfrigaard.github.io/shiny-app-pkgs/resources.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know an R app-package serves static files in three steps:
+
+* The files go in `inst/www/`, and installing the package copies them to `www/` in the installed folder
+* `system.file("www", package = "sap")` finds that installed folder
+* `addResourcePath("www", ...)` serves it to the browser under the `www/` prefix
+
+Python has no `inst/` folder. The files sit next to the code in `src/pyap/www/`, `Path(__file__).parent / "www"` finds them in the installed package, and `App(..., static_assets={"/www": WWW})` serves them at `/www`:
+
+```python
+# R
+addResourcePath("www", system.file("www", package = "sap"))
+# Python
+WWW = Path(__file__).parent / "www"
+App(app_ui(), app_server, static_assets={"/www": WWW})
+```
+''',
+    fold=True,
+)
+````
+
+The chapter uses one branch. `09_www` builds on `08_launch` and closes out the App-Packages part of the book:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B8("<strong>08_launch</strong><br/><code>create_app()</code> +<br/><code>run()</code>")
+    B9("<strong>09_www</strong><br/><code>www/</code> +<br/><code>static_assets</code>")
+    Dbg(["<strong>Debugging</strong><br/>next part"])
+
+    B8 --> B9 --> Dbg
+
+    style B8 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B9 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Dbg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+## Static files in a package
+
+Static files are files the browser downloads as they are. Python never runs them. Check out the `09_www` branch and sync the environment:
+
+```bash
+git checkout 09_www
+uv sync
+```
+
+The branch adds a `www/` folder inside the package, next to the `data/` folder from the [Data](data.qmd) chapter:
+
+```bash
+tree src
+```
+
+::: {style="font-style: italic;"}
+
+```default
+src
+└── pyap
+    ├── __init__.py
+    ├── app.py
+    ├── data
+    │   └── movies.csv
+    ├── datasets.py
+    ├── mod_scatter_display.py
+    ├── mod_var_input.py
+    ├── utils.py
+    └── www
+        ├── shiny.png
+        └── style.css
+
+4 directories, 9 files
+```
+
+:::
+
+`shiny.png` is the Shiny hex logo (the same file the R book's `sap` package uses), and `style.css` holds two rules for the app. The folder sits inside `src/pyap/` for the same reason `data/` does. `uv_build` puts everything under `src/pyap/` into the wheel, so the files travel with the code. A `www/` folder at the project root would work in development and then vanish the first time someone installs `pyap`.
+
+The two folders hold different things, and the app reaches them in different ways:
+
+| Folder | Holds | Who reads it | How |
+|---|---|---|---|
+| `src/pyap/data/` | `movies.csv` | Python code | `importlib.resources.files()` in `load_movies()` |
+| `src/pyap/www/` | `shiny.png`, `style.css` | The browser | A URL served by `App(static_assets=...)` |
+
+## Finding the folder
+
+The app needs the absolute path to `www/` before it can serve anything. `09_www` adds a module level constant to `src/pyap/app.py`, right after the imports:
+
+```{.python filename="src/pyap/app.py"}
+from pathlib import Path
+
+import shiny
+from shiny import App, Inputs, Outputs, Session, ui
+
+from .datasets import load_movies
+from .mod_scatter_display import scatter_display_server, scatter_display_ui
+from .mod_var_input import var_input_server, var_input_ui
+
+WWW = Path(__file__).parent / "www"
+"""Folder of static resources (CSS and images) shipped with the package."""
+```
+
+`__file__` is the path of `app.py` itself, wherever it lives. In development that's `src/pyap/app.py`. After an install it's the copy in `site-packages/pyap/app.py`. `Path(__file__).parent / "www"` is the `www/` folder beside it in both places, which is the job `system.file()` does in R.
+
+In the [Data](data.qmd) chapter we read `movies.csv` with `importlib.resources`, so why not use it here? `importlib.resources.files()` returns a `Traversable`, and Python code opens it and reads the bytes. `static_assets` needs something different: a real folder on disk that the web server can read from on every request, given as an absolute path. A package installed from a wheel is a normal folder, so `Path(__file__).parent` gives the web server exactly that.
+
+The diagram below follows `shiny.png` from the folder on disk to the URL the browser asks for:
+
+```{mermaid}
+%%| fig-cap: 'From the www/ folder on disk to the /www URL'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Disk["<strong>On disk</strong>"]
+        Folder[("<code>src/pyap/www/</code><br/><code>shiny.png</code><br/><code>style.css</code>")]
+    end
+    subgraph Pkg["<strong>app.py</strong>"]
+        Const("<code>WWW = Path(__file__).parent / 'www'</code>")
+        Mount("<code>App(..., static_assets={'/www': WWW})</code>")
+    end
+    subgraph Web["<strong>Browser</strong>"]
+        Url(["<code>/www/shiny.png</code><br/><code>/www/style.css</code>"])
+    end
+
+    Folder -->|"i. located by"| Const
+    Const -->|"ii. mounted by"| Mount
+    Mount -->|"iii. served at"| Url
+
+    style Disk fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Pkg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Web fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Folder fill:#4CBB9D,color:#FFFFFF
+    style Const fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Mount fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Url fill:#4CBB9D,color:#FFFFFF
+```
+
+## Serving `www/` with `static_assets`
+
+`App()` takes a `static_assets` argument that maps URL paths to folders. The only change to `create_app()` is that argument:
+
+```{.python filename="src/pyap/app.py"}
+def create_app() -> App:
+    # docstring omitted
+    return App(app_ui(), app_server, static_assets={"/www": WWW})
+```
+
+`static_assets` also accepts a single path (`static_assets=WWW`), which mounts the folder at `/`. I prefer the dictionary with a `"/www"` key for two reasons:
+
+1. It mirrors `addResourcePath("www", ...)` in the R version, so the URLs in both apps look the same (`www/shiny.png`).
+2. It keeps the files off `/`. With a prefix, every static file lives under one path, and nothing in `www/` can collide with a route Shiny uses itself.
+
+The dictionary form also scales. If `pyap` later needs a second folder (fonts, for example), it gets its own key instead of being mixed into `www/`.
+
+## Adding the logo
+
+The logo goes at the top of the sidebar. `09_www` adds a `ui.img()` to `ui.sidebar()` in `app_ui()`, above the inputs from `var_input_ui()`:
+
+```{.python filename="src/pyap/app.py"}
+        ui.sidebar(
+            ui.img(
+                src="www/shiny.png",
+                alt="Shiny logo",
+                height=60,
+                class_="pyap-logo",
+            ),
+            var_input_ui("vars"),
+        ),
+```
+
+`src="www/shiny.png"` is a URL, not a file path. The browser asks the server for `/www/shiny.png`, and the `"/www"` mount answers with `src/pyap/www/shiny.png`. The `alt` text is for screen readers (and for anyone whose image fails to load). `class_` has a trailing underscore because `class` is a reserved word in Python, and the `pyap-logo` class is the hook the stylesheet uses below.
+
+## Adding the CSS
+
+`style.css` is short. It centers the logo and gives the sidebar a light blue background:
+
+```{.css filename="src/pyap/www/style.css"}
+/* Styles for the pyap movies app (loaded with ui.include_css()). */
+
+.pyap-logo {
+  display: block;
+  margin: 10px auto 20px auto;
+}
+
+.bslib-sidebar-layout > .sidebar {
+  background-color: #f4f8fb;
+}
+```
+
+The first rule targets the class we gave the image. An `<img>` is an inline element, so `display: block` lets `auto` margins on the left and right center it. The second rule targets the sidebar that `ui.page_sidebar()` builds. Shiny uses the `bslib` sidebar layout, so the sidebar is an element with the `sidebar` class directly inside one with the `bslib-sidebar-layout` class.
+
+### `ui.include_css()`
+
+`ui.include_css()` takes a path to a CSS file and adds a `<link>` tag for it to the page `<head>`. `09_www` adds it to `app_ui()`, right after the sidebar:
+
+```{.python filename="src/pyap/app.py"}
+    return ui.page_sidebar(
+        ui.sidebar(
+            # logo and inputs
+        ),
+        ui.include_css(WWW / "style.css"),
+        ui.p(
+            # data source note
+        ),
+        scatter_display_ui("plot"),
+    )
+```
+
+The argument is a file path (`WWW / "style.css"`), not a URL. `ui.include_css()` copies the file into a hashed `lib/include-css-<hash>/` route and points the `<link>` tag there. That's why it works without `static_assets`. The `/www` mount still matters for the logo, which has no `include_` helper.
+
+````{python}
+#| label: co_box_include_css_sidebar
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='o',
+    look='default',
+    header='`ui.include_css()` goes after `ui.sidebar()`',
+    contents=r'''
+`ui.page_sidebar()` treats its first argument as the sidebar. Putting `ui.include_css()` at the top of the page (where a `<link>` tag usually goes) stops the app before it starts:
+
+```python
+ui.page_sidebar(
+    ui.include_css(WWW / "style.css"),
+    ui.sidebar(var_input_ui("vars")),
+    # ...
+)
+```
+
+::: {style="font-style: italic;"}
+
+```default
+TypeError: `sidebar=` is not a `Sidebar` instance. Use `ui.sidebar(...)` to create one.
+```
+
+:::
+
+The `<link>` tag ends up in the `<head>` no matter where the call sits, so moving `ui.include_css()` after `ui.sidebar(...)` fixes the error and changes nothing else.
+''',
+    fold=False,
+)
+````
+
+### Two URLs for one file
+
+`style.css` now has two URLs. `ui.include_css()` serves a copy under `lib/`, and `static_assets` serves the original under `/www`. Only the `lib/` copy is linked from the page:
+
+```{mermaid}
+%%| fig-cap: 'ui.include_css() and static_assets serve style.css at two URLs'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Css[("<code>src/pyap/www/style.css</code>")]
+    subgraph Inc["<strong>ui.include_css()</strong>"]
+        Lib("copy at<br/><code>lib/include-css-&lt;hash&gt;/style.css</code>")
+        Link("<code>&lt;link&gt;</code> tag in <code>&lt;head&gt;</code>")
+    end
+    subgraph Stat["<strong>static_assets</strong>"]
+        Www("original at<br/><code>/www/style.css</code>")
+        NoLink("served, but<br/>not linked")
+    end
+
+    Css --> Lib --> Link
+    Css --> Www --> NoLink
+
+    style Inc fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Stat fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Css fill:#4CBB9D,color:#FFFFFF
+    style Lib fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Link fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Www fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style NoLink fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+The extra URL does no harm. It's a side effect of keeping the stylesheet in the same folder as the logo. If you'd rather link the `/www` copy yourself, replace `ui.include_css()` with `ui.head_content(ui.tags.link(rel="stylesheet", href="www/style.css"))`. I kept `ui.include_css()` because it takes a path we already have (`WWW`) and builds the tag for us.
+
+## Confirming the routes
+
+The quickest way to check the routes is to run the app and ask for each URL with `curl`. Start the app in one terminal:
+
+```bash
+uv run shiny run pyap.app:app --port 8147
+```
+
+In a second terminal, the loop below requests each path and prints the status code, the content type, and the size in bytes. The list includes three paths that should fail:
+
+```bash
+for p in / /www/shiny.png /www/style.css /shiny.png /www/missing.png /style.css; do
+  printf '%s -> ' "$p"
+  curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\n' "http://127.0.0.1:8147$p"
+done
+```
+
+::: {style="font-style: italic;"}
+
+```default
+/ -> 200 text/html; charset=utf-8 7779
+/www/shiny.png -> 200 image/png 174038
+/www/style.css -> 200 text/css; charset=utf-8 201
+/shiny.png -> 404 text/plain; charset=utf-8 9
+/www/missing.png -> 404 text/plain; charset=utf-8 9
+/style.css -> 404 text/plain; charset=utf-8 9
+```
+
+:::
+
+The first three lines are what we want. The logo comes back as `image/png` at 174,038 bytes (the size of `shiny.png`), and the stylesheet as `text/css` at 201 bytes. The 404s matter just as much:
+
+* `/shiny.png` and `/style.css` fail because the folder is mounted at `/www`, not `/`.
+* `/www/missing.png` fails because the mount only serves files that exist in `www/`.
+
+All three 404 responses are the 9 byte body `Not Found`. The diagram below traces two of these requests:
+
+```{mermaid}
+%%| fig-cap: 'Requests for /www/shiny.png and /shiny.png'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Browser(["Browser"])
+    Prefix{"i. Does the path<br/>start with <code>/www</code>?"}
+    Exists{"ii. Is the file<br/>in <code>src/pyap/www/</code>?"}
+    Ok("<strong>200</strong><br/><code>/www/shiny.png</code><br/><code>image/png</code>")
+    NoFile("<strong>404</strong><br/><code>/www/missing.png</code>")
+    NoRoute("<strong>404</strong><br/><code>/shiny.png</code>")
+
+    Browser -->|"GET"| Prefix
+    Prefix -->|"yes"| Exists
+    Prefix -->|"no"| NoRoute
+    Exists -->|"yes"| Ok
+    Exists -->|"no"| NoFile
+
+    style Browser fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Prefix fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Exists fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Ok fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style NoFile fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style NoRoute fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+### The rendered HTML
+
+Next, we can confirm the page links to both files. The command below pulls the `<link>` and `<img>` tags out of the HTML that Shiny sends:
+
+```bash
+curl -s http://127.0.0.1:8147/ | grep -oE '<link[^>]*include-css[^>]*>|<img[^>]*shiny.png[^>]*>'
+```
+
+::: {style="font-style: italic;"}
+
+```default
+<link href="lib/include-css-7cb4e1ea24d11f2988574923b3c87235f0ba7714-0.0/style.css" rel="stylesheet"/>
+<img src="www/shiny.png" alt="Shiny logo" height="60" class="pyap-logo"/>
+```
+
+:::
+
+The hash in the `lib/` folder name will be different on your machine. I can confirm that copy is served too by requesting it the same way:
+
+```bash
+curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\n' \
+  http://127.0.0.1:8147/lib/include-css-7cb4e1ea24d11f2988574923b3c87235f0ba7714-0.0/style.css
+```
+
+::: {style="font-style: italic;"}
+
+```default
+200 text/css; charset=utf-8 201
+```
+
+:::
+
+The same 201 bytes come back from `lib/` and from `/www`. That's the one stylesheet at the two URLs from the diagram above.
+
+## Keep `www/` public
+
+`static_assets` serves every file in the folder it's given. It doesn't check a list, and it doesn't hide files the UI never mentions. If a file is in `src/pyap/www/`, anyone who can reach the app can download it by guessing its name.
+
+````{python}
+#| label: co_box_www_public
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Everything in `www/` is public',
+    contents=r'''
+Only put files in `www/` that you'd be comfortable posting on a public web page: images, stylesheets, scripts, and fonts. Keep these somewhere else:
+
+* Data files (they belong in `src/pyap/data/`, which is not mounted)
+* Credentials, `.env` files, and API keys
+* Notes, drafts, and source files for the images
+''',
+    fold=False,
+)
+````
+
+The `data/` folder shows the difference. `movies.csv` ships in the same wheel as `shiny.png`, but no URL reaches it, because only `www/` is passed to `static_assets`.
+
+## Shipping `www/` in the wheel
+
+The last check is the one that matters for users: do the files survive an install? `uv_build` includes every file under `src/pyap/`, so we don't need to change `pyproject.toml`. We can confirm that by building the wheel and listing what's inside it:
+
+```bash
+uv build --wheel
+unzip -l dist/pyap-0.1.0-py3-none-any.whl | grep www
+```
+
+::: {style="font-style: italic;"}
+
+```default
+        0  01-01-1980 00:00   pyap/www/
+   174038  01-01-1980 00:00   pyap/www/shiny.png
+      201  01-01-1980 00:00   pyap/www/style.css
+```
+
+:::
+
+Both files are in the wheel with the same sizes `curl` reported. The diagram below shows where they go from here:
+
+```{mermaid}
+%%| fig-cap: 'www/ travels from the source folder to site-packages'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Src["<strong>Source</strong>"]
+        SrcWww[("<code>src/pyap/www/</code>")]
+    end
+    subgraph Whl["<strong>Wheel</strong>"]
+        WhlWww[("<code>pyap/www/</code>")]
+    end
+    subgraph Env["<strong>Installed</strong>"]
+        SiteWww[("<code>site-packages/pyap/www/</code>")]
+        Const("<code>WWW</code> points here")
+    end
+
+    SrcWww -->|"i. uv build"| WhlWww
+    WhlWww -->|"ii. uv pip install"| SiteWww
+    SiteWww -->|"iii. Path(__file__).parent"| Const
+
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Whl fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Env fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style SrcWww fill:#4CBB9D,color:#FFFFFF
+    style WhlWww fill:#4CBB9D,color:#FFFFFF
+    style SiteWww fill:#4CBB9D,color:#FFFFFF
+    style Const fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+### Running an installed copy
+
+To test an installed copy, I create a clean virtual environment outside the project and install the wheel into it. `pyap` requires Python 3.12 or later, so we ask `uv` for that version:
+
+```bash
+uv venv --python 3.12 pyap-check
+uv pip install --python pyap-check/bin/python path/to/pyap/dist/pyap-0.1.0-py3-none-any.whl
+```
+
+Now `WWW` should point inside that environment, not at the project. The command below prints its path relative to the environment and lists the folder:
+
+```bash
+pyap-check/bin/python -c "import sys, pyap.app; print(pyap.app.WWW.relative_to(sys.prefix)); print(sorted(p.name for p in pyap.app.WWW.iterdir()))"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+lib/python3.12/site-packages/pyap/www
+['shiny.png', 'style.css']
+```
+
+:::
+
+`WWW` found the installed folder with no change to the code. To finish, we can run the installed app with `run()` from the [Launch](launch.qmd) chapter and request the same URLs:
+
+```bash
+pyap-check/bin/python -c "from pyap import run; run(port=8149, launch_browser=False)"
+```
+
+In a second terminal, the `curl` loop from above (with `8149` as the port and the first three paths) prints:
+
+::: {style="font-style: italic;"}
+
+```default
+/ -> 200 text/html; charset=utf-8 7785
+/www/shiny.png -> 200 image/png 174038
+/www/style.css -> 200 text/css; charset=utf-8 201
+```
+
+:::
+
+The installed app serves the logo and the stylesheet from `site-packages`. The `pyap` console command in `pyap-check/bin/` runs the same `run()` function, so it serves the same files.
+
+## What the R book covers
+
+The [Resources](https://mjfrigaard.github.io/shiny-app-pkgs/resources.html) chapter of the R book uses `inst/` for more than static files. It ships alternate versions of the app: a `bslib` layout and an app built on the `ggplot2movies` data. It also ships a Quarto document that runs as a Shiny app, and an `inst/prod/` folder laid out for deployment. `launch_app()` gets an `app` argument to pick among them.
+
+`pyap` doesn't do any of that on this branch. Its one app reads one dataset, and `www/` holds only the files that app's browser needs. If you need alternate apps in a Python package, the same tools apply. Put each app's files in its own folder under `src/pyap/`, find them with `Path(__file__).parent`, and give each app its own `static_assets` mount.
+
+## Recap
+
+In this chapter we gave `pyap` a logo and a stylesheet, and confirmed they work from source and from an install:
+
+1. Static files go in `src/pyap/www/`, inside the package, so `uv_build` puts them in the wheel with no change to `pyproject.toml`.
+2. `WWW = Path(__file__).parent / "www"` finds the folder in development and in `site-packages`. It plays the part of `system.file()`.
+3. `App(..., static_assets={"/www": WWW})` serves the folder at `/www`, the way `addResourcePath("www", ...)` does in R. The prefix keeps the files off `/`, so `/shiny.png` returns a 404.
+4. `ui.img(src="www/shiny.png")` uses a URL, not a file path. `ui.include_css(WWW / "style.css")` uses a file path, serves a copy under `lib/`, and must come after `ui.sidebar()` in `ui.page_sidebar()`.
+5. `curl` confirmed the 200s and the 404s, and the rendered HTML confirmed the `<link>` and `<img>` tags. A clean install served the same files.
+6. `static_assets` exposes the whole folder, so `www/` holds only files that are safe to publish.
+
+This chapter ends the App-Packages part of the book. `pyap` is now an installable package that ships its data and its static files, and launches with one command. In the next part, [Debugging](debug.qmd), we'll look at what to do when that app doesn't behave the way we expect.
+
+For more depth on the topics in this chapter, see:
+
+* [Serve local files](https://shiny.posit.co/py/docs/ui-customize.html#serve-local-files): the Shiny for Python guide to `static_assets` (the same page covers CSS files).
+* [`ui.include_css()`](https://shiny.posit.co/py/api/core/ui.include_css.html): the API reference, including the `method` argument.
+* [`importlib.resources`](https://docs.python.org/3/library/importlib.resources.html): reading package data, as in the [Data](data.qmd) chapter.

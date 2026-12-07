@@ -2,4 +2,843 @@
 title: "Data"
 ---
 
-This chapter covers how to bundle data files (CSV, JSON, Parquet, etc.) inside a Python package so they are accessible regardless of where the package is installed, using `importlib.resources`.
+In the [Dependencies](dependencies.qmd) chapter, `pyap` got a public API in `__init__.py` and a clean set of declared packages. One problem stayed open: `src/pyap/app.py` reads `movies.csv` from whatever folder Python was started in. In this chapter we'll move the data into the package, read it with `importlib.resources`, and confirm the file travels with `pyap` wherever it's installed.
+
+````{python}
+#| label: co_box_comparison_to_r_data
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R package data',
+    contents=r'''
+If you've read the [Data](https://mjfrigaard.github.io/shiny-app-pkgs/data.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know data in an R package lives in three folders:
+
+* `data/` holds `.rda` files written by `usethis::use_data()`. With `LazyData: true` in `DESCRIPTION`, each object loads the first time it's used (`sap::movies`).
+* `data-raw/` holds the scripts (and raw files) that build the objects in `data/`, and it's left out of the built package.
+* `inst/extdata/` holds files in other formats, found after installation with `system.file()`.
+
+Python has no `.rda` format and no `LazyData`. A dataset is just a file inside the package plus a function that reads it. `src/pyap/data/` does the job of both `data/` and `inst/extdata/`, `importlib.resources.files()` takes the place of `system.file()`, and the loader's docstring takes the place of `R/data.R`. `data-raw/` keeps the same name and the same job.
+''',
+    fold=True,
+)
+````
+
+This chapter uses one branch. `07_data` builds on `06.2_imports`, and the next chapter's branch (`08_launch`) builds on `07_data`:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart LR
+    B62("<strong>06.2_imports</strong><br/><code>deptry</code> +<br/><code>uv remove</code>")
+    B7("<strong>07_data</strong><br/><code>src/pyap/data/</code> +<br/><code>load_movies()</code>")
+    B8("<strong>08_launch</strong><br/>next chapter")
+
+    B62 --> B7 --> B8
+
+    style B62 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B7 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B8 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+Check out the `07_data` branch and sync the environment:
+
+```bash
+git checkout 07_data
+uv sync
+```
+
+## Why the working directory broke
+
+Every chapter so far has started the app from the project root, so the problem has stayed hidden. On `06.2_imports`, `src/pyap/app.py` reads the data with a relative path when the module is imported:
+
+```{.python filename="src/pyap/app.py"}
+movies = pd.read_csv("movies.csv")
+```
+
+`pd.read_csv()` resolves `"movies.csv"` against the working directory, not against the file that holds the code. If we import `pyap.app` from any other folder, the import fails:
+
+```bash
+cd ..
+uv run --project pyap python -c "import pyap.app"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+  File ".../pyap/.venv/lib/python3.12/site-packages/pandas/io/common.py", line 930, in get_handle
+    handle = open(
+             ^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'movies.csv'
+```
+
+:::
+
+The same error waits for anyone who installs `pyap` and imports the app. Their working directory won't hold a `movies.csv`, and `movies.csv` at our project root never makes it into the package anyway. The diagram below compares the two ways of finding the file:
+
+```{mermaid}
+%%| fig-cap: 'Reading from the working directory vs. reading from the package'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    subgraph Old["<strong>06.2_imports</strong>"]
+        O1("<code>pd.read_csv('movies.csv')</code>")
+        O2{"Is <code>movies.csv</code> in the<br/>working directory?"}
+        O3(["Data frame"])
+        O4(["<code>FileNotFoundError</code>"])
+        O1 --> O2
+        O2 -->|"yes"| O3
+        O2 -->|"no"| O4
+    end
+    subgraph New["<strong>07_data</strong>"]
+        N1("<code>files('pyap') / 'data' / 'movies.csv'</code>")
+        N2("Python finds the folder<br/>where <code>pyap</code> is installed")
+        N3(["Data frame"])
+        N1 --> N2 --> N3
+    end
+
+    style Old fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style New fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style N1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style N2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+The fix has two parts. First, the file moves inside `src/pyap/`, so it gets installed with the code. Second, the code asks Python where `pyap` lives instead of trusting the working directory.
+
+## Package data
+
+Package data is any file that isn't Python code but sits inside the package folder. On `07_data`, the cleaned movies data lives in `src/pyap/data/`. The raw file and the script that prepares it live in a new `data-raw/` folder at the project root:
+
+::: {style="font-style: italic;"}
+
+```default
+.
+├── .gitignore
+├── .python-version
+├── data-raw
+│   ├── movies_raw.csv
+│   └── movies.py
+├── pyproject.toml
+├── README.md
+├── src
+│   └── pyap
+│       ├── __init__.py
+│       ├── app.py
+│       ├── data
+│       │   └── movies.csv
+│       ├── datasets.py
+│       ├── mod_scatter_display.py
+│       ├── mod_var_input.py
+│       └── utils.py
+└── uv.lock
+```
+
+:::
+
+The root `movies.csv` was moved with `git mv`, so `git` keeps its history under the new name:
+
+```bash
+git mv movies.csv data-raw/movies_raw.csv
+```
+
+Each folder has one job. The table below lists where data files can go in an app-package and whether they reach users:
+
+| Location | Holds | In the wheel? | Read with |
+|---|---|---|---|
+| `src/pyap/data/` | Clean, small datasets the app needs | Yes | `importlib.resources.files()` |
+| `data-raw/` | Raw inputs and the scripts that clean them | No | The scripts only |
+| Outside the package | Large, private, or user supplied data | No | A path the caller passes in |
+
+`movies.csv` is about 220 KB and the app can't start without it, so it belongs in `src/pyap/data/`. I've found a few megabytes is a sensible ceiling for package data. Anything bigger (or anything licensed or private) should stay outside the package and be read from a path the user supplies.
+
+## Preparing data in `data-raw/`
+
+The `data-raw/` folder holds the recipe for the shipped data. In R, `usethis::use_data_raw()` creates it; in Python we create it by hand. The script below checks the raw file and writes the copy that ships with `pyap`:
+
+```{.python filename="data-raw/movies.py"}
+"""Prepare the movies dataset shipped in src/pyap/data/.
+
+Checks the raw file for the expected shape and columns, then writes it to
+the package. Run from the project root with
+``uv run python data-raw/movies.py``.
+"""
+
+import shutil
+from pathlib import Path
+
+import pandas as pd
+
+RAW = Path("data-raw/movies_raw.csv")
+OUT = Path("src/pyap/data/movies.csv")
+
+EXPECTED_ROWS = 651
+EXPECTED_COLUMNS = 34
+REQUIRED = [
+    "title",
+    "title_type",
+    "genre",
+    "runtime",
+    "mpaa_rating",
+    "imdb_rating",
+    "imdb_num_votes",
+    "critics_rating",
+    "critics_score",
+    "audience_rating",
+    "audience_score",
+]
+
+movies = pd.read_csv(RAW)
+
+missing = [col for col in REQUIRED if col not in movies.columns]
+if missing:
+    raise ValueError(f"columns missing from {RAW}: {missing}")
+if movies.shape != (EXPECTED_ROWS, EXPECTED_COLUMNS):
+    expected = (EXPECTED_ROWS, EXPECTED_COLUMNS)
+    raise ValueError(f"expected shape {expected}, got {movies.shape}")
+
+# The raw file is already tidy, so copy it byte for byte (rewriting it
+# with pandas changes how some numbers are formatted).
+OUT.parent.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(RAW, OUT)
+print(f"wrote {OUT} ({movies.shape[0]} rows, {movies.shape[1]} columns)")
+```
+
+The relative paths are fine here. `data-raw/movies.py` isn't package code; it only ever runs from the project root, and it never reaches users. We run it with `uv run` so it uses the project's `pandas`:
+
+```bash
+uv run python data-raw/movies.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+wrote src/pyap/data/movies.csv (651 rows, 34 columns)
+```
+
+:::
+
+### Why copy byte for byte?
+
+The script reads the file with `pandas` to check it, but it writes the output with `shutil.copyfile()`. The `movies` data are already tidy, so there's nothing to change. Writing them back out with `movies.to_csv()` would still change the file. The code below compares the first 14 fields of the first row in the raw file with the same row after a round trip through `pandas`:
+
+```python
+import io
+
+import pandas as pd
+
+raw = "data-raw/movies_raw.csv"
+movies = pd.read_csv(raw)
+buf = io.StringIO()
+movies.to_csv(buf, index=False)
+
+print(",".join(open(raw).readlines()[1].split(",")[:14]))
+print(",".join(buf.getvalue().splitlines()[1].split(",")[:14]))
+```
+
+::: {style="font-style: italic;"}
+
+```default
+Filly Brown,Feature Film,Drama,80,R,Indomina Media Inc.,2013-04-19T04:00:00Z,2013,4,19,2013-07-30T04:00:00Z,2013,7,30
+Filly Brown,Feature Film,Drama,80.0,R,Indomina Media Inc.,2013-04-19T04:00:00Z,2013,4,19,2013-07-30T04:00:00Z,2013.0,7.0,30.0
+```
+
+:::
+
+`runtime` and the three `dvd_rel_*` columns have missing values, so `pandas` stores them as floats. On the way back out, `80` becomes `80.0` and `2013` becomes `2013.0`. The copy keeps the shipped file identical to the raw one, which makes any future change in `data-raw/movies.py` easy to spot in a `git diff`. If the data ever need cleaning, the script is the place to do it, and the output can be written with `pandas` then.
+
+````{python}
+#| label: co_box_data_raw_twice
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='The CSV is stored twice',
+    contents=r'''
+`data-raw/movies_raw.csv` and `src/pyap/data/movies.csv` hold the same bytes, so the repository stores the data twice. The R book does the same thing: the raw `.csv` stays in `data-raw/` next to the script, and the `.rda` in `data/` is the output. For a 220 KB file the duplicate costs nothing, and it keeps the script runnable from a fresh clone.
+''',
+    fold=True,
+)
+````
+
+## Reading data with `importlib.resources`
+
+`importlib.resources` is the standard library module for reading files that live inside a package. `files("pyap")` returns the folder `pyap` was imported from, and the `/` operator joins the rest of the path. The `07_data` branch puts the reader in a new module, `src/pyap/datasets.py` (the docstring is shortened here; the full version is in the next section):
+
+```{.python filename="src/pyap/datasets.py"}
+"""Datasets shipped with pyap."""
+
+from functools import cache
+from importlib.resources import files
+
+import pandas as pd
+
+__all__ = ["load_movies"]
+
+
+@cache
+def load_movies() -> pd.DataFrame:
+    """Load the movies dataset shipped with the package.
+    ...
+    """
+    path = files("pyap") / "data" / "movies.csv"
+    with path.open("rb") as f:
+        return pd.read_csv(f)
+```
+
+The module is called `datasets.py`, not `data.py`. A `data.py` module next to a `data/` folder makes `pyap.data` mean two things, and Python imports the module, so the folder name only confuses readers.
+
+`files()` returns a `Traversable` object rather than a plain string path. We open it with `.open("rb")` and hand the open file to `pd.read_csv()`. That works even when the package isn't unpacked into ordinary folders (a zipped install, for example). If a library insists on a real file path, `importlib.resources.as_file()` provides one.
+
+### Where `files()` looks
+
+The path `files()` returns depends on how `pyap` was installed. `uv sync` installs the project in editable mode, so `pyap` is imported straight from `src/pyap/`. An install from a wheel copies `pyap` into the environment's `site-packages/` folder, and `files()` follows it there:
+
+```{mermaid}
+%%| fig-cap: 'How files() finds movies.csv'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    Start1(["<code>files('pyap') / 'data' / 'movies.csv'</code>"])
+    Spec("Python looks up where<br/>the <code>pyap</code> package was imported from")
+    How{"How was<br/><code>pyap</code> installed?"}
+    subgraph Edit["<strong>Editable</strong>"]
+        E1("<code>uv sync</code>")
+        E2[("<code>src/pyap/data/movies.csv</code>")]
+        E1 --> E2
+    end
+    subgraph Wheel["<strong>Wheel</strong>"]
+        W1("<code>uv pip install pyap-0.1.0-py3-none-any.whl</code>")
+        W2[("<code>site-packages/pyap/data/movies.csv</code>")]
+        W1 --> W2
+    end
+
+    Start1 --> Spec --> How
+    How -->|"development"| Edit
+    How -->|"users"| Wheel
+
+    style Edit fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Wheel fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Start1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style E2 fill:#4CBB9D,color:#FFFFFF
+    style W2 fill:#4CBB9D,color:#FFFFFF
+```
+
+We can confirm the editable case by printing the path from the project's environment (the start of the path is trimmed):
+
+```bash
+uv run python -c "from importlib.resources import files; print(files('pyap') / 'data' / 'movies.csv')"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+.../pyap/src/pyap/data/movies.csv
+```
+
+:::
+
+The editable install is convenient, but it reads from `src/`, so it hides files that never make it into the wheel. We'll check the wheel case in [Confirming the data ships](#confirming-the-data-ships).
+
+### Caching with `@cache`
+
+`load_movies()` is wrapped in `functools.cache`. The first call reads the CSV; every later call in the same Python process returns the stored data frame without touching the file:
+
+```{mermaid}
+%%| fig-cap: 'How the cache decorator handles calls to load_movies()'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    C1(["<code>load_movies()</code>"])
+    Hit{"Already in<br/>the cache?"}
+    Read("i. open <code>movies.csv</code><br/>with <code>files()</code>")
+    Parse("ii. <code>pd.read_csv()</code>")
+    Store[("iii. store the<br/>data frame")]
+    Same(["the same data frame object"])
+
+    C1 --> Hit
+    Hit -->|"no (first call)"| Read --> Parse --> Store --> Same
+    Hit -->|"yes"| Same
+
+    style C1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Store fill:#4CBB9D,color:#FFFFFF
+```
+
+Calling it twice and printing the cache statistics shows one miss (the read) and one hit:
+
+```bash
+uv run python -c "
+from pyap import load_movies
+a = load_movies(); b = load_movies(); print(a is b); print(load_movies.cache_info())"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+True
+CacheInfo(hits=1, misses=1, maxsize=None, currsize=1)
+```
+
+:::
+
+`a is b` is `True`: both names point to the same object. That's what makes the cache cheap, and it's also the catch.
+
+````{python}
+#| label: co_box_cache_copy
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Copy before changing the cached data',
+    contents=r'''
+Every caller of `load_movies()` shares one data frame. If one piece of code changes it in place (adding a column, dropping rows with `inplace=True`), every other caller sees the change for the rest of the process. In a Shiny app, that includes every user session. Make a copy first:
+
+```python
+movies = load_movies().copy()
+movies["score_diff"] = movies["audience_score"] - movies["critics_score"]
+```
+
+Data that depends on a session (a filtered view, an upload) belongs in reactive state, not in a module level cache.
+''',
+    fold=True,
+)
+````
+
+## Documenting the dataset
+
+In R, `sap` documents `movies` in `R/data.R` with a roxygen2 block: a title, a description, a `@details` section, and a `@format` section that lists every column. A Python package has no dataset object to attach that block to, so we document the data on the function that loads it. The NumPy docstring sections line up with the roxygen2 tags:
+
+| roxygen2 (`R/data.R`) | NumPy docstring (`load_movies()`) |
+|---|---|
+| Title and description | Summary line and extended summary |
+| `@format` with `\describe{\item{}{}}` | `Returns`, one entry per column |
+| `@details` (or `@source`) | `Notes` |
+| `@examples` | `Examples` (run as doctests) |
+
+The `Returns` section gives the shape and then lists each column with its type and meaning, the same information R's `@format` carries. The `Notes` section credits the course the data come from and names the script that built the file. The full docstring is below:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide load_movies() docstring'
+@cache
+def load_movies() -> pd.DataFrame:
+    """Load the movies dataset shipped with the package.
+
+    The file is found with `importlib.resources`, so this works from any
+    working directory. The result is cached: every call returns the same
+    object, so use ``.copy()`` before changing it in place.
+
+    Returns
+    -------
+    pandas.DataFrame
+        One row per movie (651 rows) with 34 columns:
+
+        title : str
+            Movie title.
+        title_type : str
+            ``Documentary``, ``Feature Film``, or ``TV Movie``.
+        genre : str
+            Movie genre (``Action & Adventure``, ``Animation``, ...).
+        runtime : float
+            Movie length in minutes.
+        mpaa_rating : str
+            ``G``, ``NC-17``, ``PG``, ``PG-13``, ``R``, or ``Unrated``.
+        studio : str
+            Name of the studio.
+        thtr_rel_date : str
+            Theater release date (ISO 8601 text).
+        thtr_rel_year : int
+            Theater release year.
+        thtr_rel_month : int
+            Theater release month.
+        thtr_rel_day : int
+            Theater release day.
+        dvd_rel_date : str
+            DVD release date (ISO 8601 text).
+        dvd_rel_year : float
+            DVD release year.
+        dvd_rel_month : float
+            DVD release month.
+        dvd_rel_day : float
+            DVD release day.
+        imdb_rating : float
+            Internet Movie Database rating.
+        imdb_num_votes : int
+            Internet Movie Database number of votes.
+        critics_rating : str
+            Rotten Tomatoes rating: ``Certified Fresh``, ``Fresh``, or
+            ``Rotten``.
+        critics_score : int
+            Rotten Tomatoes critics score, 0 to 100.
+        audience_rating : str
+            Audience rating: ``Spilled`` or ``Upright``.
+        audience_score : int
+            Rotten Tomatoes audience score, 0 to 100.
+        best_pic_nom : str
+            Best picture nomination (``no`` or ``yes``).
+        best_pic_win : str
+            Best picture win (``no`` or ``yes``).
+        best_actor_win : str
+            Best actor win (``no`` or ``yes``).
+        best_actress_win : str
+            Best actress win (``no`` or ``yes``).
+        best_dir_win : str
+            Best director win (``no`` or ``yes``).
+        top200_box : str
+            In the top 200 box office (``no`` or ``yes``).
+        director : str
+            Name of the director.
+        actor1 : str
+            Name of the leading actor.
+        actor2 : str
+            Name of the supporting actor.
+        actor3 : str
+            Name of the third actor.
+        actor4 : str
+            Name of the fourth actor.
+        actor5 : str
+            Name of the fifth actor.
+        imdb_url : str
+            Internet Movie Database URL.
+        rt_url : str
+            Rotten Tomatoes URL.
+
+    Notes
+    -----
+    The data come from the `Building Web Applications with Shiny
+    <https://rstudio-education.github.io/shiny-course/>`_ course. The file
+    in ``src/pyap/data/`` is made from ``data-raw/movies_raw.csv`` by
+    ``data-raw/movies.py``.
+
+    Examples
+    --------
+    >>> from pyap.datasets import load_movies
+    >>> movies = load_movies()
+    >>> movies.shape
+    (651, 34)
+    >>> list(movies.columns[:3])
+    ['title', 'title_type', 'genre']
+    """
+    path = files("pyap") / "data" / "movies.csv"
+    with path.open("rb") as f:
+        return pd.read_csv(f)
+```
+
+The types in `Returns` match what `pd.read_csv()` produces, not what the columns mean. `dvd_rel_year` is listed as `float` because its missing values force `pandas` to store it that way (the same reason the round trip above turned `2013` into `2013.0`). Documenting the real types saves users a surprise when they compare columns.
+
+The `Examples` section doubles as a test. `movies.shape` returning `(651, 34)` checks the same shape that `data-raw/movies.py` checks, but against the file inside the package.
+
+## Using `load_movies()`
+
+With the loader in place, the rest of the package can stop reading files. `src/pyap/app.py` drops its `pandas` import and calls `load_movies()` instead:
+
+```{.diff filename="src/pyap/app.py"}
+ from shiny import App, ui
+-import pandas as pd
+
++from pyap.datasets import load_movies
+ from pyap.mod_var_input import var_input_ui, var_input_server
+ from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server
+
+-movies = pd.read_csv("movies.csv")
++movies = load_movies()
+```
+
+The `scatter_plot()` docstring example had the same working directory problem. It now loads the data the same way the app does:
+
+```{.diff filename="src/pyap/utils.py"}
+     Examples
+     --------
+-    >>> import pandas as pd
++    >>> from pyap.datasets import load_movies
+     >>> from pyap.utils import scatter_plot
+-    >>> movies = pd.read_csv("movies.csv")
++    >>> movies = load_movies()
+     >>> fig = scatter_plot(movies, "critics_score", "audience_score",
+     ...                    "mpaa_rating", 0.4, 3)
+```
+
+`app.py` still calls `load_movies()` when the module is imported. That's no longer a problem for the working directory, but reading data at import time still slows every `import pyap.app` and ties the data to module load. The [Launch](launch.qmd) chapter moves the call inside the UI and server functions.
+
+### Exporting `load_movies()`
+
+`load_movies()` is useful outside the app: anyone who installs `pyap` can explore the same data the app plots. Following the guidelines from the [Dependencies](dependencies.qmd) chapter, `__init__.py` imports it and adds it to `__all__`:
+
+```{.python filename="src/pyap/__init__.py"}
+"""A Shiny for Python app-package.
+
+`pyap` packages the movies review app as an installable Python package.
+The app (UI, server, and the `app` object) lives in `pyap.app`, the
+Shiny modules live in `pyap.mod_var_input` and `pyap.mod_scatter_display`,
+the plotting code they call lives in `pyap.utils`, and the movies data
+are loaded by `pyap.datasets`.
+
+The public API is the names in `__all__`: `scatter_plot()` and
+`load_movies()` can be called as `pyap.scatter_plot()` and
+`pyap.load_movies()` after `import pyap`.
+"""
+
+from pyap.datasets import load_movies
+from pyap.utils import scatter_plot
+
+__all__ = ["load_movies", "scatter_plot"]
+```
+
+Importing `pyap.datasets` in `__init__.py` is safe because the module only defines a function. Nothing is read until someone calls `load_movies()`. The diagram below shows the three callers of `load_movies()` on this branch:
+
+```{mermaid}
+%%| fig-cap: 'Who calls load_movies() on 07_data'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    subgraph Pkg["<strong>pyap</strong>"]
+        DS[["<code>datasets.load_movies()</code>"]]
+        CSV[("<code>data/movies.csv</code>")]
+        APP("<code>app.py</code><br/><code>movies = load_movies()</code>")
+        UT("<code>utils.py</code><br/><code>scatter_plot()</code> doctest")
+        INIT("<code>__init__.py</code><br/><code>__all__</code>")
+    end
+    Users(["Users<br/><code>pyap.load_movies()</code>"])
+
+    CSV -->|"read once"| DS
+    DS --> APP
+    DS --> UT
+    DS --> INIT --> Users
+
+    style Pkg fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style DS fill:#4CBB9D,color:#FFFFFF
+    style CSV fill:#4CBB9D,color:#FFFFFF
+```
+
+We can confirm both exports and the app import from a folder outside the project:
+
+```bash
+cd ..
+uv run --project pyap python -c "import pyap.app, pyap; print(pyap.load_movies().shape, pyap.__all__)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+(651, 34) ['load_movies', 'scatter_plot']
+```
+
+:::
+
+The same command failed with `FileNotFoundError` on `06.2_imports`. Running `deptry` again confirms that moving the `pandas` import from `app.py` to `datasets.py` left the declarations intact:
+
+```bash
+uv run --with deptry deptry src
+```
+
+::: {style="font-style: italic;"}
+
+```default
+Scanning 6 files...
+
+Success! No dependency issues found.
+```
+
+:::
+
+## Confirming the data ships
+
+An editable install reads from `src/`, so the checks so far would pass even if `movies.csv` were missing from the wheel. The real test is to build the wheel, list its contents, and install it somewhere new. The diagram below follows the CSV from `data-raw/` to an installed copy:
+
+```{mermaid}
+%%| fig-cap: 'From data-raw/ to site-packages/'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode':false}}}%%
+
+flowchart TD
+    subgraph Proj["<strong>Project</strong>"]
+        RAW[("<code>data-raw/movies_raw.csv</code>")]
+        PKG[("<code>src/pyap/data/movies.csv</code>")]
+    end
+    WHL[("<code>pyap-0.1.0-py3-none-any.whl</code><br/><code>pyap/data/movies.csv</code>")]
+    SITE[("<code>site-packages/pyap/data/movies.csv</code>")]
+
+    RAW -->|"i. <code>uv run python data-raw/movies.py</code>"| PKG
+    PKG -->|"ii. <code>uv build</code>"| WHL
+    WHL -->|"iii. <code>uv pip install</code>"| SITE
+    RAW -.-x|"not in the wheel"| WHL
+
+    style Proj fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style PKG fill:#4CBB9D,color:#FFFFFF
+    style WHL fill:#4CBB9D,color:#FFFFFF
+    style SITE fill:#4CBB9D,color:#FFFFFF
+```
+
+We build the wheel and the source distribution with `uv build`:
+
+```bash
+uv build
+```
+
+::: {style="font-style: italic;"}
+
+```default
+Successfully built dist/pyap-0.1.0.tar.gz
+Successfully built dist/pyap-0.1.0-py3-none-any.whl
+```
+
+:::
+
+A wheel is just a zip file, so `unzip -l` lists what's inside:
+
+```bash
+unzip -l dist/pyap-0.1.0-py3-none-any.whl
+```
+
+::: {style="font-style: italic;"}
+
+```default
+Archive:  dist/pyap-0.1.0-py3-none-any.whl
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+        0  01-01-1980 00:00   pyap/
+      640  01-01-1980 00:00   pyap/__init__.py
+     1831  01-01-1980 00:00   pyap/app.py
+        0  01-01-1980 00:00   pyap/data/
+   223945  01-01-1980 00:00   pyap/data/movies.csv
+     3577  01-01-1980 00:00   pyap/datasets.py
+     1615  01-01-1980 00:00   pyap/mod_scatter_display.py
+     3181  01-01-1980 00:00   pyap/mod_var_input.py
+     2603  01-01-1980 00:00   pyap/utils.py
+        0  01-01-1980 00:00   pyap-0.1.0.dist-info/
+       81  01-01-1980 00:00   pyap-0.1.0.dist-info/WHEEL
+     2139  01-01-1980 00:00   pyap-0.1.0.dist-info/METADATA
+      721  01-01-1980 00:00   pyap-0.1.0.dist-info/RECORD
+---------                     -------
+   240333                     13 files
+```
+
+:::
+
+`pyap/data/movies.csv` is in the wheel, and nothing from `data-raw/` is. We didn't change `pyproject.toml` to get this result. The `uv_build` backend includes every file under `src/pyap/`, data files included, with no configuration.
+
+````{python}
+#| label: co_box_other_backends
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='o',
+    look='default',
+    header='Other build backends',
+    contents=r'''
+Not every backend behaves like `uv_build`. `setuptools` leaves data files out of the wheel unless they're declared under `[tool.setuptools.package-data]`, and `hatchling` skips files matched by `.gitignore`. If you switch backends (or work on a package that uses one of these), build the wheel and list it every time you add a data file.
+''',
+    fold=True,
+)
+````
+
+### Installing the wheel
+
+Last, we install the wheel into a clean environment and import `pyap` from a folder that has nothing to do with the project. `files()` now points into `site-packages/` (the start of the path is trimmed):
+
+```bash
+uv venv /tmp/pyap-check
+VIRTUAL_ENV=/tmp/pyap-check uv pip install dist/pyap-0.1.0-py3-none-any.whl
+cd /tmp
+/tmp/pyap-check/bin/python -c "
+from importlib.resources import files
+import pyap
+print(files('pyap') / 'data' / 'movies.csv')
+print(pyap.load_movies().shape)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+.../lib/python3.12/site-packages/pyap/data/movies.csv
+(651, 34)
+```
+
+:::
+
+The installed `pyap` found its own copy of `movies.csv` and loaded all 651 rows.
+
+## Doctests and the working directory
+
+The doctests are a good place to see the change as a whole. On `06.2_imports`, running them from a sibling folder fails before a single example runs, because collecting `app.py` imports it and the import reads `movies.csv`:
+
+```bash
+cd ../other
+uv run --project ../pyap --with pytest pytest --doctest-modules ../pyap/src -q
+```
+
+::: {style="font-style: italic;"}
+
+```default
+=========================== short test summary info ============================
+ERROR ../pyap/src/pyap/app.py - FileNotFoundError: [Errno 2] No such file or ...
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.66s
+```
+
+:::
+
+On `07_data`, `load_movies()` has its own doctest, and both examples pass from the project root:
+
+```bash
+uv run --with pytest pytest --doctest-modules src -v
+```
+
+::: {style="font-style: italic;"}
+
+```default
+src/pyap/datasets.py::pyap.datasets.load_movies PASSED                   [ 50%]
+src/pyap/utils.py::pyap.utils.scatter_plot PASSED                        [100%]
+============================== 2 passed in 2.40s ===============================
+```
+
+:::
+
+The same command from the sibling folder (the one that failed above) now passes as well:
+
+::: {style="font-style: italic;"}
+
+```default
+..                                                                       [100%]
+2 passed in 1.58s
+```
+
+:::
+
+The tests no longer depend on where we run them. That matters more than it looks: CI runners, editors, and documentation tools all start Python in folders we don't control.
+
+## Recap
+
+In this chapter `movies.csv` became part of `pyap` instead of a file that had to sit next to it:
+
+1. `pd.read_csv("movies.csv")` resolves the path against the working directory, so `import pyap.app` failed from any folder except the project root.
+2. The cleaned data now live in `src/pyap/data/movies.csv`. The raw file moved to `data-raw/movies_raw.csv`, and `data-raw/movies.py` checks its shape and columns before copying it byte for byte (a `pandas` round trip would turn `2013` into `2013.0`).
+3. `load_movies()` in `src/pyap/datasets.py` finds the file with `importlib.resources.files("pyap")`, which follows the package to `src/` in an editable install and to `site-packages/` in a wheel install. `@cache` reads the file once per process, so callers should `.copy()` before changing the data frame.
+4. The `load_movies()` docstring documents the dataset: `Returns` lists every column (R's `@format`), `Notes` gives the source, and `Examples` doubles as a doctest. `__init__.py` exports it in `__all__`.
+5. `uv build` puts `pyap/data/movies.csv` in the wheel with no extra configuration, and the installed package loads all 651 rows from an unrelated folder. The doctests pass from any working directory.
+
+The app can now be imported from anywhere, but we still launch it with `uv run shiny run src/pyap/app.py` from the project root. In the next chapter, [Launch](launch.qmd), we'll wrap the app in a `create_app()` function and add a `run()` function and a `pyap` console command. That change also lets the package switch to relative imports.
+
+For more depth on the topics in this chapter, see:
+
+* [`importlib.resources`](https://docs.python.org/3/library/importlib.resources.html): the standard library reference for `files()`, `as_file()`, and `Traversable`.
+* [Data files support](https://setuptools.pypa.io/en/latest/userguide/datafiles.html): the PyPA (setuptools) guide to including data files in a package.
+* [Including data in a package](https://py-pkgs.org/04-package-structure): the package structure chapter of Python Packages (py-pkgs.org), which covers non code files.
+* [The uv build backend](https://docs.astral.sh/uv/concepts/build-backend/): which files `uv_build` puts in the wheel and how to change it.
