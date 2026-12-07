@@ -2,4 +2,927 @@
 title: "Debugging Shiny Apps"
 ---
 
-This chapter covers strategies specific to debugging Shiny for Python apps: understanding reactive dependencies, tracing input/output flows, and isolating errors to UI vs. server logic.
+In the [Print Debugging](debug_print.qmd) chapter, we printed the selected variables to the terminal and rendered the app's inputs in the UI with `@render.code`. Those tools showed us what one module held. In this chapter, `pyap` grows a second input module. The bugs we care about now live between modules: in the ids Shiny gives each input, and in the values one module hands to another.
+
+````{python}
+#| label: co_box_comparison_to_r_debug_apps
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R debugging apps',
+    contents=r'''
+If you've read the [Debugging apps](https://mjfrigaard.github.io/shiny-app-pkgs/debug_apps.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll recognize the two branches in this chapter. `sap` splits its input module into a variable module and an aesthetics module, shows each module's inputs with `verbatimTextOutput()`, and then finds a bad name in the values passed to the display module with `browser()`.
+
+The Python version follows the same steps with different tools:
+
+| R | Python |
+|---|---|
+| `NS(id)` and `ns("x")` | `@module.ui` and `@module.server` add the prefix for us |
+| `reactiveValuesToList(input)` | `dir(input)` and `input[key]()` at the app level |
+| `browser()` | `breakpoint()` and the `pdb` commands |
+| `testServer()` | `test_server()` from `shiny.testserver` |
+| `'text' must be a character vector` | `KeyError: 'x'` |
+''',
+    fold=True,
+)
+````
+
+The diagram below shows where this chapter sits in the `pyap` branches:
+
+```{mermaid}
+%%| fig-cap: 'The branches around this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B11("<strong>11_debug-print</strong><br/><code>print()</code> and <code>app_vals</code>")
+    B121("<strong>12.1_debug-mods</strong><br/><code>mod_aes_input.py</code>")
+    B122("<strong>12.2_mod-comms</strong><br/><code>KeyError: 'x'</code>")
+    B13("<strong>13_logging</strong><br/>next chapter")
+
+    B11 --> B121 --> B122 --> B13
+
+    style B11 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B121 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B122 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B13 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+## Debugging modules
+
+Modules keep an app's code in small pieces, but they also hide inputs behind ids we never type. Check out the `12.1_debug-mods` branch and sync the environment:
+
+```bash
+git checkout 12.1_debug-mods
+uv sync
+```
+
+### Splitting the input module
+
+On `11_debug-print`, `mod_var_input.py` held every control in the sidebar. That meant the x, y, and color dropdowns, the alpha and size sliders, the title text box, and the update button. The module returned one dict with six keys. On `12.1_debug-mods`, the aesthetics move into a new module, `mod_aes_input.py`, and each input module returns its own dict.
+
+```{mermaid}
+%%| fig-cap: 'The input module before and after the split'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Before["<strong>11_debug-print</strong>"]
+        V1("<code>var_input</code><br/>x, y, z, alpha,<br/>size, title")
+        D1("<code>scatter_display</code>")
+        V1 -->|"<code>var_inputs</code>"| D1
+    end
+    subgraph After["<strong>12.1_debug-mods</strong>"]
+        V2("<code>var_input</code><br/>x, y, z")
+        A2("<code>aes_input</code><br/>alpha, size, title")
+        D2("<code>scatter_display</code>")
+        V2 -->|"<code>var_inputs</code>"| D2
+        A2 -->|"<code>aes_inputs</code>"| D2
+    end
+    Before ~~~ After
+
+    style Before fill:#FFFFFF,color:#000000,stroke:#999
+    style After fill:#FFFFFF,color:#000000,stroke:#999
+    style V1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style D1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style V2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style A2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style D2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+The new module has the sliders, the title text box, and the button. The title text box has the bare id `x`, the same bare id as the x axis dropdown in the variable module. I kept that on purpose (the R app does the same), because it's the kind of name clash modules are supposed to make safe. The module also renders its own inputs in a `vals` output, which replaces the `print()` effect from the last chapter:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide src/pyap/mod_aes_input.py'
+"""Input module: the aesthetics (alpha, size, and title) for the scatter plot."""
+
+from pprint import pformat
+
+from shiny import module, reactive, render, ui
+
+
+@module.ui
+def aes_input_ui():
+    """Sidebar inputs for the plot aesthetics.
+
+    Returns
+    -------
+    shiny.ui.TagList
+        Sliders for alpha and size, a text box for the plot title, the
+        button that updates the title, and the `vals` code output that
+        shows this module's inputs (debugging).
+    """
+    return ui.TagList(
+        ui.input_slider("alpha", "Alpha:", min=0.0, max=1.0, value=0.4, step=0.05),
+        ui.input_slider("size", "Size:", min=1, max=5, value=2),
+        ui.input_text(
+            "x",
+            "Plot title",
+            placeholder="Enter text to be used as plot title",
+        ),
+        ui.input_action_button("update_plot_title", "Update plot title"),
+        ui.strong(ui.code("aes_input"), " module reactive ", ui.code("inputs")),
+        ui.output_code("vals"),
+    )
+
+
+@module.server
+def aes_input_server(input, output, session):
+    """Collect the aesthetic inputs into one reactive value.
+
+    Parameters
+    ----------
+    input : shiny.Inputs
+        Inputs from `aes_input_ui()` (`alpha`, `size`, `x`, and
+        `update_plot_title`). The title text box has the id `x`; inside
+        this module that is `aes-x`, not the `vars-x` of the variable
+        module.
+    output : shiny.Outputs
+        Outputs rendered by the module (`vals`, the module's inputs).
+    session : shiny.Session
+        The current user session.
+
+    Returns
+    -------
+    shiny.reactive.Calc
+        A reactive calculation that returns a dict with the keys `alpha`,
+        `size`, and `title`. The title only changes when the
+        `update_plot_title` button is clicked.
+    """
+
+    # debugging: show this module's inputs (bare ids) in the UI
+    @render.code
+    def vals():
+        return pformat(
+            {
+                "alpha": input.alpha(),
+                "size": input.size(),
+                "x": input.x(),
+                "update_plot_title": input.update_plot_title(),
+            },
+            sort_dicts=False,
+        )
+
+    # only updates title when button is clicked, runs on init with empty string
+    @reactive.calc
+    @reactive.event(input.update_plot_title, ignore_none=False, ignore_init=False)
+    def plot_title():
+        return input.x().title()
+
+    @reactive.calc
+    def selected():
+        return {
+            "alpha": input.alpha(),
+            "size": input.size(),
+            "title": plot_title(),
+        }
+
+    return selected
+```
+
+Pay attention to the last function. `selected()` reads the title from `input.x()`, but it returns the title under the key `"title"`. The input id and the dict key are different names, and that difference matters later in this chapter.
+
+#### The variable and display modules
+
+`mod_var_input.py` shrinks to the three dropdowns. Its `selected()` now returns only the variables:
+
+```{.python filename="src/pyap/mod_var_input.py"}
+    # debugging: show this module's inputs (bare ids) in the UI
+    @render.code
+    def vals():
+        return pformat(
+            {"x": input.x(), "y": input.y(), "z": input.z()}, sort_dicts=False
+        )
+
+    @reactive.calc
+    def selected():
+        return {"x": input.x(), "y": input.y(), "z": input.z()}
+
+    return selected
+```
+
+The display module gets a second argument, `aes_inputs`, and reads each value from the dict it belongs to:
+
+```{.python filename="src/pyap/mod_scatter_display.py"}
+@module.server
+def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):
+
+    @render.plot
+    def scatterplot():
+        var_vals = var_inputs()
+        aes_vals = aes_inputs()
+        return scatter_plot(
+            df=df,
+            x_var=var_vals["x"],
+            y_var=var_vals["y"],
+            col_var=var_vals["z"],
+            alpha_var=aes_vals["alpha"],
+            size_var=aes_vals["size"],
+            title=aes_vals["title"],
+        )
+```
+
+I've removed the docstring above to save space; the full file on the branch documents both arguments and the keys each one holds.
+
+### Module ids and namespacing
+
+Every module UI and server function takes an id as its first argument. `app_ui()` calls `var_input_ui("vars")` and `aes_input_ui("aes")`, and `@module.ui` adds that id (and a dash) to the front of each input id inside the module. The bare id `x` ends up as two different ids in the page:
+
+```{mermaid}
+%%| fig-cap: 'From module id and bare id to the id in the page'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Vars["<strong>Variables</strong>"]
+        VU(["<code>var_input_ui('vars')</code>"])
+        VB("bare id <code>x</code>")
+        VD[/"<code>vars-x</code>"/]
+        VU --> VB --> VD
+    end
+    subgraph Aes["<strong>Aesthetics</strong>"]
+        AU(["<code>aes_input_ui('aes')</code>"])
+        AB("bare id <code>x</code>")
+        AD[/"<code>aes-x</code>"/]
+        AU --> AB --> AD
+    end
+    VD --> Session[("<code>input</code><br/>in <code>app_server()</code>")]
+    AD --> Session
+
+    style Vars fill:#FFFFFF,color:#000000,stroke:#999
+    style Aes fill:#FFFFFF,color:#000000,stroke:#999
+    style VD fill:#4CBB9D,color:#FFFFFF
+    style AD fill:#4CBB9D,color:#FFFFFF
+    style Session fill:#FFFFFF,color:#000000,stroke:#333
+```
+
+We don't have to take the diagram on faith. A module UI function returns HTML tags, so we can render them to a string and pull out every `id`. The short script below does that for each module and for the whole UI. Save it outside `src/` (so it never ships in the wheel) and don't commit it:
+
+```{.python filename="ids_12.py"}
+"""Rendered input and output ids for each module UI (scratch)."""
+import re
+from pyap.mod_var_input import var_input_ui
+from pyap.mod_aes_input import aes_input_ui
+from pyap.mod_scatter_display import scatter_display_ui
+from pyap.app import app_ui
+
+def ids(tag):
+    html = str(tag)
+    return re.findall(r'\bid="([^"]+)"', html)
+
+print("var_input_ui('vars'):    ", ids(var_input_ui("vars")))
+print("aes_input_ui('aes'):     ", ids(aes_input_ui("aes")))
+print("scatter_display_ui('plot'):", ids(scatter_display_ui("plot")))
+print()
+print("app_ui() ids:")
+for i in ids(app_ui()):
+    print("  ", i)
+```
+
+`uv run` imports the editable `pyap` from `.venv/`, so the script sees the code on the current branch:
+
+```bash
+uv run python ids_12.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+var_input_ui('vars'):     ['vars-y-label', 'vars-y', 'vars-x-label', 'vars-x', 'vars-z-label', 'vars-z', 'vars-vals']
+aes_input_ui('aes'):      ['aes-alpha-label', 'aes-alpha', 'aes-size-label', 'aes-size', 'aes-x-label', 'aes-x', 'aes-update_plot_title', 'aes-vals']
+scatter_display_ui('plot'): ['plot-scatterplot']
+
+app_ui() ids:
+   app_vals
+   plot-scatterplot
+   bslib_sidebar_fa9076
+   vars-y-label
+   vars-y
+   vars-x-label
+   vars-x
+   vars-z-label
+   vars-z
+   vars-vals
+   aes-alpha-label
+   aes-alpha
+   aes-size-label
+   aes-size
+   aes-x-label
+   aes-x
+   aes-update_plot_title
+   aes-vals
+```
+
+:::
+
+Both modules have an `x` and a `vals`, and neither pair collides: the page holds `vars-x`, `aes-x`, `vars-vals`, and `aes-vals`. The root level `app_vals` output from the last chapter has no prefix because `app_ui()` isn't a module.
+
+#### Reading ids from the server side
+
+Inside a module server, we never write the prefix. `aes_input_server()` reads `input.x()`, and `@module.server` looks up `aes-x` for us. That's why each `vals` output lists bare ids, while `app_vals` in `app_server()` lists the full ones. I launched the app with `uv run shiny run pyap.app:app` and sent a new title and a new y variable. The three outputs changed like this (the `.clientdata_*` entries are removed from `app_vals`):
+
+::: {style="font-style: italic;"}
+
+```default
+<- output vars-vals:
+{'x': 'critics_score', 'y': 'audience_score', 'z': 'mpaa_rating'}
+<- output aes-vals:
+{'alpha': 0.4, 'size': 2, 'x': '', 'update_plot_title': 0}
+-> update {"aes-x": "movie scores", "aes-update_plot_title": 1}
+<- output app_vals:
+ 'aes-alpha': 0.4,
+ 'aes-size': 2,
+ 'aes-update_plot_title': 1,
+ 'aes-x': 'movie scores',
+ 'vars-x': 'critics_score',
+ 'vars-y': 'audience_score',
+ 'vars-z': 'mpaa_rating'}
+<- output aes-vals:
+{'alpha': 0.4, 'size': 2, 'x': 'movie scores', 'update_plot_title': 1}
+-> update {"vars-y": "imdb_rating"}
+<- output vars-vals:
+{'x': 'critics_score', 'y': 'imdb_rating', 'z': 'mpaa_rating'}
+```
+
+:::
+
+The lines that start with `->` are the updates sent to the server, and the lines that start with `<-` are the outputs that came back. Changing `aes-x` updated `aes-vals` and left `vars-vals` alone, so the two `x` inputs are independent.
+
+````{python}
+#| label: co_box_dir_input
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='dir(input) inside a module',
+    contents=r'''
+Python has no `reactiveValuesToList()`. At the app level, `dir(input)` returns every input id the session holds, with the prefixes:
+
+```python
+pformat({key: input[key]() for key in dir(input)})
+```
+
+`dir(input)` isn't documented API, and inside a module it still returns the whole session's ids, not the module's. That's why each module's `vals` output lists its own bare ids by hand.
+''',
+    fold=False,
+)
+````
+
+### Passing reactives through `app_server()`
+
+`app_server()` is where the modules meet. Each module server is called with the same id its UI function got in `app_ui()`, and each input module returns a `reactive.calc`. `app_server()` passes the calcs themselves (not their values) to the display module:
+
+```{.python filename="src/pyap/app.py"}
+    selected_vars = var_input_server("vars")
+    selected_aes = aes_input_server("aes")
+    scatter_display_server(
+        "plot",
+        df=load_movies(),
+        var_inputs=selected_vars,
+        aes_inputs=selected_aes,
+    )
+```
+
+Passing the calc matters. The display module calls `var_inputs()` and `aes_inputs()` inside `scatterplot()`, so the plot depends on both calcs and redraws when either one changes. The diagram below follows the values from the browser to the plot:
+
+```{mermaid}
+%%| fig-cap: 'Reactive values flowing between modules through app_server()'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Browser(["Browser"])
+    subgraph Server["<strong>app_server()</strong>"]
+        VS[["<code>var_input_server('vars')</code>"]]
+        AS[["<code>aes_input_server('aes')</code>"]]
+        SV("<code>selected_vars</code>")
+        SA("<code>selected_aes</code>")
+        DS[["<code>scatter_display_server('plot')</code>"]]
+        VS -->|"i. returns calc"| SV
+        AS -->|"i. returns calc"| SA
+        SV -->|"ii. <code>var_inputs=</code>"| DS
+        SA -->|"ii. <code>aes_inputs=</code>"| DS
+    end
+    Browser -->|"<code>vars-x</code>, <code>vars-y</code>, <code>vars-z</code>"| VS
+    Browser -->|"<code>aes-alpha</code>, <code>aes-size</code>, <code>aes-x</code>"| AS
+    DS -->|"iii. <code>plot-scatterplot</code>"| Browser
+
+    style Server fill:#FFFFFF,color:#000000,stroke:#999
+    style SV fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style SA fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+The call tree in the `create_app()` docstring (refreshed with `callgrove`) shows the same nesting from the code side:
+
+::: {style="font-style: italic;"}
+
+```default
+█─create_app
+├─█─app_ui
+│ ├─load_movies
+│ ├─var_input_ui
+│ ├─aes_input_ui
+│ └─scatter_display_ui
+└─█─app_server
+  ├─█─var_input_server
+  │ ├─var_input_server.vals
+  │ └─var_input_server.selected
+  ├─█─aes_input_server
+  │ ├─aes_input_server.vals
+  │ ├─aes_input_server.plot_title
+  │ └─aes_input_server.selected
+  ├─█─scatter_display_server
+  │ └─█─scatter_display_server.scatterplot
+  │   └─scatter_plot
+  ├─load_movies
+  └─app_server.app_vals
+```
+
+:::
+
+### Checking each module with `test_server()`
+
+The `vals` outputs show what a module holds, but we have to launch the app and click around to see them. `test_server()` from `shiny.testserver` runs a server function in memory, with no browser, so we can set inputs and read back outputs and returned values from a script.
+
+````{python}
+#| label: co_box_test_server_version
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='o',
+    look='default',
+    header='test_server() needs shiny 1.8.0',
+    contents=r'''
+`shiny.testserver` arrived in shiny 1.8.0. `pyap` declares `shiny>=1.2.0` in `pyproject.toml`, but `uv.lock` pins 1.8.0, so `uv run` has it. If your environment resolves an older version, raise the lower bound:
+
+```bash
+uv add "shiny>=1.8.0"
+```
+
+`pyap` has no `tests/` folder yet, so the scripts in this chapter are scratch scripts. We'll turn checks like these into `pytest` tests in the [Testing Modules](test_modules.qmd) chapter.
+''',
+    fold=False,
+)
+````
+
+A module server can't run on its own; it needs a server function to call it. The script below wraps each module in a small server function. `export_test_values()` from `shiny.testmode` hands the calc a module returns to the test, and `ts.get_export()` reads it back. The display module gets plain functions in place of the two input modules, so we can test it with values we choose:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide ts_12_1.py'
+"""test_server() checks of each module server on 12.1_debug-mods (scratch, not committed)."""
+import matplotlib; matplotlib.use("Agg")
+from shiny import Inputs, Outputs, Session, render, reactive
+from shiny.testmode import export_test_values
+from shiny.testserver import test_server
+
+from pyap.app import create_app
+from pyap.datasets import load_movies
+from pyap.mod_aes_input import aes_input_server
+from pyap.mod_scatter_display import scatter_display_server
+from pyap.mod_var_input import var_input_server
+
+
+# 1. var_input_server on its own: export the returned calc, read with get_export()
+def var_wrapper(input: Inputs, output: Outputs, session: Session) -> None:
+    export_test_values(vars_returned=var_input_server("vars"))
+
+with test_server(var_wrapper) as ts:
+    print("var: before inputs ->", ts.get_export("vars_returned").status)
+    scope = ts.make_scope("vars")
+    scope.set_inputs(x="runtime", y="imdb_rating", z="genre")
+    print("var: returned dict ->", ts.get_export("vars_returned").value)
+    print("var: module output 'vals' ->", repr(ts.get_output("vars-vals").value))
+    print("var: ids the session holds ->", sorted(k for k in ts.to_values()["inputs"] if not k.startswith(".")))
+
+# 2. aes_input_server on its own
+def aes_wrapper(input: Inputs, output: Outputs, session: Session) -> None:
+    export_test_values(aes_returned=aes_input_server("aes"))
+
+with test_server(aes_wrapper) as ts:
+    scope = ts.make_scope("aes")
+    scope.set_inputs(alpha=0.7, size=4, x="my plot", update_plot_title=1)
+    print("aes: returned dict ->", ts.get_export("aes_returned").value)
+    print("aes: module output 'vals' ->", repr(ts.get_output("aes-vals").value))
+    print("aes: ids the session holds ->", sorted(k for k in ts.to_values()["inputs"] if not k.startswith(".")))
+
+# 3. display module with plain functions standing in for the two input modules
+def display_wrapper(input: Inputs, output: Outputs, session: Session) -> None:
+    scatter_display_server(
+        "plot",
+        df=load_movies(),
+        var_inputs=lambda: {"x": "critics_score", "y": "audience_score", "z": "mpaa_rating"},
+        aes_inputs=lambda: {"alpha": 0.5, "size": 3, "title": "Hi"},
+    )
+
+with test_server(display_wrapper) as ts:
+    out = ts.get_output("plot-scatterplot")
+    print("display: plot status ->", out.status)
+
+# 4. full app: namespaced ids
+with test_server(create_app()) as ts:
+    ts.set_inputs(**{
+        "vars-x": "critics_score", "vars-y": "audience_score", "vars-z": "mpaa_rating",
+        "aes-alpha": 0.5, "aes-size": 3, "aes-x": "my title", "aes-update_plot_title": 1,
+    })
+    print("app: is_ok ->", ts.is_ok)
+    print("app: plot-scatterplot ->", ts.get_output("plot-scatterplot").status)
+    print("app: vars-vals ->", repr(ts.get_output("vars-vals").value))
+    print("app: aes-vals ->", repr(ts.get_output("aes-vals").value))
+    print("app: app_vals ->")
+    print(ts.get_output("app_vals").value)
+```
+
+The script sets inputs in two ways. `ts.make_scope("vars")` gives us the module's view, so `set_inputs(x=...)` takes bare ids. `ts.set_inputs()` on the whole app takes the full ids, so the keys need the prefix (`"vars-x"`). We'll run it with `uv run`:
+
+```bash
+uv run python ts_12_1.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+var: before inputs -> error
+var: returned dict -> {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}
+var: module output 'vals' -> "{'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}"
+var: ids the session holds -> ['vars-x', 'vars-y', 'vars-z']
+aes: returned dict -> {'alpha': 0.7, 'size': 4, 'title': 'My Plot'}
+aes: module output 'vals' -> "{'alpha': 0.7, 'size': 4, 'x': 'my plot', 'update_plot_title': 1}"
+aes: ids the session holds -> ['aes-alpha', 'aes-size', 'aes-update_plot_title', 'aes-x']
+display: plot status -> ok
+app: is_ok -> True
+app: plot-scatterplot -> ok
+app: vars-vals -> "{'x': 'critics_score', 'y': 'audience_score', 'z': 'mpaa_rating'}"
+app: aes-vals -> "{'alpha': 0.5, 'size': 3, 'x': 'my title', 'update_plot_title': 1}"
+```
+
+:::
+
+#### What the checks tell us
+
+I've cut the `app_vals` dict from the end of the output; it lists the same `vars-` and `aes-` ids as the live session. Three lines are worth a closer look:
+
+1. `var: before inputs -> error` is the calc before any input exists. A calc that has no inputs yet reports `error`, not an empty dict, so set the inputs before reading an export.
+2. The aesthetics module reads `x="my plot"` and returns `'title': 'My Plot'`. The input id is `x`; the key it hands on is `title`.
+3. The display module draws a plot (`ok`) from plain dicts, so it works as long as it gets the keys it expects.
+
+On this branch every module works, alone and together. The next branch breaks the link between two of them.
+
+## Module communication
+
+The `12.2_mod-comms` branch changes one line in the display module, and the plot stops rendering. Check out the branch and sync:
+
+```bash
+git checkout 12.2_mod-comms
+uv sync
+```
+
+````{python}
+#| label: co_box_bug_on_purpose
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='This branch is broken on purpose',
+    contents=r'''
+`12.2_mod-comms` and `13_logging` keep this bug on purpose, the same way the `sap` branches keep theirs in the R book. The plot fails with `KeyError: 'x'` on both branches. We'll find the bug in this chapter and fix it on our own copy; the [Logging](logging.qmd) chapter uses the same bug to show what a log file records.
+''',
+    fold=False,
+)
+````
+
+The diff against `12.1_debug-mods` moves each module's `vals` output to the top of its UI, where it's easy to see while we debug. It also changes the title line in the display module:
+
+```diff
+@@ -63,5 +63,5 @@ def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):
+             col_var=var_vals["z"],
+             alpha_var=aes_vals["alpha"],
+             size_var=aes_vals["size"],
+-            title=aes_vals["title"],
++            title=aes_vals["x"],
+         )
+```
+
+We'd rarely have a diff that points straight at the bug, so let's pretend we don't. All we know is the plot is gone.
+
+### The error
+
+Launch the app the usual way:
+
+```bash
+uv run shiny run pyap.app:app
+```
+
+The inputs and the `vals` outputs render, and the plot area shows the message `'x'` instead of a plot. When I drove a session against the server, `vars-vals` and `aes-vals` came back normal, and `plot-scatterplot` came back as an error:
+
+::: {style="font-style: italic;"}
+
+```default
+<- output vars-vals:
+{'x': 'critics_score', 'y': 'audience_score', 'z': 'mpaa_rating'}
+<- output aes-vals:
+{'alpha': 0.4, 'size': 2, 'x': '', 'update_plot_title': 0}
+<- errors {'plot-scatterplot': {'message': "'x'", 'call': None, 'type': None}}
+```
+
+:::
+
+`'x'` on its own doesn't tell us much, and the inputs look fine in the UI. The terminal running the server has more. Shiny prints a traceback each time an output raises an exception:
+
+::: {style="font-style: italic;"}
+
+```default
+Traceback (most recent call last):
+  File ".../shiny/session/_session.py", line 2736, in output_obs
+    value = await renderer.render()
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File ".../shiny/render/_render.py", line 314, in render
+    x = await self.fn()
+        ^^^^^^^^^^^^^^^
+  File ".../shiny/render/renderer/_renderer.py", line 405, in __call__
+    return await self._fn()
+           ^^^^^^^^^^^^^^^^
+  File ".../shiny/_utils.py", line 298, in fn_async
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File ".../src/pyap/mod_scatter_display.py", line 66, in scatterplot
+    title=aes_vals["x"],
+          ~~~~~~~~^^^^^
+KeyError: 'x'
+```
+
+:::
+
+A Python traceback reads from the top down, and the last frame is where the exception was raised. The first four frames are Shiny's render machinery. The last frame is ours: line 66 of `mod_scatter_display.py`, inside `scatterplot()`. `KeyError: 'x'` means `aes_vals` is a dict with no key `"x"`.
+
+The traceback tells us where the program failed, but not why. Two stories fit it: the aesthetics module returned the wrong dict, or the display module asked for the wrong key. The next two steps tell them apart.
+
+### Checking what each module returns
+
+The first question is whether the values leaving the input modules are right. `app_server()` is where they change hands, so we'll copy its wiring into a `test_server()` script and export the two calcs on their way into the display module:
+
+```{.python filename="ts_12_2.py"}
+"""test_server() checks of module communication on 12.2_mod-comms (scratch, not committed)."""
+import matplotlib; matplotlib.use("Agg")
+import pyap
+from shiny import Inputs, Outputs, Session
+from shiny.testmode import export_test_values
+from shiny.testserver import test_server
+
+from pyap.datasets import load_movies
+from pyap.mod_aes_input import aes_input_server
+from pyap.mod_scatter_display import scatter_display_server
+from pyap.mod_var_input import var_input_server
+
+print("pyap from", pyap.__file__)
+
+def wiring(input: Inputs, output: Outputs, session: Session) -> None:
+    # same wiring as app_server(), plus exports of what the display module receives
+    selected_vars = var_input_server("vars")
+    selected_aes = aes_input_server("aes")
+    export_test_values(to_display_vars=selected_vars, to_display_aes=selected_aes)
+    scatter_display_server(
+        "plot", df=load_movies(), var_inputs=selected_vars, aes_inputs=selected_aes
+    )
+
+with test_server(wiring) as ts:
+    ts.set_inputs(**{
+        "vars-x": "runtime", "vars-y": "imdb_rating", "vars-z": "genre",
+        "aes-alpha": 0.7, "aes-size": 4, "aes-x": "movie scores", "aes-update_plot_title": 1,
+    })
+    print("1. var_input_server -> display:", ts.get_export("to_display_vars").value)
+    print("2. aes_input_server -> display:", ts.get_export("to_display_aes").value)
+    out = ts.get_output("plot-scatterplot")
+    print("3. plot-scatterplot status:", out.status)
+    print("   error:", out.error)
+    print("   is_ok:", ts.is_ok)
+    print("   traceback (last lines):")
+    print("\n".join((out.traceback or "(none)").strip().splitlines()[-6:]))
+```
+
+The script first prints the same traceback we saw in the terminal (Shiny writes it to stderr). I've left that out below and kept our lines:
+
+```bash
+uv run python ts_12_2.py
+```
+
+::: {style="font-style: italic;"}
+
+```default
+1. var_input_server -> display: {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}
+2. aes_input_server -> display: {'alpha': 0.7, 'size': 4, 'title': 'Movie Scores'}
+3. plot-scatterplot status: error
+   error: 'x'
+   is_ok: False
+   traceback (last lines):
+  File ".../src/pyap/mod_scatter_display.py", line 66, in scatterplot
+    title=aes_vals["x"],
+          ~~~~~~~~^^^^^
+KeyError: 'x'
+```
+
+:::
+
+Lines 1 and 2 clear both input modules. The variable module sends `x`, `y`, and `z`, and the aesthetics module sends `alpha`, `size`, and `title`, with the title in title case. Line 3 puts the failure inside the display module. The aesthetics dict has no `"x"` key, and never did.
+
+### Stepping into the display module
+
+We can confirm the bad key from inside `scatterplot()` with the debugger from [The Python Debugger](debugger.qmd) chapter. Add `breakpoint()` as the first line of the render function (don't commit it):
+
+```{.python filename="src/pyap/mod_scatter_display.py"}
+    @render.plot
+    def scatterplot():
+        breakpoint()
+        var_vals = var_inputs()
+        aes_vals = aes_inputs()
+```
+
+A short driver runs the full app in `test_server()` and sets the inputs. I saved it as `dbg12_run.py`:
+
+```{.python filename="dbg12_run.py"}
+import matplotlib; matplotlib.use("Agg")
+import pyap
+print("pyap from", pyap.__file__)
+from shiny.testserver import test_server
+from pyap.app import create_app
+with test_server(create_app()) as ts:
+    ts.set_inputs(**{
+        "vars-x": "runtime", "vars-y": "imdb_rating", "vars-z": "genre",
+        "aes-alpha": 0.7, "aes-size": 4, "aes-x": "movie scores", "aes-update_plot_title": 1,
+    })
+    print("plot status:", ts.get_output("plot-scatterplot").status)
+```
+
+```bash
+uv run python dbg12_run.py
+```
+
+The debugger stops twice. The first stop comes when the session starts, before any inputs are set, so we enter `c` to continue. At the second stop the inputs are set, and we can look at both arguments. The session below pairs each command with its output (I've shortened the file paths):
+
+::: {style="font-style: italic;"}
+
+```default
+> .../pyap/mod_scatter_display.py(58)scatterplot()
+-> var_vals = var_inputs()
+(Pdb) p var_inputs
+<shiny.reactive._reactives.Calc_ object at 0x108f86a20>
+(Pdb) p var_inputs()
+{'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}
+(Pdb) p aes_inputs
+<shiny.reactive._reactives.Calc_ object at 0x108fa3230>
+(Pdb) p aes_inputs()
+{'alpha': 0.7, 'size': 4, 'title': 'Movie Scores'}
+(Pdb) p aes_inputs()["x"]
+*** KeyError: 'x'
+(Pdb) p aes_inputs()["title"]
+'Movie Scores'
+(Pdb) p list(aes_inputs())
+['alpha', 'size', 'title']
+```
+
+:::
+
+`p aes_inputs` without parentheses prints the calc object, not its value. That's the same trap the R chapter shows with `str(selected_aes)`. With the parentheses, we get the dict, and `list()` gives its keys: `alpha`, `size`, and `title`. `aes_inputs()["x"]` raises the same `KeyError` as the app, and `aes_inputs()["title"]` returns the title.
+
+The diagram below traces the bug. The name `x` belongs to the input inside the aesthetics module; it never leaves the module:
+
+```{mermaid}
+%%| fig-cap: 'How aes_vals["x"] ends in a KeyError'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    In[/"<code>aes-x</code> = 'movie scores'"/]
+    subgraph AesMod["<strong>aes_input_server()</strong>"]
+        Read("<code>input.x().title()</code>")
+        Ret("returns <code>{'alpha', 'size', 'title'}</code>")
+        Read --> Ret
+    end
+    subgraph DispMod["<strong>scatter_display_server()</strong>"]
+        Get("<code>aes_vals = aes_inputs()</code>")
+        Bad("<code>aes_vals['x']</code>")
+        Good("<code>aes_vals['title']</code>")
+        Get --> Bad
+        Get --> Good
+    end
+    In --> Read
+    Ret --> Get
+    Bad --x Err{{"<code>KeyError: 'x'</code>"}}
+    Good --> Plot(["plot renders"])
+
+    style AesMod fill:#FFFFFF,color:#000000,stroke:#999
+    style DispMod fill:#FFFFFF,color:#000000,stroke:#999
+    style Ret fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Good fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Err fill:#FFFFFF,color:#000000,stroke:#C0392B,stroke-width:2px
+```
+
+### The fix
+
+The fix is one line in `src/pyap/mod_scatter_display.py`: read the key the aesthetics module returns. Remove the `breakpoint()` and change the title line:
+
+```diff
+-            title=aes_vals["x"],
++            title=aes_vals["title"],
+```
+
+This is a change we make in our own copy. The `12.2_mod-comms` branch keeps the bug so the next chapter can log it. With the fix in place, the same `ts_12_2.py` script reports a plot:
+
+::: {style="font-style: italic;"}
+
+```default
+1. var_input_server -> display: {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}
+2. aes_input_server -> display: {'alpha': 0.7, 'size': 4, 'title': 'Movie Scores'}
+3. plot-scatterplot status: ok
+   error: None
+   is_ok: True
+   traceback (last lines):
+(none)
+```
+
+:::
+
+Lines 1 and 2 are the same as before the fix. Only the display module changed, which confirms the bug lived in the display module.
+
+````{python}
+#| label: co_box_keys_contract
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Document the keys a module returns',
+    contents=r'''
+A dict returned by a module is a contract with every module that reads it. I've found the cheapest guard is the docstring: `aes_input_server()` lists `alpha`, `size`, and `title` under Returns, and `scatter_display_server()` lists the same keys under `aes_inputs`. When the two lists disagree, the bug is in the code that reads the dict.
+''',
+    fold=False,
+)
+````
+
+### A workflow for module bugs
+
+Looking back, each tool answered a narrower question than the one before it. The traceback named the module and the line. `test_server()` cleared the modules that send values. `pdb` showed the exact keys the display module received. The diagram below is the order I follow when an output in a modular app fails:
+
+```{mermaid}
+%%| fig-cap: 'Debugging an output in a modular app'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["Output fails"])
+    TB("i. Read the last frame<br/>of the terminal traceback")
+    Ids{"ii. Do the ids match?<br/><code>app_vals</code> or <code>str(ui)</code>"}
+    FixIds("Use the same module id<br/>in <code>app_ui()</code> and <code>app_server()</code>")
+    Ret{"iii. Do the input modules<br/>return the right values?<br/><code>test_server()</code>"}
+    FixIn("Fix the input module")
+    Recv("iv. <code>breakpoint()</code> in the output<br/><code>p list(aes_inputs())</code>")
+    FixOut("Fix the key or argument<br/>in the output module")
+
+    Start --> TB --> Ids
+    Ids -->|"no"| FixIds
+    Ids -->|"yes"| Ret
+    Ret -->|"no"| FixIn
+    Ret -->|"yes"| Recv --> FixOut
+
+    style Start fill:#FFFFFF,color:#000000,stroke:#333
+    style TB fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Recv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+## Recap
+
+This chapter split the input module in two and broke the link between modules on purpose:
+
+1. `12.1_debug-mods` moves alpha, size, and the title into `mod_aes_input.py`. Each input module returns a `reactive.calc` holding a dict, and each renders its own inputs in a `vals` output.
+2. `@module.ui` and `@module.server` add the module id to every input id, so the bare id `x` becomes `vars-x` in one module and `aes-x` in the other. Rendering a module UI with `str()` lists the ids, and `dir(input)` lists them at the app level.
+3. `app_server()` passes the calcs returned by the input modules (not their values) to `scatter_display_server()`, so the plot redraws when either one changes.
+4. `test_server()` from `shiny.testserver` (shiny 1.8.0 or later) runs a module server in memory. `export_test_values()` and `ts.get_export()` read the values a module returns, and `ts.make_scope()` sets inputs by bare id.
+5. `12.2_mod-comms` reads `aes_vals["x"]`, a key the aesthetics module never returns, and the plot fails with `KeyError: 'x'`. The branch, and `13_logging` after it, keep this bug on purpose. The one line fix, `title=aes_vals["title"]`, is a change we make ourselves.
+6. The terminal traceback found the line, `test_server()` cleared the input modules, and `p list(aes_inputs())` at a breakpoint showed the keys the display module received.
+
+In the next chapter, [Logging](logging.qmd), we'll add the `logging` module to `pyap` and see what the same `KeyError` looks like in a log file.
+
+For more depth on the topics in this chapter, see:
+
+* [Shiny modules](https://shiny.posit.co/py/docs/modules.html): module ids, `@module.ui`, and `@module.server`.
+* [Communication between modules](https://shiny.posit.co/py/docs/module-communication.html): passing reactives into and out of modules.
+* [Unit testing](https://shiny.posit.co/py/docs/unit-testing.html) and the [testing API reference](https://shiny.posit.co/py/api/testing/): `test_server()` and the test session.
+* [`pdb`](https://docs.python.org/3/library/pdb.html): the debugger commands used at the breakpoint.
+* [`KeyError`](https://docs.python.org/3/library/exceptions.html#KeyError): the built in exception the display module raised.

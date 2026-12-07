@@ -2,4 +2,421 @@
 title: "Print Debugging"
 ---
 
-This chapter covers using `print()` and `logging.debug()` as lightweight, quick debugging tools inside Shiny server functions and reactive expressions.
+In [The Python Debugger](debugger.qmd) chapter, we paused `pyap` with breakpoints and inspected its state one line at a time. A debugger gives us full control, but it also stops the app. Sometimes we only want to watch values change while the app keeps running. This chapter covers print debugging: adding `print()` calls to server code, reading their output in the terminal, and showing reactive values in the app's UI.
+
+````{python}
+#| label: co_box_comparison_to_r_print_debug
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R print debugging',
+    contents=r'''
+If you've read the [Print debugging](https://mjfrigaard.github.io/shiny-app-pkgs/debug_print.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll recognize the tools in this chapter:
+
+* `observe()` with `bindEvent()` around `cat()` and `print()` becomes a `reactive.effect` with `reactive.event()` around `print()`
+* `verbatimTextOutput()` and `renderPrint()` become `ui.output_code()` and `render.code`
+* `reactiveValuesToList(input, all.names = TRUE)` has no direct match, but `dir(input)` returns the ids of every input in the session
+
+The printed output lands in the same place in both languages: the R console in R, and the terminal running the app in Python.
+''',
+    fold=True,
+)
+````
+
+The code for this chapter is in the `11_debug-print` branch of `pyap`, which builds on `10_debugger`:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B10("<strong>10_debugger</strong><br/><code>pdb</code> and<br/><code>launch.json</code>")
+    B11("<strong>11_debug-print</strong><br/><code>print()</code> and<br/><code>render.code</code>")
+    B121("<strong>12.1_debug-mods</strong><br/>next chapter")
+
+    B10 --> B11 --> B121
+
+    classDef branch fill:#FFFFFF,color:#000000,stroke:#808080
+    classDef current fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    class B10,B121 branch
+    class B11 current
+```
+
+## Print debugging
+
+Print debugging means adding `print()` calls to a function so it reports its values as it runs. It's the oldest debugging technique there is. I've found it's still the fastest way to answer a narrow question, such as "which variable did the user pick?" We don't need an IDE, a launch configuration, or a paused app. We add a line, run the app, and read the output.
+
+The catch in a Shiny app is the question of where that output goes. A Shiny for Python app runs as two programs. One is a Python server process on our machine, and the other is a page in the browser that talks to it over a websocket. Every `print()` in `pyap` runs in the server process, so its output goes to the terminal that started the server:
+
+```{mermaid}
+%%| fig-cap: 'Where print debugging output appears'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Dev(["Developer"])
+    subgraph Term["<strong>Terminal</strong>"]
+        Run("<code>uv run pyap</code><br/>server process")
+        Out[\"<code>print()</code> output"\]
+    end
+    subgraph Browser["<strong>Browser</strong>"]
+        Page("App page")
+        UIOut[\"<code>ui.output_code()</code><br/>values"\]
+        DevTools("Developer tools<br/>console")
+    end
+    Dev --> Run
+    Run --> Out
+    Run <-->|"websocket"| Page
+    Page --> UIOut
+    Page -.->|"no Python output"| DevTools
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef box fill:#FFFFFF,color:#000000,stroke:#808080
+    class Run,Out,Page,UIOut node
+    class DevTools,Dev box
+    style Term fill:#FFFFFF,color:#000000,stroke:#808080
+    style Browser fill:#FFFFFF,color:#000000,stroke:#808080
+```
+
+The browser's developer tools console shows JavaScript messages, not Python output, so it's the wrong place to look. If we want to see values in the browser, we have to send them there as an output. This chapter covers both routes: `print()` to the terminal, and `render.code` to the UI.
+
+## Printing reactive values
+
+Printing an input in a Shiny app takes one more step than printing a variable in a script. Input values like `input.x()` can only be read inside a reactive context. In the previous chapter, calling `input.x()` at the top of the module server body (outside any reactive function) raised this error:
+
+::: {style="font-style: italic;"}
+
+```default
+RuntimeError: No current reactive context
+```
+
+:::
+
+The same rule applies to `print()`. A bare `print(input.x())` in the server body fails, and even if it worked, it would only run once, when the session starts. We want the print to run every time the input changes, so it belongs inside a reactive effect.
+
+### Print in a reactive effect
+
+`11_debug-print` adds a reactive effect to `var_input_server()` in `src/pyap/mod_var_input.py`. The effect prints a label and a dictionary of the three selected variables:
+
+```python
+    # print debugging: print the selected variables to the console
+    @reactive.effect
+    @reactive.event(input.x, input.y, input.z, ignore_init=False)
+    def _print_vars():
+        print("Selected x, y, and color:")
+        print({"x": input.x(), "y": input.y(), "color": input.z()})
+```
+
+Each decorator has a job:
+
+1. `reactive.effect` gives the function a reactive context, so it can read inputs and run for its side effect (printing).
+2. `reactive.event()` limits the triggers to `x`, `y`, and `z`. Changing the alpha or size sliders won't print anything.
+3. `ignore_init=False` makes the effect also run once when the session starts, so we see the starting values.
+
+The R version of this chapter binds the observer to `c(input$x, input$y, input$x)`, a typo that means the color input never triggers it. The Python version lists all three inputs.
+
+### Where the effect fits
+
+The effect sits beside the calculations that feed the plot, but it doesn't change them. It reads the same inputs as `selected()`, the reactive calculation that `var_input_server()` returns to `scatter_display_server()`:
+
+```{mermaid}
+%%| fig-cap: 'The printed values in the reactive flow of pyap'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph VarInput["<strong>var_input_server()</strong>"]
+        Inputs[/"<code>input.x()</code>, <code>input.y()</code>,<br/><code>input.z()</code>, alpha, size"/]
+        Effect("<code>_print_vars()</code><br/>reactive effect")
+        VarVals("<code>var_vals()</code><br/><code>render.code</code>")
+        Selected[["<code>selected()</code><br/>reactive calc"]]
+    end
+    subgraph Display["<strong>scatter_display_server()</strong>"]
+        Plot("<code>scatterplot()</code><br/><code>render.plot</code>")
+    end
+    Console[\"Terminal"\]
+    UI[\"App UI"\]
+
+    Inputs --> Effect
+    Inputs --> VarVals
+    Inputs --> Selected
+    Selected -->|"<code>var_inputs</code>"| Plot
+    Effect -.-> Console
+    VarVals -.-> UI
+    Plot --> UI
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef io fill:#FFFFFF,color:#000000,stroke:#808080
+    class Effect,VarVals,Selected,Plot node
+    class Inputs,Console,UI io
+    style VarInput fill:#FFFFFF,color:#000000,stroke:#808080
+    style Display fill:#FFFFFF,color:#000000,stroke:#808080
+```
+
+The dotted lines are the debugging outputs. We can remove both without touching the solid path from the inputs to the plot.
+
+### Read the terminal
+
+The printed values appear in the terminal that launched the app. That's the terminal running `uv run pyap`, or `uv run shiny run pyap.app:app` if we start the server with the Shiny command line. The session below used the second form, with `PYTHONUNBUFFERED=1` so Python writes each `print()` right away instead of holding it in a buffer:
+
+```bash
+PYTHONUNBUFFERED=1 uv run shiny run pyap.app:app
+```
+
+During the session, the x variable changed to `runtime`, and then the color variable changed to `genre` (along with the alpha slider). The server console shows the startup values, then one print for each change:
+
+::: {style="font-style: italic;"}
+
+```default
+INFO:     Started server process [79313]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:PORT (Press CTRL+C to quit)
+INFO:     127.0.0.1:51672 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51673 - "WebSocket /websocket/" [accepted]
+INFO:     connection open
+Selected x, y, and color:
+{'x': 'critics_score', 'y': 'audience_score', 'color': 'mpaa_rating'}
+Selected x, y, and color:
+{'x': 'runtime', 'y': 'audience_score', 'color': 'mpaa_rating'}
+Selected x, y, and color:
+{'x': 'runtime', 'y': 'audience_score', 'color': 'genre'}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [79313]
+```
+
+:::
+
+The print lines are mixed in with the server's own `INFO:` lines, which is typical of print debugging. The alpha change didn't produce a fourth print, which confirms that `reactive.event()` only listens to `x`, `y`, and `z`.
+
+````{python}
+#| label: co_box_unbuffered
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='Missing print output',
+    contents=r'''
+When the terminal is attached to the server, `print()` output shows up as the app runs. When the output is redirected (to a file, or through a pipe), Python buffers it, and the lines can appear late or not until the server stops. Set the `PYTHONUNBUFFERED` environment variable (or run Python with `-u`) to write each line right away:
+
+```bash
+PYTHONUNBUFFERED=1 uv run pyap
+```
+''',
+    fold=False,
+)
+````
+
+## Showing values in the UI
+
+A `print()` call only gives us a snapshot of the values at the moment it runs, and only in the terminal. If we want to watch the values next to the inputs that change them, we can render them in the app itself. `11_debug-print` does this at two levels: inside the input module, and in the app server.
+
+### Module values
+
+The module UI function, `var_input_ui()`, gets a code output below the three dropdowns:
+
+```python
+        ui.output_code("var_vals"),
+```
+
+The matching render function goes in `var_input_server()`. `render.code` shows its return value in a monospaced block, and `pformat()` from the standard library `pprint` module formats the dictionary. `sort_dicts=False` keeps the keys in the order we wrote them:
+
+```python
+    # print debugging: show the selected variables in the UI
+    @render.code
+    def var_vals():
+        return pformat(
+            {"x": input.x(), "y": input.y(), "color": input.z()}, sort_dicts=False
+        )
+```
+
+A render function is already a reactive context, so `var_vals()` can read the inputs without a `reactive.effect`. It updates every time `x`, `y`, or `z` changes. After the x variable changed to `runtime`, the sidebar showed:
+
+::: {style="font-style: italic;"}
+
+```default
+{'x': 'runtime', 'y': 'audience_score', 'color': 'mpaa_rating'}
+```
+
+:::
+
+````{python}
+#| label: co_box_output_code
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='ui.output_text_verbatim() is deprecated',
+    contents=r'''
+Older Shiny for Python examples use `ui.output_text_verbatim()` with `render.text` for monospaced output. In Shiny 1.8.0 (the version in `pyap`'s `uv.lock`) that function raises a `ShinyDeprecationWarning` that says to use `ui.output_code()` and `render.code` instead, so `pyap` uses those.
+''',
+    fold=False,
+)
+````
+
+### App values
+
+In R, `reactiveValuesToList(input, all.names = TRUE)` collects every input in the session into one list. Shiny for Python doesn't have a matching function, but `dir(input)` returns the id of every input the session holds, and `input[key]()` reads each one. `11_debug-print` puts this in a render function in `app_server()` in `src/pyap/app.py`:
+
+```python
+    # print debugging: show every input (module inputs have the module id)
+    @render.code
+    def app_vals():
+        return pformat({key: input[key]() for key in dir(input)})
+```
+
+Using `dir()` this way isn't part of the documented Shiny API, so it's a debugging aid, not something to build app logic on. `app_ui()` places the output in the main area, above the plot:
+
+```python
+        ui.strong(ui.code("app_server()"), " reactive values"),
+        ui.output_code("app_vals"),
+```
+
+At startup, `app_vals` showed every input in the session. The session in this chapter came from a scripted client rather than a browser, so a browser will send its own (longer) set of `.clientdata_` entries:
+
+::: {style="font-style: italic;"}
+
+```default
+{'.clientdata_output_app_vals_hidden': False,
+ '.clientdata_output_plot-scatterplot_height': 400,
+ '.clientdata_output_plot-scatterplot_hidden': False,
+ '.clientdata_output_plot-scatterplot_width': 600,
+ '.clientdata_output_vars-var_vals_hidden': False,
+ '.clientdata_pixelratio': 1,
+ '.clientdata_singletons': '',
+ '.clientdata_url_hash_initial': '',
+ '.clientdata_url_hostname': '127.0.0.1',
+ '.clientdata_url_pathname': '/',
+ '.clientdata_url_port': '0',
+ '.clientdata_url_protocol': 'http:',
+ '.clientdata_url_search': '',
+ 'vars-alpha': 0.4,
+ 'vars-plot_title': '',
+ 'vars-size': 2,
+ 'vars-update_plot_title': 0,
+ 'vars-x': 'critics_score',
+ 'vars-y': 'audience_score',
+ 'vars-z': 'mpaa_rating'}
+```
+
+:::
+
+### Namespaces in the printed values
+
+The two outputs print the same inputs under different names. Inside the module, `var_vals` reads `input.x()`, and the module's namespace is hidden from us. At the app level, `app_vals` sees the full ids: `vars-x`, `vars-y`, and `vars-z`, where `vars` is the id we passed to `var_input_ui("vars")` and `var_input_server("vars")`. Even the output ids carry the prefix, such as `.clientdata_output_vars-var_vals_hidden`.
+
+This difference is useful for debugging. Say a module doesn't receive a value. Comparing the module's view with the app's view tells us whether the id was namespaced the way we expected. We'll lean on this in the next chapter.
+
+## Print statements are temporary
+
+Print debugging is quick to add, and that's also why it's easy to leave behind. The prints in `_print_vars()` run for every user, in every session, and they write to whatever terminal or log the server has. In my experience, debugging code left in an app ends up as noise that hides the messages we actually need. The three techniques in this part of the book trade setup for detail and permanence:
+
+```{mermaid}
+%%| fig-cap: 'Print debugging compared with the debugger and logging'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Q{"What do we<br/>need to know?"}
+    P("<strong>print()</strong><br/>one value, right now<br/>no setup, app keeps running")
+    D("<strong>Debugger</strong><br/>full state at one line<br/>app pauses")
+    L("<strong>logging</strong><br/>events over time<br/>levels, stays in the code")
+    Rm(["Remove before<br/>committing"])
+    Keep(["Keep in<br/>production"])
+
+    Q -->|"quick check"| P
+    Q -->|"why it breaks"| D
+    Q -->|"what happened"| L
+    P --> Rm
+    D --> Rm
+    L --> Keep
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef box fill:#FFFFFF,color:#000000,stroke:#808080
+    class P,D,L node
+    class Q,Rm,Keep box
+```
+
+The `pyap` branches follow this pattern. In `12.1_debug-mods`, `_print_vars()` is gone, and only the `render.code` outputs stay, because the next chapter uses them to debug module communication. By `13_logging`, every debugging output is removed and log calls from the standard library `logging` module take their place.
+
+I treat each print as a short loop: add it, run the app, read it, and take it out once it has answered the question:
+
+```{mermaid}
+%%| fig-cap: 'Adding and removing a temporary debug output'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["Question about<br/>a value"])
+    Add("i. Add <code>print()</code> in a<br/><code>reactive.effect</code>, or a<br/><code>render.code</code> output")
+    Run("ii. Run <code>uv run pyap</code><br/>and change the inputs")
+    Read("iii. Read the terminal<br/>or the app UI")
+    Ans{"Answered?"}
+    Fix("iv. Fix the code")
+    Remove("v. Remove the<br/>debug code")
+    Done(["Commit"])
+
+    Start --> Add --> Run --> Read --> Ans
+    Ans -->|"no"| Add
+    Ans -->|"yes"| Fix --> Remove --> Done
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef box fill:#FFFFFF,color:#000000,stroke:#808080
+    class Add,Run,Read,Fix,Remove node
+    class Start,Ans,Done box
+```
+
+````{python}
+#| label: co_box_print_cleanup
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Mark debugging code',
+    contents=r'''
+In `11_debug-print`, each debugging function in the server code starts with a `# print debugging:` comment, and the docstrings that describe the new outputs say "print debugging" too. A consistent marker makes the cleanup a search instead of a hunt:
+
+```bash
+git grep -n "print debugging" -- src
+```
+
+The `ui.output_code()` calls aren't marked, so search for their ids (`var_vals` and `app_vals`) as well.
+''',
+    fold=False,
+)
+````
+
+## Recap
+
+In this chapter we added print debugging to `pyap`:
+
+1. `print()` in server code runs in the server process, so its output appears in the terminal running `uv run pyap`, not in the browser. Set `PYTHONUNBUFFERED=1` when the output is redirected.
+2. Inputs can only be read in a reactive context. A `reactive.effect` with `reactive.event()` prints the selected variables each time they change, and `ignore_init=False` prints the starting values too.
+3. `ui.output_code()` and `render.code` (with `pformat()`) show values in the UI. `dir(input)` stands in for `reactiveValuesToList()` and shows the namespaced ids, such as `vars-x`.
+4. Print statements are temporary. `12.1_debug-mods` drops the console print, and `13_logging` replaces the remaining debugging outputs with log calls.
+
+In the next chapter, [Debugging Shiny Apps](debug_apps.qmd), we'll use these outputs to trace values as they move between modules.
+
+For more depth on the topics in this chapter, see:
+
+* [`print()`](https://docs.python.org/3/library/functions.html#print): the built-in function and its arguments.
+* [pprint](https://docs.python.org/3/library/pprint.html): `pformat()` and its options, including `sort_dicts`.
+* [PYTHONUNBUFFERED](https://docs.python.org/3/using/cmdline.html#envvar-PYTHONUNBUFFERED): unbuffered output from the Python command line.
+* [reactive.effect](https://shiny.posit.co/py/api/core/reactive.effect.html) and [reactive.event](https://shiny.posit.co/py/api/core/reactive.event.html): side effects and event triggers in Shiny for Python.
+* [render.code](https://shiny.posit.co/py/api/core/render.code.html) and [ui.output_code](https://shiny.posit.co/py/api/core/ui.output_code.html): monospaced output in Shiny for Python.

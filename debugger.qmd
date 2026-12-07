@@ -2,4 +2,551 @@
 title: "The Python Debugger"
 ---
 
-This chapter introduces `pdb` and IDE-integrated debuggers (VS Code / Positron) for stepping through Python code, inspecting state, and diagnosing logic errors in a Shiny app.
+The [Debugging](debug.qmd) introduction picked up `pyap` where `09_www` left it and listed the reasons Shiny bugs are harder to find than bugs in a script. Reactive code runs later, inside a server, once per session. This chapter covers the tool I reach for first, the Python debugger. It pauses the app at a line of our choosing so we can look around while the app is running.
+
+````{python}
+#| label: co_box_comparison_to_r_debugger
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R debuggers',
+    contents=r'''
+If you've read the [Debuggers](https://mjfrigaard.github.io/shiny-app-pkgs/debugger.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know R pauses a Shiny app in two ways:
+
+* A call to `browser()` inside `observe()` opens the interactive debugger each time the observer runs
+* A breakpoint set in the RStudio or Positron editor pauses the app without editing the code
+
+Python has the same pair. `breakpoint()` is the built in version of `browser()`, and it opens `pdb`, the Python debugger. Editor breakpoints come from `debugpy`, the debugger behind VS Code and Positron:
+
+```python
+# R
+observe({
+  browser()
+})
+# Python
+@reactive.calc
+def selected():
+    breakpoint()
+    ...
+```
+''',
+    fold=True,
+)
+````
+
+The chapter uses one branch. `10_debugger` builds on `09_www` and adds no package code, only a launch configuration for the editor's debugger:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B9("<strong>09_www</strong><br/><code>www/</code> +<br/><code>static_assets</code>")
+    B10("<strong>10_debugger</strong><br/><code>.vscode/launch.json</code>")
+    B11(["<strong>11_debug-print</strong><br/>next chapter"])
+
+    B9 --> B10 --> B11
+
+    style B9 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B10 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B11 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+## What changed on `10_debugger`
+
+The branch adds one file and one line. Check out the branch, sync the environment, and compare it to `09_www`:
+
+```bash
+git checkout 10_debugger
+uv sync
+git diff --stat 09_www 10_debugger
+```
+
+::: {style="font-style: italic;"}
+
+```default
+ .vscode/launch.json | 23 +++++++++++++++++++++++
+ README.md           |  1 +
+ 2 files changed, 24 insertions(+)
+```
+
+:::
+
+Nothing in `src/pyap/` changed. That's on purpose. The R version of this branch places a `browser()` call in a module server, but the Python version keeps the package code clean. We'll add `breakpoint()` calls only to a copy of the code. The committed launch configuration lets the editor pause the app with no code edits at all.
+
+We'll come back to `launch.json` after we've seen `pdb` at work.
+
+## `breakpoint()` and `pdb`
+
+`breakpoint()` is a built in function. When Python reaches it, Python pauses and hands control to `pdb` in the terminal. The prompt changes to `(Pdb)`, and from there we can read variables, run expressions, and move through the code one line at a time.
+
+### The `pdb` loop
+
+Every `pdb` session follows the same loop. The code pauses, we inspect what we need, then we either step to the next line or continue until the next pause:
+
+```{mermaid}
+%%| fig-cap: 'The pdb loop: pause, inspect, step, continue'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Run(["code runs"])
+    Pause("i. <code>breakpoint()</code><br/>pauses at <code>(Pdb)</code>")
+    Inspect("ii. inspect<br/><code>p</code>, <code>pp</code>, <code>l</code>, <code>w</code>")
+    Choice{"iii. found<br/>the bug?"}
+    Step("iv. step<br/><code>n</code> or <code>s</code>")
+    Cont("v. continue<br/><code>c</code>")
+
+    Run --> Pause --> Inspect --> Choice
+    Choice -- "not yet" --> Step --> Inspect
+    Choice -- "yes" --> Cont
+    Cont -- "next breakpoint" --> Pause
+
+    style Pause fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Inspect fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Step fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Cont fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+### The commands
+
+A handful of commands cover most of what we'll do at the `(Pdb)` prompt. Each one has a long name, but the one letter forms are what I type:
+
+| Command | Long form | What it does |
+|:--------|:----------|:-------------|
+| `n` | `next` | Run the current line and stop at the next line in the same function |
+| `s` | `step` | Run the current line, and stop inside any function it calls |
+| `c` | `continue` | Run until the next breakpoint |
+| `p expr` | | Print the value of `expr` |
+| `pp expr` | | Pretty print the value of `expr` (useful for long dicts) |
+| `l` | `list` | Show the source around the current line |
+| `ll` | `longlist` | Show the whole current function |
+| `w` | `where` | Show the call stack, with the current frame last |
+| `q` | `quit` | Leave the debugger |
+
+`pdb` also runs any Python expression we type, so `input.x()` works without the `p`. A line that starts with `!` runs as a statement, which is how we assign a variable inside a session. `q` deserves a word of warning in an app: it doesn't stop the server. It raises `bdb.BdbQuit` inside the paused function, so in a running app I use `c` to leave a session and stop the server with {{< kbd Ctrl+C >}}.
+
+## Where a breakpoint fires
+
+A breakpoint in Shiny code pauses only when the line around it runs. That sounds obvious, but in a Shiny app different parts of the code run at very different times. Some code runs once when the app starts, some once per browser session, and some each time an input changes:
+
+```{mermaid}
+%%| fig-cap: 'When a breakpoint fires in the life of a Shiny app'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["<code>uv run pyap</code>"])
+    subgraph Once["<strong>App start</strong>"]
+        Import("i. import <code>pyap.app</code><br/><code>create_app()</code>, <code>app_ui()</code>")
+    end
+    subgraph PerSession["<strong>Each session</strong>"]
+        Srv("ii. <code>app_server()</code>")
+        ModSrv("iii. module server bodies<br/><code>var_input_server()</code>")
+    end
+    subgraph PerChange["<strong>Each input change</strong>"]
+        Inval("iv. input invalidates<br/><code>selected()</code>")
+        Render("v. <code>scatterplot()</code><br/>renders")
+    end
+
+    Start --> Import
+    Import -- "browser connects" --> Srv --> ModSrv
+    ModSrv -- "user changes input" --> Inval --> Render
+    Render -. "next change" .-> Inval
+
+    style Once fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style PerSession fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style PerChange fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Import fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Srv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style ModSrv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Inval fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Render fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+A breakpoint in the body of `var_input_server()` stops once, when a browser connects. A breakpoint inside the `selected()` calculation stops each time one of its inputs changes. If a breakpoint never fires, I've found the first thing to check is whether the reactive around it ever ran. A `reactive.calc` that no output reads is never computed, so its breakpoint is never reached.
+
+### Where to put breakpoints in `pyap`
+
+The `pyap` server code gives us three good places to pause. Each one answers a different question:
+
+```{mermaid}
+%%| fig-cap: 'Where to put breakpoints in pyap'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    AppSrv[["<code>app_server()</code><br/><code>src/pyap/app.py</code>"]]
+    subgraph VarMod["<strong>Inputs</strong>"]
+        VarBody("<code>var_input_server()</code> body<br/>namespace, <code>session</code>")
+        Sel("<code>selected()</code><br/>input values")
+    end
+    subgraph PlotMod["<strong>Plot</strong>"]
+        Plot("<code>scatterplot()</code><br/>values passed in")
+    end
+    Util[["<code>scatter_plot()</code><br/><code>src/pyap/utils.py</code>"]]
+
+    AppSrv --> VarBody --> Sel
+    AppSrv --> Plot
+    Sel -- "<code>var_inputs()</code>" --> Plot
+    Plot --> Util
+
+    style VarMod fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style PlotMod fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style VarBody fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Sel fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Plot fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+A breakpoint in a module server body shows the module's namespace and `session`. One inside `selected()` shows what the inputs hold. One inside `scatterplot()` (or in `scatter_plot()`, which it calls) shows what reached the plot. When the values in `selected()` look right but the plot looks wrong, the bug is somewhere between those two stops.
+
+## A `pdb` session in a module server
+
+To see `pdb` in action, I added two `breakpoint()` calls to a copy of `src/pyap/mod_var_input.py`. The copy lives outside the repo, so nothing here gets committed. Stop A sits in the module server body, and stop B sits inside the `selected()` calculation:
+
+```diff
+@@ var_input_server body, runs once per session
++    breakpoint()  # stop A: module server body, runs once per session
++
+     # only updates title when button is clicked, runs on init with empty string
+@@ inside the reactive.calc
+     def selected():
++        breakpoint()  # stop B: inside the reactive.calc
+         return {
+```
+
+With `uv run pyap`, the `(Pdb)` prompt appears in the terminal that started the server while the browser waits. To make the session repeatable for this chapter, I drove the app with `test_server()` from `shiny.testserver` instead of a browser. It runs the whole app in memory, and `set_inputs()` plays the part of a user changing the sidebar. The first line confirms Python imported the copy and not the installed package:
+
+```{.python filename="dbg10_run.py"}
+import pyap
+print("pyap imported from", pyap.__file__)
+from shiny.testserver import test_server
+from pyap.app import create_app
+
+with test_server(create_app()) as ts:
+    ts.set_inputs(**{
+        "vars-x": "critics_score", "vars-y": "audience_score", "vars-z": "mpaa_rating",
+        "vars-alpha": 0.4, "vars-size": 2, "vars-plot_title": "my title",
+        "vars-update_plot_title": 1,
+    })
+    print("plot status:", ts.get_output("plot-scatterplot").status)
+```
+
+`PYTHONPATH` points Python at the folder that holds the copy, and `MPLBACKEND=Agg` keeps matplotlib from opening a window:
+
+```bash
+PYTHONPATH=dbg10 MPLBACKEND=Agg uv run python dbg10_run.py
+```
+
+I piped the `pdb` commands in on stdin, so the terminal didn't echo them. In the output below I've placed each command after its `(Pdb)` prompt and shortened the file paths. The output lines themselves are as printed.
+
+### Stop A: the module server body
+
+The first pause is in the body of `var_input_server()`. This code runs once, when the session starts:
+
+::: {style="font-style: italic;"}
+
+```default
+pyap imported from .../dbg10/pyap/__init__.py
+> .../dbg10/pyap/mod_var_input.py(90)var_input_server()
+-> @reactive.calc
+(Pdb) p session.ns
+'vars'
+(Pdb) p session.ns("x")
+'vars-x'
+(Pdb) p input.x()
+*** RuntimeError: No current reactive context
+```
+
+:::
+
+`session.ns` is the module's namespace. `session.ns("x")` gives the full id of the `x` input, `'vars-x'`, which is the id the browser sends. Reading `input.x()` fails here, because input values can only be read inside a reactive context, and a module server body isn't one.
+
+`reactive.isolate()` gives us a reactive context to read from. It's a context manager, so in `pdb` we enter and exit it by hand on one `!` line:
+
+::: {style="font-style: italic;"}
+
+```default
+(Pdb) !cm = reactive.isolate(); cm.__enter__(); print("input.x.is_set() isolated:", input.x.is_set()); cm.__exit__(None, None, None)
+input.x.is_set() isolated: False
+False
+(Pdb) c
+```
+
+:::
+
+`input.x.is_set()` is `False` because no inputs have arrived yet. (The second `False` is the value `cm.__exit__()` returns.) `c` moves us on to stop B.
+
+### Stop B, first run: before the inputs arrive
+
+`selected()` runs for the first time before `set_inputs()` sends any values:
+
+::: {style="font-style: italic;"}
+
+```default
+> .../dbg10/pyap/mod_var_input.py(99)selected()
+-> "x": input.x(),
+(Pdb) p input.x.is_set()
+False
+(Pdb) p input.x()
+*** shiny.types.SilentException
+(Pdb) p session
+*** NameError: name 'session' is not defined
+(Pdb) c
+```
+
+:::
+
+Two things stand out. Reading an input that isn't set raises `SilentException`, which Shiny uses to leave an output blank instead of showing an error. And `session` doesn't exist here. `selected()` is a nested function, and it can only see the names it uses itself. It reads `input` and `plot_title`, but never `session`, so `pdb` can't find it from this frame.
+
+This first run is a quirk of `test_server()`, which starts the session with no inputs. In a browser, the first message from the page usually sets the inputs before `selected()` runs.
+
+### Stop B, second run: after the inputs arrive
+
+After `set_inputs()`, `selected()` runs again and the inputs hold the values we sent:
+
+::: {style="font-style: italic;"}
+
+```default
+> .../dbg10/pyap/mod_var_input.py(99)selected()
+-> "x": input.x(),
+(Pdb) p input.x()
+'critics_score'
+(Pdb) p input.y()
+'audience_score'
+(Pdb) p input.z()
+'mpaa_rating'
+(Pdb) p input.alpha()
+0.4
+(Pdb) p input.size()
+2
+(Pdb) p plot_title()
+'My Title'
+(Pdb) ll
+ 95  	    @reactive.calc
+ 96  	    def selected():
+ 97  	        breakpoint()  # stop B: inside the reactive.calc
+ 98  	        return {
+ 99  ->	            "x": input.x(),
+100  	            "y": input.y(),
+101  	            "z": input.z(),
+102  	            "alpha": input.alpha(),
+103  	            "size": input.size(),
+104  	            "title": plot_title(),
+105  	        }
+(Pdb) c
+plot status: ok
+```
+
+:::
+
+Each input reads back what `set_inputs()` sent. `plot_title()` returns `'My Title'`, the title case version of `"my title"`, which tells us the button and the `.title()` call both worked. `ll` shows the whole function with an arrow at the current line. The final `c` lets the app finish, and the plot renders.
+
+The second stop is the one the diagram above predicts: `selected()` ran again because its inputs changed. A real browser would bring us back to stop B each time we moved a slider.
+
+## The editor debugger
+
+`breakpoint()` works anywhere, but it means editing code. The editor's debugger sets breakpoints in the gutter instead, so the source files never change. VS Code and Positron both debug Python with `debugpy`, and `10_debugger` commits a launch configuration for it.
+
+### `.vscode/launch.json`
+
+The configuration starts the app the same way we start it in the terminal, as a module with the import string `pyap.app:app`:
+
+```{.json filename=".vscode/launch.json"}
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "pyap: shiny run",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "shiny",
+      "args": ["run", "pyap.app:app", "--port", "8000"],
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      "name": "pyap: shiny run (step into libraries)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "shiny",
+      "args": ["run", "pyap.app:app", "--port", "8000"],
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}
+```
+
+`"module": "shiny"` with `"args"` is the editor's way of writing `python -m shiny run pyap.app:app --port 8000`. The two configurations differ only in `justMyCode`. With `true`, stepping stays in our code. With `false`, `s` can step into Shiny's own functions, which is rarely what I want but occasionally the only way to see why a reactive didn't fire.
+
+The configuration leaves out `--reload` on purpose. With `--reload`, the app runs in a child process that the debugger isn't attached to, so the breakpoints are missed.
+
+### How the pieces connect
+
+Pressing {{< kbd F5 >}} starts a chain of processes. The editor talks to `debugpy`, `debugpy` runs Shiny, and the browser talks to Shiny:
+
+```{mermaid}
+%%| fig-cap: 'The debugpy flow from the editor to the running app'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Editor(["<strong>Editor</strong><br/>VS Code or Positron"])
+    Launch[/"<code>.vscode/launch.json</code>"/]
+    Dbg("i. <code>debugpy</code> starts<br/><code>python -m shiny run pyap.app:app</code>")
+    Uv("ii. Uvicorn serves<br/>port 8000")
+    Browser(["<strong>Browser</strong><br/>127.0.0.1:8000"])
+    Hit{"iii. gutter<br/>breakpoint<br/>reached?"}
+    Paused("iv. app pauses<br/>editor shows variables")
+
+    Editor -- "F5" --> Launch --> Dbg --> Uv
+    Browser -- "input changes" --> Uv
+    Uv --> Hit
+    Hit -- "yes" --> Paused
+    Paused -- "Continue" --> Uv
+    Paused -. "variables, call stack" .-> Editor
+
+    style Dbg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Uv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Paused fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+`debugpy` isn't a dependency of `pyap`. The editor's Python Debugger extension brings its own copy. To confirm the configuration's command works, I ran it through `debugpy` from the terminal, with `uv run --with debugpy` so nothing was added to the project:
+
+```bash
+uv run --with debugpy python -m debugpy --listen 127.0.0.1:5679 -m shiny run pyap.app:app --port 51619
+```
+
+::: {style="font-style: italic;"}
+
+```default
+0.01s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+INFO:     Started server process [78343]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:51619 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51632 - "GET / HTTP/1.1" 200 OK
+```
+
+:::
+
+The app starts under `debugpy` and answers requests. The frozen modules warning is harmless for our code. Adding `"env": {"PYDEVD_DISABLE_FILE_VALIDATION": "1"}` or `"pythonArgs": ["-Xfrozen_modules=off"]` to a configuration silences it. I left both out of the committed file.
+
+### Using it in the editor
+
+I verified the launch command above, not the editor's panels. The steps below follow the configuration, so the names of buttons and panels may differ a little between VS Code and Positron versions:
+
+1. Open the `pyap` folder. `.vscode/settings.json` already points the interpreter at `.venv/bin/python`.
+2. Click in the gutter next to a line inside a reactive, such as the `return {` line in `selected()` or the first line of `scatterplot()`. A red dot marks the breakpoint.
+3. Open Run and Debug, pick `pyap: shiny run`, and press {{< kbd F5 >}}. The Uvicorn lines appear in the terminal.
+4. Open <http://127.0.0.1:8000> and change an input. The app should pause on the red dot.
+5. Inspect values in the Variables pane, or type `input.x()` in the Debug Console. Step Over, Step Into, and Continue play the parts of `n`, `s`, and `c`.
+
+The timing rules from earlier still apply. A gutter breakpoint in a module server body pauses once per session, and one inside `selected()` pauses on each input change.
+
+## Never commit `breakpoint()`
+
+A `breakpoint()` left in the package is a bug that waits for the next user. The pause doesn't stay in one session. `pdb` stops the whole Python process, and Shiny runs every session on one event loop. Every user's app freezes until someone types `c` in the server's terminal. On a deployed server there is no terminal to type in.
+
+````{python}
+#| label: co_box_never_commit_breakpoint
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Keep breakpoint() out of the repo',
+    contents=r'''
+Gutter breakpoints live in the editor, not in the source, so they can't be committed by accident. `breakpoint()` calls can. Before committing, search the package for them:
+
+```bash
+git grep -n "breakpoint()" -- src
+```
+
+No output means none were found. On `10_debugger` the search prints nothing.
+''',
+    fold=False,
+)
+````
+
+`ruff` can check for the same thing. Its `T100` rule flags debugger calls. I added a `breakpoint()` to `selected()` in a copy of `10_debugger` and ran the rule with `uv run --with ruff`, which leaves the project's dependencies alone:
+
+```bash
+uv run --with ruff ruff check --select T100 src
+```
+
+::: {style="font-style: italic;"}
+
+```default
+T100 Trace found: `breakpoint` used
+  --> src/pyap/mod_var_input.py:95:9
+   |
+93 |     @reactive.calc
+94 |     def selected():
+95 |         breakpoint()
+   |         ^^^^^^^^^^^^
+96 |         return {
+97 |             "x": input.x(),
+   |
+
+Found 1 error.
+```
+
+:::
+
+`PYTHONBREAKPOINT=0` is the escape hatch when a `breakpoint()` is already in the code. It turns every `breakpoint()` into a call that does nothing, with no edits. Running the session script from earlier with it set skipped both stops:
+
+```bash
+PYTHONBREAKPOINT=0 PYTHONPATH=dbg10 MPLBACKEND=Agg uv run python dbg10_run.py
+```
+
+The script ran straight through without a `(Pdb)` prompt and printed `plot status: ok`.
+
+````{python}
+#| label: co_box_breakpoint_tip
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Prefer gutter breakpoints in app code',
+    contents=r'''
+I use `breakpoint()` when the editor's debugger isn't an option, such as on a remote machine or in a script like `dbg10_run.py`. For everything else, gutter breakpoints do the same job and leave nothing behind to clean up.
+''',
+    fold=False,
+)
+````
+
+## Recap
+
+In this chapter we paused `pyap` with `pdb` and set up the editor's debugger on the `10_debugger` branch:
+
+1. `breakpoint()` opens `pdb` at the line where it sits. `n`, `s`, and `c` move through the code. `p`, `pp`, `l`, `ll`, and `w` inspect it, and `q` leaves the debugger.
+2. A breakpoint in a module server body fires once per session. One inside a `reactive.calc` or `render` function fires each time that reactive runs. A reactive that nothing reads never runs.
+3. Input values can only be read in a reactive context. In a module server body, `input.x()` raises `RuntimeError`, and `reactive.isolate()` gets around it. `session.ns("x")` shows the namespaced id.
+4. A nested reactive function only sees the names it uses, so `session` is undefined inside `selected()`.
+5. `.vscode/launch.json` runs `shiny run pyap.app:app` under `debugpy`, without `--reload`, so VS Code and Positron can pause on gutter breakpoints.
+6. `breakpoint()` freezes every session, so it never gets committed. `git grep` and `ruff`'s `T100` rule catch it, and `PYTHONBREAKPOINT=0` turns it off.
+
+A debugger is the right tool when we know where to look. When we don't, it helps to watch values change while we use the app. In the next chapter, [Print Debugging](debug_print.qmd), we'll print reactive values to the terminal and the UI.
+
+For more depth on the topics in this chapter, see:
+
+* [`pdb`](https://docs.python.org/3/library/pdb.html): the Python debugger, including the full list of [debugger commands](https://docs.python.org/3/library/pdb.html#debugger-commands) and `breakpoint()`.
+* [`PYTHONBREAKPOINT`](https://docs.python.org/3/using/cmdline.html#envvar-PYTHONBREAKPOINT): the environment variable that turns `breakpoint()` off or swaps in another debugger.
+* [Python debugging in VS Code](https://code.visualstudio.com/docs/python/debugging): launch configurations, `justMyCode`, and the debug panels.
+* [`debugpy`](https://github.com/microsoft/debugpy): the debugger behind VS Code and Positron.
+* [Reactive foundations](https://shiny.posit.co/py/docs/reactive-foundations.html): how Shiny for Python decides when reactive code runs.

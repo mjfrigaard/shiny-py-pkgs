@@ -2,4 +2,849 @@
 title: "Logging"
 ---
 
-This chapter covers the Python `logging` module: configuring log levels, writing structured log messages, and routing logs to files or external services in a packaged Shiny app.
+In the [Debugging Shiny Apps](debug_apps.qmd) chapter, we tracked a `KeyError: 'x'` in the display module back to the key it reads from the aesthetics module. One line fixed it. The tools we used there (`breakpoint()`, `print()`, and the inputs shown in the UI) only help while we're watching. Once the app runs on a server, or a user hits an error we never saw, those tools are gone. Logging leaves a record of what the app did, in the terminal or in a file, so we can read it later.
+
+````{python}
+#| label: co_box_comparison_to_r_logging
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R package logging',
+    contents=r'''
+If you've read the [Logging](https://mjfrigaard.github.io/shiny-app-pkgs/logging.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know `sap` logs with the `logger` package:
+
+* A wrapper function (`logr_msg()`) sends each message to the console and to `_logs/app_log.txt`
+* Each call sets its own level (`TRACE`, `DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`)
+* `tryCatch()` around the plot render logs the reason a plot failed
+
+Python needs no extra package. The standard library `logging` module does the same jobs, and it splits them in two: the package's modules create loggers and write messages, and one function at the entry point decides where the messages go:
+
+```python
+# R
+logr_msg("mod_var_input_server started", level = "TRACE")
+# Python
+logger = logging.getLogger(__name__)
+logger.debug("var_input_server started (session %s)", session.id)
+```
+''',
+    fold=True,
+)
+````
+
+The chapter uses one branch. `13_logging` builds on `12.2_mod-comms` and closes out the Debugging part of the book:
+
+```{mermaid}
+%%| fig-cap: 'The branch in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B122("<strong>12.2_mod-comms</strong><br/>modules pass<br/>reactives")
+    B13("<strong>13_logging</strong><br/><code>logging</code> +<br/><code>configure_logging()</code>")
+    Tst(["<strong>Testing</strong><br/>next part"])
+
+    B122 --> B13 --> Tst
+
+    style B122 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B13 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+Check out the branch and sync the environment:
+
+```bash
+git checkout 13_logging
+uv sync
+```
+
+`13_logging` adds one new module, `src/pyap/logs.py`, a `NullHandler` in `__init__.py`, and log calls in the other modules. It also removes the debugging output from the UI. The bug from `12.2_mod-comms` is still in `mod_scatter_display.py`, on purpose. We'll use it to see what a logged error looks like.
+
+## Why log?
+
+A `print()` call answers one question, once. I've found that by the time I need to know what happened in an app, the `print()` calls are gone. Or they print so much that the line I want is lost.
+
+Logging fixes both problems. Every message has a level, so we can keep the detail in the code and turn it on only when we need it. Every message also has a source, a time, and a place to go.
+
+`logging` is part of the Python standard library, so it adds no dependency. Shiny, `uvicorn`, and `pandas` already log through it, which means our messages and theirs can share one terminal and one file.
+
+## A logger in each module
+
+Each module in `pyap` creates its own logger at the top of the file. The code below is from `mod_var_input.py`:
+
+```{.python filename="src/pyap/mod_var_input.py"}
+import logging
+
+from shiny import module, reactive, ui
+
+logger = logging.getLogger(__name__)
+```
+
+`__name__` is the module's import name, so the logger in `mod_var_input.py` is called `pyap.mod_var_input`. Loggers form a tree by name. `pyap.mod_var_input` is a child of `pyap`, and `pyap` is a child of the root logger. A level set on `pyap` applies to every module below it. A message from any of them travels up the tree to the handlers on the root logger.
+
+The diagram below shows the tree in `pyap`. The `NullHandler` sits on `pyap`, and the real handlers sit on the root logger:
+
+```{mermaid}
+%%| fig-cap: 'The logger tree in pyap'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Root("<strong>root</strong> logger<br/><code>pyap-console</code>, <code>pyap-file</code><br/>(added by <code>configure_logging()</code>)")
+    Pkg("<strong>pyap</strong><br/><code>NullHandler</code> (from <code>__init__.py</code>)<br/>level from <code>PYAP_LOG_LEVEL</code>")
+    App("<code>pyap.app</code>")
+    Var("<code>pyap.mod_var_input</code>")
+    Aes("<code>pyap.mod_aes_input</code>")
+    Disp("<code>pyap.mod_scatter_display</code>")
+    Other("<code>pyap.datasets</code><br/><code>pyap.utils</code>")
+
+    Pkg -->|"records go up to"| Root
+    App --> Pkg
+    Var --> Pkg
+    Aes --> Pkg
+    Disp --> Pkg
+    Other --> Pkg
+
+    style Root fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Pkg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style App fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Var fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Aes fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Disp fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Other fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+Package code never logs through the root logger itself. A call like `logging.info("...")` would skip the `pyap` tree, and its messages would carry no module name.
+
+## A quiet package
+
+`pyap` is a library as well as an app. Someone can `import pyap` and call `pyap.scatter_plot()` without ever starting Shiny. That person (not `pyap`) should decide where log messages go. So the package sets up only one thing, in `__init__.py`:
+
+```{.python filename="src/pyap/__init__.py"}
+import logging
+
+from .app import run
+from .datasets import load_movies
+from .utils import scatter_plot
+
+logging.getLogger(__name__).addHandler(logging.NullHandler())
+
+__all__ = ["load_movies", "run", "scatter_plot"]
+```
+
+A `NullHandler` is just a handler that throws records away. With it attached, Python doesn't fall back to printing `pyap` warnings on its own. We can confirm that importing `pyap` sets up nothing else:
+
+```bash
+MPLBACKEND=Agg uv run python -c "import pyap, logging; print(logging.getLogger('pyap').handlers, logging.getLogger().handlers)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+[<NullHandler (NOTSET)>] []
+```
+
+:::
+
+The `pyap` logger holds only the `NullHandler`, and the root logger has no handlers at all. The diagram below shows how the work is split between the package and the app that runs it:
+
+```{mermaid}
+%%| fig-cap: 'What the library does and what the application does'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Lib["<strong>Library</strong>"]
+        L1("<code>getLogger(__name__)</code><br/>in each module")
+        L2("<code>logger.info()</code>, <code>logger.debug()</code>, ...")
+        L3("one <code>NullHandler</code> on <code>pyap</code>")
+    end
+    subgraph Appl["<strong>Application</strong>"]
+        A1("<code>configure_logging()</code>")
+        A2("handlers, format, level")
+    end
+    Out[/"console and<br/><code>_logs/app.log</code>"/]
+
+    L1 --> L2
+    L2 -->|"records"| A1
+    A1 --> A2
+    A2 --> Out
+
+    style Lib fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Appl fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style L1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style L2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style L3 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style A1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style A2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Out fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+````{python}
+#| label: co_box_no_basicconfig
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='No setup in package modules',
+    contents=r'''
+Never call `logging.basicConfig()`, `dictConfig()`, or `addHandler()` with a real handler in a module that runs on import. Every program that imports `pyap` (a test, a notebook, another app) would get our handlers and our format, whether it wanted them or not.
+''',
+    fold=True,
+)
+````
+
+## Configuring logging at the entry points
+
+The application side of the split lives in one function, `configure_logging()`, in the new `logs.py` module. Two environment variables control it, so development and production can differ without a code change:
+
+* `PYAP_LOG_LEVEL`: the level for the `pyap` loggers (`INFO` by default)
+* `PYAP_LOG_FILE`: the path of a log file (for example `_logs/app.log`); without it, messages go to the console only
+
+The full module is below:
+
+```{python}
+#| eval: false
+#| code-fold: true
+#| code-summary: 'show/hide src/pyap/logs.py'
+"""Logging setup for the pyap app.
+
+The modules in `pyap` only create loggers (``logging.getLogger(__name__)``)
+and emit records. This module decides where the records go and which
+levels are kept. It is called only from the app's entry points: `run()`
+in `pyap.app` (the ``pyap`` command) and the root ``app.py`` used for
+deployment. Importing `pyap` never calls it.
+
+Two environment variables control the setup, so development and
+production differ without code changes:
+
+``PYAP_LOG_LEVEL``
+    Level for the ``pyap`` loggers: ``DEBUG``, ``INFO`` (the default),
+    ``WARNING``, ``ERROR``, or ``CRITICAL``.
+``PYAP_LOG_FILE``
+    Path of a log file (for example ``_logs/app.log``). When it is not
+    set, records go to the console only.
+"""
+
+import logging
+import logging.handlers
+import os
+from pathlib import Path
+
+__all__ = ["configure_logging"]
+
+
+def _attach(logger: logging.Logger, handler: logging.Handler, name: str) -> None:
+    """Add `handler` to `logger` unless a handler with this name is there."""
+    if any(h.get_name() == name for h in logger.handlers):
+        handler.close()
+        return
+    handler.set_name(name)
+    logger.addHandler(handler)
+
+
+def configure_logging(level: str | None = None, log_file: str | None = None) -> None:
+    """Send the app's log records to the console and an optional file.
+
+    The handlers are added to the root logger, so warnings from other
+    libraries (shiny, pandas) reach the same console and file. The
+    ``pyap`` logger only sets its own level. The function is safe to call
+    more than once: a handler it already added is not added again, and
+    handlers that something else added (for example pytest's) are never
+    removed. A second call can change the level, but not the file.
+
+    Parameters
+    ----------
+    level : str, optional
+        Level for the ``pyap`` loggers. When ``None`` (the default), the
+        ``PYAP_LOG_LEVEL`` environment variable is used, then ``"INFO"``.
+    log_file : str, optional
+        Path of a log file. When ``None`` (the default), the
+        ``PYAP_LOG_FILE`` environment variable is used. The folder is
+        created if it does not exist, and the file is rotated at about
+        1 MB (five old files are kept).
+
+    Raises
+    ------
+    ValueError
+        If `level` is not a logging level name.
+
+    Examples
+    --------
+    >>> import logging
+    >>> from pyap.logs import configure_logging
+    >>> configure_logging(level="debug")
+    >>> configure_logging(level="debug")
+    >>> logging.getLogger("pyap").getEffectiveLevel() == logging.DEBUG
+    True
+    >>> [h.get_name() for h in logging.getLogger().handlers].count("pyap-console")
+    1
+    >>> configure_logging(level="INFO")
+    >>> logging.getLogger("pyap").getEffectiveLevel() == logging.INFO
+    True
+    """
+    level = (level or os.environ.get("PYAP_LOG_LEVEL") or "INFO").upper()
+    if level not in logging.getLevelNamesMapping():
+        raise ValueError(f"Unknown log level {level!r} (try DEBUG, INFO, or WARNING)")
+    log_file = log_file or os.environ.get("PYAP_LOG_FILE")
+
+    formatter = logging.Formatter("%(asctime)s %(levelname)-8s %(name)s: %(message)s")
+    root = logging.getLogger()
+
+    console = logging.StreamHandler()
+    console.setFormatter(formatter)
+    _attach(root, console, "pyap-console")
+
+    if log_file:
+        Path(log_file).parent.mkdir(parents=True, exist_ok=True)
+        file = logging.handlers.RotatingFileHandler(
+            log_file, maxBytes=1_000_000, backupCount=5, encoding="utf-8"
+        )
+        file.setFormatter(formatter)
+        _attach(root, file, "pyap-file")
+
+    logging.getLogger("pyap").setLevel(level)
+    logging.captureWarnings(True)
+```
+
+`configure_logging()` makes four choices worth pointing out:
+
+1. The handlers go on the root logger, not on `pyap`. Warnings from Shiny or `pandas` then reach the same console and file as ours.
+2. Each handler gets a name (`pyap-console`, and `pyap-file` when `PYAP_LOG_FILE` is set). `_attach()` skips a handler whose name is already there, so a second call never doubles every line.
+3. The function never removes a handler it didn't add. A handler from `pytest` or a notebook survives the call.
+4. `RotatingFileHandler` starts a new file at about 1 MB and keeps five old ones, so the log can't fill the disk.
+
+### Checking the handlers
+
+We can check the second and third choices. The command below attaches a plain `StreamHandler` first, then calls `configure_logging()` twice, the second time with `level='debug'`:
+
+```bash
+MPLBACKEND=Agg uv run python -c "
+import logging
+from pyap.logs import configure_logging
+foreign = logging.StreamHandler(); logging.getLogger().addHandler(foreign)
+configure_logging(); configure_logging(level='debug')
+print([h.get_name() or type(h).__name__ for h in logging.getLogger().handlers], logging.getLogger('pyap').level)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+['StreamHandler', 'pyap-console'] 10
+```
+
+:::
+
+The root logger holds the outside `StreamHandler` and a single `pyap-console`. The `pyap` level is 10 (`DEBUG`), so the second call changed the level without adding a handler.
+
+A bad level name fails when `configure_logging()` runs, not later in a session:
+
+```bash
+PYAP_LOG_LEVEL=loud uv run python -c "from pyap.logs import configure_logging; configure_logging()" 2>&1 | tail -1
+```
+
+::: {style="font-style: italic;"}
+
+```default
+ValueError: Unknown log level 'LOUD' (try DEBUG, INFO, or WARNING)
+```
+
+:::
+
+### The path of a log record
+
+A log call creates a record, and the record passes two filters before it's written. The `pyap` logger's level is the first filter. Each handler can have a level of its own, too, although the handlers in `pyap` keep every record they're given. The diagram below follows one `logger.info()` call from `pyap.app`:
+
+```{mermaid}
+%%| fig-cap: 'The path of a record from logger.info() to the console and the file'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Call(["<code>logger.info('Session %s started', session.id)</code>"])
+    Lvl{"INFO at or above<br/>the <code>pyap</code> level?"}
+    Drop("record dropped")
+    Up("record goes up to <code>pyap</code><br/>(<code>NullHandler</code> ignores it)<br/>then to the root logger")
+    Con("<code>pyap-console</code><br/>terminal")
+    Fil("<code>pyap-file</code><br/><code>_logs/app.log</code>")
+
+    Call -->|"i. check level"| Lvl
+    Lvl -->|"no"| Drop
+    Lvl -->|"yes"| Up
+    Up -->|"ii. format"| Con
+    Up -->|"ii. format<br/>(if <code>PYAP_LOG_FILE</code>)"| Fil
+
+    style Call fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Lvl fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Drop fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Up fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Con fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Fil fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+### Calling `configure_logging()`
+
+Only the two real entry points call `configure_logging()`. The first is `run()`, the function behind the `pyap` command. It sets up logging before the server starts:
+
+```{.python filename="src/pyap/app.py"}
+def run(
+    host: str = "127.0.0.1",
+    port: int = 8000,
+    reload: bool = False,
+    launch_browser: bool = True,
+) -> None:
+    configure_logging()
+    logger.info("Launching pyap at http://%s:%s", host, port)
+    shiny.run_app(
+        "pyap.app:app",
+        host=host,
+        port=port,
+        reload=reload,
+        launch_browser=launch_browser,
+    )
+```
+
+The second is the root `app.py` used for deployment. It calls `configure_logging()` before it imports the app, so the import has to come after the call (and `ruff` needs the `noqa` comment):
+
+```{.python filename="app.py"}
+"""Deployment entry point."""
+
+from pyap.logs import configure_logging
+
+configure_logging()
+
+from pyap.app import app  # noqa: E402, F401
+```
+
+Importing the root `app.py` leaves the `pyap-console` handler on the root logger and the `pyap` level at 20 (`INFO`):
+
+```bash
+MPLBACKEND=Agg uv run python -c "import app, logging; print([h.get_name() for h in logging.getLogger().handlers], logging.getLogger('pyap').level)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+['pyap-console'] 20
+```
+
+:::
+
+`configure_logging()` is not called in `create_app()` or at the top of `src/pyap/app.py`. Both run whenever `pyap` is imported, and the package must stay quiet on import.
+
+### Which launches log?
+
+The choice of entry points has a cost: `uv run shiny run pyap.app:app` prints no `pyap` log lines. `shiny run` imports `pyap.app` and serves the `app` object, but it never calls `run()`, so `configure_logging()` never runs. The `NullHandler` then takes every `pyap` record, even an `ERROR`. Only `uvicorn`'s own lines reach the terminal:
+
+```bash
+uv run shiny run pyap.app:app --port 51822
+```
+
+::: {style="font-style: italic;"}
+
+```default
+INFO:     Started server process [83088]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:51822 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51825 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51826 - "GET / HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+```
+
+:::
+
+The diagram below sorts the ways to start the app by whether they set up logging:
+
+```{mermaid}
+%%| fig-cap: 'Which launch routes configure logging'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["<code>uv run pyap</code><br/>or <code>pyap.run()</code>"])
+    Dep(["root <code>app.py</code><br/>(deployment)"])
+    Shy(["<code>uv run shiny run pyap.app:app</code>"])
+    Imp(["<code>import pyap</code><br/>(tests, notebooks)"])
+    Conf("<code>configure_logging()</code><br/>runs")
+    Null("only the <code>NullHandler</code><br/>no <code>pyap</code> lines")
+
+    Cmd --> Conf
+    Dep --> Conf
+    Shy --> Null
+    Imp --> Null
+
+    style Cmd fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Dep fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Shy fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Imp fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Conf fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Null fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+```
+
+`run()` has a second limit. `app = create_app()` runs when `pyap.app` is imported, and `create_app()` logs `Creating the movies app` while `load_movies()` logs `Loaded 651 rows ...`. Python imports `pyap.app` before it can call `run()`, so both messages are written before `configure_logging()` runs. The `NullHandler` drops them.
+
+The root `app.py` has the same limit, because `from pyap.logs import ...` imports the `pyap` package (and with it `pyap.app`) first. The first `pyap` line we'll see is always `Launching pyap at ...`.
+
+````{python}
+#| label: co_box_shiny_run_logs
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='y',
+    look='default',
+    header='Use uv run pyap to see the logs',
+    contents=r'''
+`uv run shiny run pyap.app:app` (and the `pyap: shiny run` launch configuration from [The Python Debugger](debugger.qmd) chapter) still starts the app, but it shows no `pyap` log lines. `PYAP_LOG_LEVEL` doesn't help here, because nothing reads it. Launch with `uv run pyap` when you want the log.
+''',
+    fold=False,
+)
+````
+
+## Choosing a log level
+
+Each log call picks a level, and the level says how much the message matters. The table below lists the levels `pyap` uses:
+
+| Level | Call | When to use it in `pyap` |
+|---|---|---|
+| `ERROR` | `logger.error()`, `logger.exception()` | An operation failed and was caught: the plot couldn't be drawn |
+| `WARNING` | `logger.warning()` | Something odd that the app handled: `alpha` outside 0 to 1 |
+| `INFO` | `logger.info()` | Milestones: launch, session start, session end |
+| `DEBUG` | `logger.debug()` | Developer detail: a module server started, the selected variables |
+
+The `pyap` level decides which of these reach the handlers. At `INFO` (the default), we see launches and sessions. At `DEBUG`, we also see every module start and every input change. In development I set `PYAP_LOG_LEVEL=DEBUG`; in production I leave it at `INFO`.
+
+The diagram below walks through the choice for a single message:
+
+```{mermaid}
+%%| fig-cap: 'Choosing a log level'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["a new log call"])
+    Q1{"Did an operation fail?"}
+    Q2{"Is it inside<br/>an <code>except</code> block?"}
+    Q3{"Is it unexpected<br/>but handled?"}
+    Q4{"Would an admin<br/>want it in production?"}
+    Exc("<code>logger.exception()</code>")
+    Err("<code>logger.error()</code>")
+    Warn("<code>logger.warning()</code>")
+    Inf("<code>logger.info()</code>")
+    Dbg("<code>logger.debug()</code>")
+
+    Start --> Q1
+    Q1 -->|"yes"| Q2
+    Q2 -->|"yes"| Exc
+    Q2 -->|"no"| Err
+    Q1 -->|"no"| Q3
+    Q3 -->|"yes"| Warn
+    Q3 -->|"no"| Q4
+    Q4 -->|"yes"| Inf
+    Q4 -->|"no"| Dbg
+
+    style Start fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Exc fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Err fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Warn fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Inf fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Dbg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+## Log calls in module servers
+
+Many users can share one Shiny server, so a log line needs to say which session wrote it. `session.id` is a long string that's unique to each session, and a module's `session.id` is the same as the app's. The app server logs when each session starts and ends:
+
+```{.python filename="src/pyap/app.py"}
+def app_server(input: Inputs, output: Outputs, session: Session) -> None:
+    logger.info("Session %s started", session.id)
+    session.on_ended(lambda: logger.info("Session %s ended", session.id))
+
+    try:
+        selected_vars = var_input_server("vars")
+        selected_aes = aes_input_server("aes")
+        scatter_display_server(
+            "plot",
+            df=load_movies(),
+            var_inputs=selected_vars,
+            aes_inputs=selected_aes,
+        )
+    except Exception:
+        logger.exception("Could not start the modules (session %s)", session.id)
+        raise
+    logger.debug("app_server finished (session %s)", session.id)
+```
+
+`session.on_ended()` runs the `lambda` when the browser disconnects. The `try` block catches any error raised while the module servers start, logs it, then raises it again so Shiny still sees it.
+
+Inside a module, the log calls sit at the start of the server function and in a `reactive.effect` that runs when the inputs change. The variables module logs each new selection at `DEBUG`:
+
+```{.python filename="src/pyap/mod_var_input.py"}
+@module.server
+def var_input_server(input, output, session):
+    logger.debug("var_input_server started (session %s)", session.id)
+
+    @reactive.effect
+    @reactive.event(input.x, input.y, input.z, ignore_init=False)
+    def _log_vars():
+        logger.debug(
+            "Variables: x=%s, y=%s, z=%s (session %s)",
+            input.x(),
+            input.y(),
+            input.z(),
+            session.id,
+        )
+
+    @reactive.calc
+    def selected():
+        return {"x": input.x(), "y": input.y(), "z": input.z()}
+
+    return selected
+```
+
+The aesthetics module uses three levels in one effect. The sliders already limit `alpha` and `size`, so the `WARNING` and `ERROR` branches only run if a bad value gets past them:
+
+```{.python filename="src/pyap/mod_aes_input.py"}
+    @reactive.effect
+    @reactive.event(input.alpha, input.size, ignore_init=False)
+    def _check_aes():
+        alpha, size = input.alpha(), input.size()
+        if not 0 <= alpha <= 1:
+            logger.warning("alpha=%s is not in 0 to 1 (session %s)", alpha, session.id)
+        elif size <= 0:
+            logger.error("size=%s must be positive (session %s)", size, session.id)
+        else:
+            logger.debug(
+                "Aesthetics: alpha=%s, size=%s (session %s)", alpha, size, session.id
+            )
+```
+
+````{python}
+#| label: co_box_percent_s
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Pass values as arguments, not f-strings',
+    contents=r'''
+`logger.debug("Variables: x=%s", input.x())` builds the message only if `DEBUG` is turned on. An f-string builds it every time, even when the record is dropped. Keep the log calls at the edges of an operation, too: a `DEBUG` call inside a `render` function runs on every redraw.
+''',
+    fold=True,
+)
+````
+
+## Logging the caught error
+
+The display module still reads `aes_vals["x"]`, and the aesthetics module still returns the key `"title"`. On `13_logging`, the plot code sits in a `try` block that catches the error, logs it, and shows the user a short message in its place:
+
+```{.python filename="src/pyap/mod_scatter_display.py"}
+    @render.plot
+    def scatterplot():
+        logger.debug("Preparing scatterplot (session %s)", session.id)
+        try:
+            var_vals = var_inputs()
+            aes_vals = aes_inputs()
+            return scatter_plot(
+                df=df,
+                x_var=var_vals["x"],
+                y_var=var_vals["y"],
+                col_var=var_vals["z"],
+                alpha_var=aes_vals["alpha"],
+                size_var=aes_vals["size"],
+                title=aes_vals["x"],
+            )
+        except (KeyError, ValueError) as e:
+            logger.exception("Failed to render scatterplot (session %s)", session.id)
+            raise SafeException(
+                "The scatter plot could not be drawn. See the log for details."
+            ) from e
+```
+
+`logger.exception()` logs at `ERROR` and adds the traceback. It only makes sense inside an `except` block. The `except` names `KeyError` and `ValueError` rather than `Exception`, so Shiny's own silent exceptions (from `req()` and inputs that aren't set yet) pass through. `SafeException` is the Shiny exception whose message the user is allowed to see.
+
+### Running the app with a log file
+
+Now we can launch the app at `DEBUG` and send the log to a file. `BROWSER=/usr/bin/true` keeps a browser from opening, `PYTHONUNBUFFERED=1` stops Python from holding output back, and `MPLBACKEND=Agg` draws plots without a window:
+
+```bash
+BROWSER=/usr/bin/true PYTHONUNBUFFERED=1 MPLBACKEND=Agg PYAP_LOG_LEVEL=DEBUG PYAP_LOG_FILE=_logs/app.log uv run pyap
+```
+
+One session set a plot title and clicked the Update plot title button. Then the session closed and the server stopped. The console is below. I've shortened each session id to `SID` and trimmed the traceback frames to their last lines:
+
+::: {style="font-style: italic;"}
+
+```default
+2026-12-07 08:16:10,366 INFO     pyap.app: Launching pyap at http://127.0.0.1:8000
+INFO:     Started server process [83169]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:51842 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51843 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51844 - "WebSocket /websocket/" [accepted]
+INFO:     connection open
+2026-12-07 08:16:11,358 INFO     pyap.app: Session SID started
+2026-12-07 08:16:11,359 DEBUG    pyap.mod_var_input: var_input_server started (session SID)
+2026-12-07 08:16:11,363 DEBUG    pyap.mod_aes_input: aes_input_server started (session SID)
+2026-12-07 08:16:11,365 DEBUG    pyap.mod_scatter_display: scatter_display_server started (session SID)
+2026-12-07 08:16:11,368 DEBUG    pyap.app: app_server finished (session SID)
+2026-12-07 08:16:11,369 DEBUG    pyap.mod_var_input: Variables: x=critics_score, y=audience_score, z=mpaa_rating (session SID)
+2026-12-07 08:16:11,369 DEBUG    pyap.mod_aes_input: Aesthetics: alpha=0.4, size=2 (session SID)
+2026-12-07 08:16:11,370 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)
+2026-12-07 08:16:11,371 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)
+Traceback (most recent call last):
+KeyError: 'x'
+Traceback (most recent call last):
+KeyError: 'x'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+shiny.types.SafeException: The scatter plot could not be drawn. See the log for details.
+2026-12-07 08:16:13,358 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)
+2026-12-07 08:16:13,359 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)
+Traceback (most recent call last):
+KeyError: 'x'
+Traceback (most recent call last):
+KeyError: 'x'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+shiny.types.SafeException: The scatter plot could not be drawn. See the log for details.
+2026-12-07 08:16:15,359 INFO     pyap.app: Session SID ended
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [83169]
+```
+
+:::
+
+The `pyap` lines and the `uvicorn` lines share the terminal, and the format tells them apart. Each `pyap` line names its module, so we can follow the session from `pyap.app` through the three module servers to the failed render. The render runs twice: once on start, and once after the title button is clicked.
+
+Each failure prints two tracebacks. The first comes from our `logger.exception()` call. The second comes from Shiny, which prints the `SafeException` (and the `KeyError` behind it) itself, outside of `logging`. Shiny sends the `SafeException` text to the browser in place of the plot: `The scatter plot could not be drawn. See the log for details.`
+
+The log file holds only the records from `logging`, with the full traceback:
+
+```bash
+cat _logs/app.log
+```
+
+::: {style="font-style: italic;"}
+
+```default
+2026-12-07 08:16:10,366 INFO     pyap.app: Launching pyap at http://127.0.0.1:8000
+2026-12-07 08:16:11,358 INFO     pyap.app: Session SID started
+2026-12-07 08:16:11,359 DEBUG    pyap.mod_var_input: var_input_server started (session SID)
+2026-12-07 08:16:11,363 DEBUG    pyap.mod_aes_input: aes_input_server started (session SID)
+2026-12-07 08:16:11,365 DEBUG    pyap.mod_scatter_display: scatter_display_server started (session SID)
+2026-12-07 08:16:11,368 DEBUG    pyap.app: app_server finished (session SID)
+2026-12-07 08:16:11,369 DEBUG    pyap.mod_var_input: Variables: x=critics_score, y=audience_score, z=mpaa_rating (session SID)
+2026-12-07 08:16:11,369 DEBUG    pyap.mod_aes_input: Aesthetics: alpha=0.4, size=2 (session SID)
+2026-12-07 08:16:11,370 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)
+2026-12-07 08:16:11,371 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)
+Traceback (most recent call last):
+  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 82, in scatterplot
+    title=aes_vals["x"],
+          ~~~~~~~~^^^^^
+KeyError: 'x'
+2026-12-07 08:16:13,358 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)
+2026-12-07 08:16:13,359 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)
+Traceback (most recent call last):
+  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 82, in scatterplot
+    title=aes_vals["x"],
+          ~~~~~~~~^^^^^
+KeyError: 'x'
+2026-12-07 08:16:15,359 INFO     pyap.app: Session SID ended
+```
+
+:::
+
+### Reading the log
+
+The file points straight at the bug: line 82 of `mod_scatter_display.py`, `title=aes_vals["x"]`. That's the line we fixed in the [Debugging Shiny Apps](debug_apps.qmd) chapter, without a debugger this time. The one line fix is the same:
+
+```{.python filename="src/pyap/mod_scatter_display.py"}
+                title=aes_vals["title"],
+```
+
+The first `pyap` line in both outputs is `Launching pyap at ...`. `Creating the movies app` and `Loaded 651 rows ...` are missing, because they're written during the import, before `run()` sets up logging.
+
+## Keeping log files out of git
+
+Log files change on every run, and they can hold details about users and servers. They don't belong in the repository. `13_logging` adds two lines to `.gitignore`:
+
+```{.default filename=".gitignore"}
+# Logs
+_logs/
+*.log
+```
+
+`git check-ignore` confirms that the file from the run above is ignored, and which rule ignores it:
+
+```bash
+git check-ignore -v _logs/app.log
+```
+
+::: {style="font-style: italic;"}
+
+```default
+.gitignore:21:_logs/	_logs/app.log
+```
+
+:::
+
+`git status --short` showed no `_logs/` entry while the file existed. This is one place the Python app differs from `sap`, which commits an example `_logs/app_log.txt`. I've found it's easier to keep every log out of git than to decide which ones are safe to share.
+
+````{python}
+#| label: co_box_no_secrets
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Keep secrets out of the log',
+    contents=r'''
+Never log passwords, tokens, API keys, connection strings, or request headers. Log input names, row counts, and file names, not the text a user typed or the contents of a file they uploaded. `pyap` logs the selected variable names and slider values, never the plot title.
+''',
+    fold=True,
+)
+````
+
+## Recap
+
+In this chapter we added logging to `pyap` with the standard library:
+
+1. Every module creates `logger = logging.getLogger(__name__)`. The names form a tree under `pyap`, so one level on `pyap` controls every module.
+2. `__init__.py` adds only a `NullHandler`. `import pyap` leaves `[<NullHandler (NOTSET)>]` on `pyap` and no handlers on the root logger.
+3. `configure_logging()` in `src/pyap/logs.py` adds named handlers (`pyap-console`, and `pyap-file` when `PYAP_LOG_FILE` is set) to the root logger. Calling it twice adds nothing new and removes nothing it didn't add.
+4. Only `run()` and the root `app.py` call `configure_logging()`. `uv run shiny run pyap.app:app` prints no `pyap` lines, and records written during the import are dropped.
+5. `ERROR` is for caught failures, `WARNING` for odd but handled values, `INFO` for milestones, and `DEBUG` for developer detail. `PYAP_LOG_LEVEL` picks which ones we see.
+6. Log calls in module servers carry `session.id`, and `logger.exception()` records the `KeyError` with its traceback while the user sees a `SafeException` message.
+7. `_logs/` and `*.log` are in `.gitignore`.
+
+This chapter ends the Debugging part of the book. We've stepped through `pyap` with a debugger, printed its values, followed its modules, and now it keeps its own log. In the next part, [Testing](tests.qmd), we'll write tests with `pytest` that catch bugs like the `KeyError` before anyone runs the app.
+
+For more depth on the topics in this chapter, see:
+
+* [Logging HOWTO](https://docs.python.org/3/howto/logging.html): when to use each level, and [configuring logging for a library](https://docs.python.org/3/howto/logging.html#configuring-logging-for-a-library).
+* [`logging`](https://docs.python.org/3/library/logging.html): the API reference for loggers, handlers, and `Logger.exception()`.
+* [`logging.handlers`](https://docs.python.org/3/library/logging.handlers.html): `NullHandler`, `RotatingFileHandler`, and the other handlers.
+* [Logging Cookbook](https://docs.python.org/3/howto/logging-cookbook.html): recipes for files, multiple handlers, and formats.
+* [`Session`](https://shiny.posit.co/py/api/core/Session.html): the Shiny for Python reference for `session.id` and `session.on_ended()`.

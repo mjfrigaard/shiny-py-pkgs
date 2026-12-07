@@ -1,3 +1,251 @@
 # Debugging {.unnumbered}
 
-This part covers tools and techniques for diagnosing problems in Shiny for Python apps: the Python debugger, print-based debugging, app-specific debugging strategies, and the `logging` module.
+The App-Packages part of the book ended with the `09_www` branch, where `pyap` started serving its own logo and CSS. The package is now documented, carries its own data, and launches with the `pyap` command. Expand the callout boxes below to review what we covered in the last five chapters:
+
+````{python}
+#| label: co_box_review_chapters_5_to_9
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Review Chapters 5 to 9',
+    contents=r'''
+::: {.callout-note collapse="true"}
+
+#### Documentation (Chapter 5)
+
+The [Documentation](document.qmd) chapter wrote NumPy style docstrings for the functions, modules, and package in `pyap`, then rendered them to HTML:
+
+* `05.1_pdoc`: a reference site built with `pdoc`
+* `05.2_mkdocs`: the same docstrings rendered with `mkdocs`
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Dependencies (Chapter 6)
+
+The [Dependencies](dependencies.qmd) chapter split the work between `pyproject.toml`, `import` statements, and `__init__.py`:
+
+* `06.1_exports`: exporting `scatter_plot()` from `__init__.py`
+* `06.2_imports`: package level and name level imports, checked with `deptry`
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Data (Chapter 7)
+
+The [Data](data.qmd) chapter moved `movies.csv` into `src/pyap/data/`, kept the preparation script in `data-raw/`, and read the file with `importlib.resources` in a cached `load_movies()` function (`07_data`).
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Launch (Chapter 8)
+
+The [Launch](launch.qmd) chapter replaced the file path launch with a `create_app()` factory, a `run()` function, a `pyap` console command, and a root `app.py` for deployment (`08_launch`).
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Resources (Chapter 9)
+
+The [Resources](resources.qmd) chapter put images and CSS in `src/pyap/www/` and served them with `App(..., static_assets={"/www": WWW})` (`09_www`).
+
+:::
+''',
+    fold=True,
+)
+````
+
+So far every branch has held a working app. But as an app grows, it's very likely we'll hit bugs during development. This part of the book covers the tools Python gives us for finding them. It also shows how to adapt each tool to the reactive code in a Shiny app.
+
+````{python}
+#| label: co_box_comparison_to_r_debug
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R debugging',
+    contents=r'''
+If you've read the [Debug](https://mjfrigaard.github.io/shiny-app-pkgs/debug.html) section of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), most of the tools have a direct Python match:
+
+* `browser()` becomes `breakpoint()` (which opens `pdb`), or a breakpoint set in the IDE gutter
+* `cat()` and `print()` stay `print()`, and `renderPrint()` becomes `@render.code`
+* `reactiveValuesToList(input)` has no direct match; `dir(input)` lists the input ids a session holds
+* The `logger` package becomes the standard library `logging` module, so `pyap` gains no new dependencies
+''',
+    fold=True,
+)
+````
+
+## Where we are
+
+At the end of `09_www`, one input module collects every control in the sidebar and returns them as a single reactive calc. The display module reads that calc and draws the plot:
+
+```{mermaid}
+%%| fig-cap: 'Reactive flow in pyap at the end of 09_www'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Inputs["<strong>var_input_ui('vars')</strong>"]
+        VarIn[/"<code>x</code>, <code>y</code>, <code>z</code><br><code>alpha</code>, <code>size</code><br><code>plot_title</code>"/]
+    end
+    subgraph Server["<strong>var_input_server('vars')</strong>"]
+        Title("<code>plot_title()</code><br>runs on button click")
+        Selected("<code>selected()</code><br>returns a dict")
+    end
+    subgraph Display["<strong>scatter_display_server('plot')</strong>"]
+        Plot[\"<code>scatterplot()</code><br>calls <code>scatter_plot()</code>"\]
+    end
+
+    VarIn --> Selected
+    VarIn -.-> Title
+    Title --> Selected
+    Selected -->|"<code>var_inputs</code>"| Plot
+
+    style Inputs fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Server fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Display fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style VarIn fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Title fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Selected fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Plot fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+```
+
+The app launches with selected values for `x`, `y`, and `z`, and with default values for `alpha` and `size`. These defaults guarantee the plot renders on launch. The title only changes when we click the **Update plot title** button, and `plot_title()` converts the text to title case.
+
+## Why Shiny bugs are harder
+
+Debugging a Python script is mostly linear: the code runs top to bottom, and an error points to the line that raised it. I've found Shiny code breaks that model in three ways:
+
+1. Reactive code runs later. A `@reactive.calc` or `@render.plot` function is defined when the server function runs, but its body only runs when an output needs it.
+2. The code runs in a server. Errors print in the terminal that launched the app, not in the Python console. The browser often shows only a short message in place of the output.
+3. The server function runs once per session. Each browser tab gets its own copy of every reactive, so a bug can depend on what one user clicked.
+
+A bug can also live in more than one place. A wrong input id in the UI can leave an empty plot. So can a calc that returns the wrong keys, or a render function that reads a missing value. The diagram below shows where bugs can live in `pyap` and which tool in this part sees each one best:
+
+```{mermaid}
+%%| fig-cap: 'Where a bug can live in a Shiny app, and which tool sees it'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph App["<strong>pyap</strong>"]
+        UI("<strong>UI build</strong><br>input and output ids")
+        Setup("<strong>Server setup</strong><br>module ids and arguments")
+        Graph("<strong>Reactive graph</strong><br>calcs, effects, events")
+        Render("<strong>Render functions</strong><br><code>@render.plot</code>, <code>@render.code</code>")
+    end
+    subgraph Tools["<strong>Tools</strong>"]
+        Dbg(["<code>breakpoint()</code> and<br>the IDE debugger"])
+        Prt(["<code>print()</code> and<br><code>@render.code</code>"])
+        Log(["<code>logging</code>"])
+    end
+
+    UI --> Setup --> Graph --> Render
+    Prt -.->|"shows ids and values"| UI
+    Dbg -.->|"pauses inside a session"| Setup
+    Dbg -.-> Graph
+    Prt -.-> Graph
+    Log -.->|"records what happened"| Render
+
+    style App fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Tools fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style UI fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Setup fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Graph fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Render fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Dbg fill:#4CBB9D,color:#FFFFFF
+    style Prt fill:#4CBB9D,color:#FFFFFF
+    style Log fill:#4CBB9D,color:#FFFFFF
+```
+
+The tools overlap, so the diagram shows where each one is strongest, not where it is the only option. The four chapters in this part take them one at a time.
+
+## The branches
+
+This part uses five branches in the `pyap` repo. Each one builds on the branch before it, starting from `09_www`:
+
+```{mermaid}
+%%| fig-cap: 'The pyap branches in the Debugging part'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B9("<strong>09_www</strong><br>end of App-Packages")
+    B10("<strong>10_debugger</strong><br><code>.vscode/launch.json</code>")
+    B11("<strong>11_debug-print</strong><br><code>print()</code> and <code>@render.code</code>")
+    B121("<strong>12.1_debug-mods</strong><br>split the input module")
+    B122("<strong>12.2_mod-comms</strong><br>a <code>KeyError</code> to debug")
+    B13("<strong>13_logging</strong><br><code>logs.py</code> and <code>logging</code>")
+
+    B9 --> B10 --> B11 --> B121 --> B122 --> B13
+
+    style B9 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B10 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B11 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B121 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B122 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B13 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+None of the branches add dependencies, so `pyproject.toml` and `uv.lock` stay the same from `09_www` through `13_logging`. We still need a `uv sync` after each checkout, as the [Development Workflow](development.qmd) chapter described.
+
+## What's ahead
+
+[The Python Debugger](debugger.qmd) chapter covers the Python debugger, `pdb`, and the built in `breakpoint()` function that opens it. We'll pause inside a module server and inspect the values a reactive can see. We'll also learn why reading an input outside a reactive context raises an error. The `10_debugger` branch adds a `.vscode/launch.json` file that runs `shiny run pyap.app:app` under `debugpy`, so we can set breakpoints in the VS Code or Positron gutter without editing any code.
+
+[Print Debugging](debug_print.qmd) adapts the oldest debugging tool there is for reactive code. On the `11_debug-print` branch, a `@reactive.effect` prints the selected variables to the terminal each time they change. A `@render.code` output shows the module's values in the app itself, and an app level output lists every input id in the session with `dir(input)`.
+
+[Debugging Shiny Apps](debug_apps.qmd) moves from single values to the way modules fit together. The `12.1_debug-mods` branch splits the input module into a variables module (`x`, `y`, `z`) and an aesthetics module (`alpha`, `size`, and the plot title). Both modules use the bare id `x`, and their namespaces turn them into `vars-x` and `aes-x`.
+
+The `12.2_mod-comms` branch then breaks the link between modules on purpose. The display module reads the wrong key from the aesthetics reactive, and the plot fails with `KeyError: 'x'`. We'll use the tools from the first two chapters to find it.
+
+[Logging](logging.qmd) replaces the on screen debug output with the standard library `logging` module on the `13_logging` branch. Each module gets its own logger, and a new `logs.py` file sets up console and file handlers. The `PYAP_LOG_LEVEL` and `PYAP_LOG_FILE` environment variables control the level and the log file. The `KeyError` is still there, so we'll see how a log file records an error a user only sees as a broken plot.
+
+## Choosing a tool
+
+No single tool fits every bug. The chapters cover them in the order I reach for them. The right choice depends on where the app is running and whether we can reproduce the problem:
+
+```{mermaid}
+%%| fig-cap: 'Choosing between the debugger, print debugging, and logging'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Bug(["A bug in <code>pyap</code>"])
+    Local{"Running on<br>our machine?"}
+    Repro{"Can we<br>reproduce it?"}
+    Watch{"Need the values<br>over many updates?"}
+    UseLog("<strong>logging</strong><br>read the log file")
+    UseDbg("<strong>debugger</strong><br>pause and inspect")
+    UsePrint("<strong>print debugging</strong><br>watch values change")
+
+    Bug --> Local
+    Local -->|"No, deployed"| UseLog
+    Local -->|"Yes"| Repro
+    Repro -->|"No"| UseLog
+    Repro -->|"Yes"| Watch
+    Watch -->|"No, one moment"| UseDbg
+    Watch -->|"Yes"| UsePrint
+
+    style Bug fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Local fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Repro fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Watch fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style UseLog fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style UseDbg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style UsePrint fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+By the end of this part, `pyap` will carry a debugger configuration and a logger in every module. It will also write a log file we can read after a session ends. The [Testing](tests.qmd) part builds on this, turning the checks we run by hand here into `pytest` tests.
