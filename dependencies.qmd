@@ -2,4 +2,418 @@
 title: "Dependencies"
 ---
 
-This chapter covers how to declare, pin, and manage Python dependencies in `pyproject.toml`, and how to use `pip`, `uv`, or `pixi` to keep environments reproducible across machines.
+In the [Documentation](document.qmd) chapter, every function and module in `pyap` got a docstring, and `pdoc` turned them into a reference site. Those docstrings describe what `pyap` offers, but they don't say which of its names are meant for users, or which outside packages it needs to work. This chapter covers both directions: the names `pyap` *exports* for others to use, and the packages it *imports* from others.
+
+````{python}
+#| label: co_box_comparison_to_r_dependencies
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R package dependencies',
+    contents=r'''
+If you've read the [Dependencies](https://mjfrigaard.github.io/shiny-app-pkgs/dependencies.html) chapter of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), you'll know dependencies in an R package live in two files:
+
+* The `DESCRIPTION` file lists the add-on packages under `Imports`, `Depends`, and `Suggests`
+* The `NAMESPACE` file (written by `roxygen2` from `@export`, `@import`, and `@importFrom` tags) controls which functions go in and out
+
+Python splits the same jobs differently: `pyproject.toml` declares the packages, the `import` statements in each module bring in the names, and `__init__.py` decides what the package exposes.
+''',
+    fold=True,
+)
+````
+
+The chapter uses two branches. `06.1_exports` starts from `05.1_pdoc` and adds the package's public API, and `06.2_imports` builds on it to audit what `pyap` imports:
+
+```{mermaid}
+%%| fig-cap: 'The branches in this chapter'
+%%| fig-align: center
+%%{init: {'theme': 'neutral', 'themeVariables': { 'fontFamily': 'monospace', "fontSize":"14px"}}}%%
+
+flowchart LR
+    B51["<strong>05.1_pdoc</strong><br/>docstrings +<br/><code>pdoc</code>"]
+    B61["<strong>06.1_exports</strong><br/><code>__all__</code> in<br/><code>__init__.py</code>"]
+    B62["<strong>06.2_imports</strong><br/><code>deptry</code> +<br/><code>uv remove</code>"]
+    B7["<strong>07_data</strong><br/>next chapter"]
+
+    B51 --> B61 --> B62 --> B7
+
+    classDef pkg fill:#2d3748,stroke:#48bb78,color:#fff
+
+    class B51,B61,B62,B7 pkg
+```
+
+## Managing dependencies
+
+The first step in managing dependencies is knowing where they're recorded. In the [Python Packages](packages.qmd) chapter, `uv add` wrote each package into `pyproject.toml`, resolved exact versions into `uv.lock`, and installed them into `.venv/`. Those three locations hold different things:
+
+| Level | File | Holds | Changed by |
+|---|---|---|---|
+| Declared | `pyproject.toml` | The version ranges `pyap` needs (`pandas>=2.1.0`) | `uv add`, `uv remove`, hand edits |
+| Resolved | `uv.lock` | Exact versions of every package, for every platform | `uv lock` (and `uv add`, `uv sync`, `uv run`) |
+| Installed | `.venv/` | What Python imports right now | `uv sync` (and `uv add`, `uv run`) |
+
+`uv.lock` plays the role `renv.lock` plays in an R project: it pins the whole environment so it can be rebuilt on another machine. The difference is that `uv` makes the lockfile part of the package workflow. We don't need a separate tool (or a separate habit) to keep it current.
+
+The diagram below shows how dependencies flow through `pyap`. Code from an outside package comes in through an `import`, and the names listed in `pyap/__init__.py` go out to anyone who installs `pyap`:
+
+```{mermaid}
+%%| fig-cap: 'Handling package dependencies'
+%%| fig-align: center
+%%{init: {'theme': 'neutral', 'themeVariables': { 'fontFamily': 'monospace', "fontSize":"14px"}}}%%
+
+flowchart TD
+    subgraph Pkg["<strong>pandas</strong>"]
+        fun("Exports <code>read_csv()</code>")
+    end
+    subgraph Pyap["<strong>pyap</strong>"]
+        pyap("<code>import pandas as pd</code><br/>in <code>src/pyap/</code>")
+    end
+    Users("Users run <code>import pyap</code><br/>and call <code>pyap.scatter_plot()</code>")
+    Pkg -->|"<em>declared in pyproject.toml,<br/>imported in a module</em>"| Pyap
+    Pyap -->|"<em>listed in __init__.py</em>"| Users
+```
+
+We'll start with the bottom arrow (exports), then work back up to imports.
+
+## Package exports
+
+Check out the `06.1_exports` branch and sync the environment:
+
+```bash
+git checkout 06.1_exports
+uv sync
+```
+
+An R package has an explicit export list: a function is public only if `NAMESPACE` contains `export()` for it. Python has no export file. Every name in every module is importable, so a user can already reach our plotting function:
+
+```bash
+uv run python -c "from pyap.utils import scatter_plot"
+```
+
+That import works, but it depends on knowing `scatter_plot()` lives in `utils.py`. If we later moved it to a `plots.py` module, that line would break. Python packages handle this with three conventions:
+
+1. A leading underscore (`_utils.py`, `_helper()`) marks a module or name as internal. Python doesn't enforce it, but tools and readers respect it.
+2. Names imported into `__init__.py` become attributes of the package itself, so users can write `pyap.scatter_plot()` without knowing which module defines it.
+3. `__all__` lists the public names. It controls what `from pyap import *` brings in, and documentation tools like `pdoc` use it to decide what to show.
+
+`shiny` itself follows all three. Its modules have private names like `_app.py`, and `shiny/__init__.py` imports `App` and the other public objects and lists them in `__all__`. That's why we can write `from shiny import App` without knowing which file holds it.
+
+### Export `scatter_plot()`
+
+`scatter_plot()` is the one function in `pyap` that's useful outside the app: it takes a data frame and column names and returns a `matplotlib` figure. The `06.1_exports` branch imports it into `__init__.py` and adds `__all__` below the package docstring:
+
+```{.python filename="src/pyap/__init__.py"}
+"""A Shiny for Python app-package.
+
+`pyap` packages the movies review app as an installable Python package.
+The app (UI, server, and the `app` object) lives in `pyap.app`, the
+Shiny modules live in `pyap.mod_var_input` and `pyap.mod_scatter_display`,
+and the plotting code they call lives in `pyap.utils`.
+
+The public API is the names in `__all__`: `scatter_plot()` can be
+called as `pyap.scatter_plot()` after `import pyap`.
+"""
+
+from pyap.utils import scatter_plot
+
+__all__ = ["scatter_plot"]
+```
+
+We can confirm the export by importing the package and printing `__all__`:
+
+```bash
+uv run python -c "import pyap; print(pyap.__all__)"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+['scatter_plot']
+```
+
+:::
+
+### What `__init__.py` does
+
+Python runs `__init__.py` the first time anything imports `pyap`. The `from pyap.utils import scatter_plot` line has two side effects: it imports `pyap.utils`, and it binds `scatter_plot` as an attribute of the package. Listing the package's names (minus the double underscore ones) shows both:
+
+```bash
+uv run python -c "import pyap; print([n for n in dir(pyap) if not n.startswith('__')])"
+```
+
+::: {style="font-style: italic;"}
+
+```default
+['scatter_plot', 'utils']
+```
+
+:::
+
+`utils` shows up because importing a submodule always attaches it to its parent package. This is the reason `__all__` matters: `dir()` lists everything that happens to be loaded, while `__all__` states what we intend to support.
+
+Everything in `__init__.py` runs on every `import pyap`, so the file should stay small and quick. I've found it's best to import only the public names and leave out any code that reads files or starts work.
+
+````{python}
+#| label: co_box_why_not_export_app
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='o',
+    look='default',
+    header='Why not export the app?',
+    contents=r'''
+In R, `sap` exports `launch_app()` alongside `scatter_plot()`. It's tempting to add `from pyap.app import app` to `__init__.py`, but `src/pyap/app.py` reads `movies.csv` from the working directory when it's imported:
+
+```python
+movies = pd.read_csv("movies.csv")
+```
+
+If `__init__.py` imported the app, `import pyap` (and `pyap.scatter_plot()`) would fail with a `FileNotFoundError` anywhere except the project root. The [Data](data.qmd) chapter moves `movies.csv` into the package, and the [Launch](launch.qmd) chapter adds a `run()` function that's safe to export.
+''',
+    fold=True,
+)
+````
+
+### What to export
+
+Every name in `__all__` is a promise. Users can come to depend on it, so adding a name later is easy, but removing or renaming one breaks their code. A few guidelines I follow:
+
+* Export functions that are useful without Shiny, like `scatter_plot()`.
+* Export the launch function once it exists, since that's how most users will run the app.
+* Leave the Shiny modules (`var_input_ui()`, `scatter_display_server()`, etc.) out of `__all__` until someone needs to build another app from them. They're still importable from their modules.
+* Start small. It's easier to promote a name to the public API than to take one back.
+
+## Package imports
+
+Check out the `06.2_imports` branch and sync the environment:
+
+```bash
+git checkout 06.2_imports
+uv sync
+```
+
+Imports in an R package are split between two files: `DESCRIPTION` lists the packages, and `NAMESPACE` (or `pkg::fun()` calls) gives access to their functions. Python has the same split:
+
+1. `pyproject.toml` handles **package-level dependencies**: which distributions get installed with `pyap`.
+2. The `import` statements at the top of each module handle **name-level access**: which modules and functions the code can call.
+
+### Package-level dependencies
+
+`pyproject.toml` has three places to declare a dependency. They line up closely with the fields in an R `DESCRIPTION` file:
+
+| Table | R equivalent | Installed by | Use for |
+|---|---|---|---|
+| `[project.dependencies]` | `Imports` | Everyone who installs `pyap` | Packages imported by code in `src/pyap/` |
+| `[project.optional-dependencies]` | `Suggests` | Users who ask for an extra (`pyap[plot]`) | Features users opt into |
+| `[dependency-groups]` | `Suggests` (for development) | `uv sync` in the project only | Tools for building the package: `pdoc`, `pytest`, `ruff` |
+
+Python has no `Depends`. Importing `pyap` never attaches another package to the user's session, so there's nothing for it to do.
+
+The `pyap` dependencies on `05.1_pdoc` used two of these tables. `matplotlib`, `pandas`, `shiny`, and `numpy` are runtime dependencies, and `pdoc` sits in the `dev` group because users never need it to run the app:
+
+```{.toml filename="pyproject.toml"}
+[project]
+name = "pyap"
+version = "0.1.0"
+description = "A Shiny for Python app-package"
+readme = "README.md"
+authors = [
+    { name = "Martin Frigaard" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib>=3.8.0",
+    "numpy>=1.26.0",
+    "pandas>=2.1.0",
+    "shiny>=1.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pdoc>=16.0.0",
+]
+```
+
+Each entry is a lower bound (`>=`). Exact versions belong in `uv.lock`, not in `pyproject.toml`: pinning `pandas==3.0.6` here would block anyone who installs `pyap` alongside a package that needs a newer `pandas`.
+
+````{python}
+#| label: co_box_dependency_hell
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='r',
+    look='default',
+    header='Avoiding dependency hell',
+    contents=r'''
+Every package in `[project.dependencies]` gets installed for every user, along with everything it depends on. Keep the list short, use lower bounds instead of upper caps, and put development tools in `[dependency-groups]` (with `uv add --dev`) so they never reach users.
+''',
+    fold=True,
+)
+````
+
+### Name-level access
+
+Python has nothing like R's `pkg::fun()` without an import. Every outside name has to come in through an `import` statement at the top of the module, which gives us three styles to choose from:
+
+1. **Import the module with its usual alias** and call through it: `import pandas as pd`, then `pd.read_csv()`. This is the closest match to `pkg::fun()`, because the source of every call stays visible.
+2. **Import specific names** with `from pkg import name`. This is the closest match to `@importFrom`, and it suits a package's designed public API: `from shiny import App, ui`.
+3. **Import everything** with `from pkg import *`. This is the closest match to `@import`, and it's the one to avoid. It hides where names come from and can silently replace names we've already defined.
+
+Listing the imports in `src/pyap/` shows the first two styles in use:
+
+```bash
+grep -rn "^import\|^from" src/pyap
+```
+
+::: {style="font-style: italic;"}
+
+```default
+src/pyap/__init__.py:12:from pyap.utils import scatter_plot
+src/pyap/mod_var_input.py:3:from shiny import module, reactive, ui
+src/pyap/app.py:11:from shiny import App, ui
+src/pyap/app.py:12:import pandas as pd
+src/pyap/app.py:14:from pyap.mod_var_input import var_input_ui, var_input_server
+src/pyap/app.py:15:from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server
+src/pyap/utils.py:8:import matplotlib.pyplot as plt
+src/pyap/utils.py:9:import pandas as pd
+src/pyap/mod_scatter_display.py:3:from shiny import module, render, ui
+src/pyap/mod_scatter_display.py:5:from pyap.utils import scatter_plot
+```
+
+:::
+
+`pandas` and `matplotlib` come in as aliased modules, while `shiny` comes in as named objects (the same way the Shiny for Python documentation writes them). In the R book, `sap` uses `@import shiny` because so much of its code calls `shiny` functions. `from shiny import App, ui` gets us the same readability without importing everything.
+
+The imports of `pyap`'s own modules are absolute (`from pyap.utils import ...`) rather than relative (`from .utils import ...`). We launch the app by file path with `uv run shiny run src/pyap/app.py`, which runs `app.py` as a top level script, and a relative import in that file fails with `ImportError: attempted relative import with no known parent package`. The [Launch](launch.qmd) chapter changes how the app starts, and that will let the package use relative imports.
+
+## Checking dependencies
+
+The `import` statements and `[project.dependencies]` should agree: every outside package the code imports needs a declaration, and every declaration should be imported somewhere. Nothing in Python checks this for us (unlike `R CMD check`), so we'll use [`deptry`](https://deptry.com/). We don't need to add it to the project. `uv run --with` installs it into a temporary environment for one command:
+
+```bash
+uv run --with deptry deptry src
+```
+
+Running this on `06.1_exports` finds one problem:
+
+::: {style="font-style: italic;"}
+
+```default
+Scanning 5 files...
+
+pyproject.toml: DEP002 'numpy' defined as a dependency but not used in the codebase
+Found 1 dependency issue.
+
+For more information, see the documentation: https://deptry.com/
+```
+
+:::
+
+`numpy` came along with the "Hello Shiny" template in the [Shiny for Python](shiny.qmd) chapter, and it's been in `pyproject.toml` since the [Python Packages](packages.qmd) chapter. But `scatter_plot()` only calls `matplotlib` and `pandas`. The `06.2_imports` branch removes it with `uv remove`, which updates `pyproject.toml`, re-resolves `uv.lock`, and syncs `.venv/` in one step:
+
+```bash
+uv remove numpy
+```
+
+Running `deptry` again confirms the declarations now match the code:
+
+::: {style="font-style: italic;"}
+
+```default
+Scanning 5 files...
+
+Success! No dependency issues found.
+```
+
+:::
+
+### What `deptry` checks
+
+`deptry` reports four kinds of problems. These are the codes we're most likely to see in an app-package:
+
+| Code | Meaning | Fix |
+|---|---|---|
+| `DEP001` | Imported but not declared | `uv add pkg` |
+| `DEP002` | Declared but never imported | `uv remove pkg`, or move it to a group with `uv add --dev` if it's a tool |
+| `DEP003` | Imported, but only installed as a dependency of another package | Declare it with `uv add pkg` |
+| `DEP004` | A `dev` group package imported in `src/` | Move it to `[project.dependencies]` or stop importing it |
+
+### Where `numpy` went
+
+Removing `numpy` from `pyproject.toml` doesn't remove it from `.venv/`. `pyap` no longer asks for it directly, but `pandas` and `matplotlib` both depend on it. `uv tree --invert` shows which packages pull it in:
+
+```bash
+uv tree --invert --package numpy
+```
+
+::: {style="font-style: italic;"}
+
+```default
+numpy v2.5.3
+├── contourpy v1.4.0
+│   └── matplotlib v3.11.2
+│       └── pyap v0.1.0
+├── matplotlib v3.11.2 (*)
+└── pandas v3.0.6
+    └── pyap v0.1.0
+(*) Package tree already displayed
+```
+
+:::
+
+This is the situation `DEP003` warns about. If we wrote `import numpy as np` in `src/pyap/` now, the code would still run, but only because `pandas` happens to need `numpy`. The fix is to declare it again with `uv add numpy` before using it.
+
+`uv tree --depth 1` lists just the direct dependencies, which is a quick way to confirm `pyproject.toml` says what we expect:
+
+```bash
+uv tree --depth 1
+```
+
+::: {style="font-style: italic;"}
+
+```default
+pyap v0.1.0
+├── matplotlib v3.11.2
+├── pandas v3.0.6
+├── shiny v1.8.0
+└── pdoc v16.0.0 (group: dev)
+```
+
+:::
+
+Last, `uv lock --check` fails if `uv.lock` is out of date with `pyproject.toml`. `uv remove` already updated the lockfile, so this passes. It's still worth running before every commit that touches dependencies (and it's the check we'll add to CI in a later chapter):
+
+```bash
+uv lock --check
+```
+
+## Recap
+
+In this chapter we defined what `pyap` gives to its users and checked what it takes from other packages:
+
+1. Dependencies are recorded at three levels: declared ranges in `pyproject.toml`, exact versions in `uv.lock`, and installed packages in `.venv/`. `uv add`, `uv remove`, and `uv sync` keep the three in step.
+2. `06.1_exports`: Python has no `NAMESPACE`. `__init__.py` imports `scatter_plot()` so users can call `pyap.scatter_plot()`, and `__all__` lists it as the public API. The app stays out of `__init__.py` until it can be imported from any working directory.
+3. `06.2_imports`: `[project.dependencies]`, optional extras, and `[dependency-groups]` take the place of `Imports` and `Suggests`. Modules use aliased module imports (`import pandas as pd`) and named imports for public APIs (`from shiny import App, ui`), and never `import *`.
+4. `uv run --with deptry deptry src` found that `numpy` was declared but never imported, and `uv remove numpy` took it out. `uv tree` and `uv lock --check` confirm the result.
+
+In the next chapter, [Data](data.qmd), we'll move `movies.csv` into the package and read it with `importlib.resources`. That fixes the working directory problem that kept the app out of `__init__.py`.
+
+For more depth on the topics in this chapter, see:
+
+* [Writing your pyproject.toml](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/): the PyPA guide to the dependency tables.
+* [PEP 735](https://peps.python.org/pep-0735/): dependency groups.
+* [Managing dependencies with uv](https://docs.astral.sh/uv/concepts/projects/dependencies/): `uv add`, `uv remove`, and the lockfile.
+* [deptry documentation](https://deptry.com/): the full list of checks and configuration options.
+* [The import system](https://docs.python.org/3/reference/import.html): how Python finds and runs modules, including `__init__.py` and `__all__`.

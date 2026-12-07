@@ -45,7 +45,7 @@ The diagram below shows the branches in this chapter:
 flowchart LR
     B4["<strong>04_dev</strong><br/>edit, sync,<br/>run loop"]
     B51["<strong>05.1_pdoc</strong><br/>docstrings +<br/><code>pdoc</code>"]
-    B6["<strong>06_dependencies</strong><br/>next chapter"]
+    B6["<strong>06.1_exports</strong><br/>next chapter"]
     B52["<strong>05.2_mkdocs</strong><br/><code>mkdocs</code> +<br/><code>mkdocstrings</code>"]
 
     B4 --> B51 --> B6
