@@ -52,9 +52,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +82,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +632,18 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#where-we-are" id="toc-where-we-are" class="nav-link active" data-scroll-target="#where-we-are">Where we are</a></li>
+  <li><a href="#why-shiny-bugs-are-harder" id="toc-why-shiny-bugs-are-harder" class="nav-link" data-scroll-target="#why-shiny-bugs-are-harder">Why Shiny bugs are harder</a></li>
+  <li><a href="#the-branches" id="toc-the-branches" class="nav-link" data-scroll-target="#the-branches">The branches</a></li>
+  <li><a href="#whats-ahead" id="toc-whats-ahead" class="nav-link" data-scroll-target="#whats-ahead">What’s ahead</a></li>
+  <li><a href="#choosing-a-tool" id="toc-choosing-a-tool" class="nav-link" data-scroll-target="#choosing-a-tool">Choosing a tool</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +674,326 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This part covers tools and techniques for diagnosing problems in Shiny for Python apps: the Python debugger, print-based debugging, app-specific debugging strategies, and the <code>logging</code> module.</p>
+<p>The App-Packages part of the book ended with the <code>09_www</code> branch, where <code>pyap</code> started serving its own logo and CSS. The package is now documented, carries its own data, and launches with the <code>pyap</code> command. Expand the callout boxes below to review what we covered in the last five chapters:</p>
+<div id="co_box_review_chapters_5_to_9" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Review Chapters 5 to 9</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Documentation (Chapter 5)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./document.html">Documentation</a> chapter wrote NumPy style docstrings for the functions, modules, and package in <code>pyap</code>, then rendered them to HTML:</p>
+<ul>
+<li><code>05.1_pdoc</code>: a reference site built with <code>pdoc</code></li>
+<li><code>05.2_mkdocs</code>: the same docstrings rendered with <code>mkdocs</code></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Dependencies (Chapter 6)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./dependencies.html">Dependencies</a> chapter split the work between <code>pyproject.toml</code>, <code>import</code> statements, and <code>__init__.py</code>:</p>
+<ul>
+<li><code>06.1_exports</code>: exporting <code>scatter_plot()</code> from <code>__init__.py</code></li>
+<li><code>06.2_imports</code>: package level and name level imports, checked with <code>deptry</code></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Data (Chapter 7)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./data.html">Data</a> chapter moved <code>movies.csv</code> into <code>src/pyap/data/</code>, kept the preparation script in <code>data-raw/</code>, and read the file with <code>importlib.resources</code> in a cached <code>load_movies()</code> function (<code>07_data</code>).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Launch (Chapter 8)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./launch.html">Launch</a> chapter replaced the file path launch with a <code>create_app()</code> factory, a <code>run()</code> function, a <code>pyap</code> console command, and a root <code>app.py</code> for deployment (<code>08_launch</code>).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Resources (Chapter 9)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./resources.html">Resources</a> chapter put images and CSS in <code>src/pyap/www/</code> and served them with <code>App(..., static_assets={"/www": WWW})</code> (<code>09_www</code>).</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>So far every branch has held a working app. But as an app grows, it’s very likely we’ll hit bugs during development. This part of the book covers the tools Python gives us for finding them. It also shows how to adapt each tool to the reactive code in a Shiny app.</p>
+<div id="co_box_comparison_to_r_debug" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R debugging</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/debug.html">Debug</a> section of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, most of the tools have a direct Python match:</p>
+<ul>
+<li><code>browser()</code> becomes <code>breakpoint()</code> (which opens <code>pdb</code>), or a breakpoint set in the IDE gutter</li>
+<li><code>cat()</code> and <code>print()</code> stay <code>print()</code>, and <code>renderPrint()</code> becomes <code>@render.code</code></li>
+<li><code>reactiveValuesToList(input)</code> has no direct match; <code>dir(input)</code> lists the input ids a session holds</li>
+<li>The <code>logger</code> package becomes the standard library <code>logging</code> module, so <code>pyap</code> gains no new dependencies</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="where-we-are" class="level2">
+<h2 class="anchored" data-anchor-id="where-we-are">Where we are</h2>
+<p>At the end of <code>09_www</code>, one input module collects every control in the sidebar and returns them as a single reactive calc. The display module reads that calc and draws the plot:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Inputs["&lt;strong&gt;var_input_ui('vars')&lt;/strong&gt;"]
+        VarIn[/"&lt;code&gt;x&lt;/code&gt;, &lt;code&gt;y&lt;/code&gt;, &lt;code&gt;z&lt;/code&gt;&lt;br&gt;&lt;code&gt;alpha&lt;/code&gt;, &lt;code&gt;size&lt;/code&gt;&lt;br&gt;&lt;code&gt;plot_title&lt;/code&gt;"/]
+    end
+    subgraph Server["&lt;strong&gt;var_input_server('vars')&lt;/strong&gt;"]
+        Title("&lt;code&gt;plot_title()&lt;/code&gt;&lt;br&gt;runs on button click")
+        Selected("&lt;code&gt;selected()&lt;/code&gt;&lt;br&gt;returns a dict")
+    end
+    subgraph Display["&lt;strong&gt;scatter_display_server('plot')&lt;/strong&gt;"]
+        Plot[\"&lt;code&gt;scatterplot()&lt;/code&gt;&lt;br&gt;calls &lt;code&gt;scatter_plot()&lt;/code&gt;"\]
+    end
+
+    VarIn --&gt; Selected
+    VarIn -.-&gt; Title
+    Title --&gt; Selected
+    Selected --&gt;|"&lt;code&gt;var_inputs&lt;/code&gt;"| Plot
+
+    style Inputs fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Server fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Display fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style VarIn fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Title fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Selected fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Plot fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> Reactive flow in pyap at the end of 09_www</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The app launches with selected values for <code>x</code>, <code>y</code>, and <code>z</code>, and with default values for <code>alpha</code> and <code>size</code>. These defaults guarantee the plot renders on launch. The title only changes when we click the <strong>Update plot title</strong> button, and <code>plot_title()</code> converts the text to title case.</p>
+</section>
+<section id="why-shiny-bugs-are-harder" class="level2">
+<h2 class="anchored" data-anchor-id="why-shiny-bugs-are-harder">Why Shiny bugs are harder</h2>
+<p>Debugging a Python script is mostly linear: the code runs top to bottom, and an error points to the line that raised it. I’ve found Shiny code breaks that model in three ways:</p>
+<ol type="1">
+<li>Reactive code runs later. A <code>@reactive.calc</code> or <code>@render.plot</code> function is defined when the server function runs, but its body only runs when an output needs it.</li>
+<li>The code runs in a server. Errors print in the terminal that launched the app, not in the Python console. The browser often shows only a short message in place of the output.</li>
+<li>The server function runs once per session. Each browser tab gets its own copy of every reactive, so a bug can depend on what one user clicked.</li>
+</ol>
+<p>A bug can also live in more than one place. A wrong input id in the UI can leave an empty plot. So can a calc that returns the wrong keys, or a render function that reads a missing value. The diagram below shows where bugs can live in <code>pyap</code> and which tool in this part sees each one best:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph App["&lt;strong&gt;pyap&lt;/strong&gt;"]
+        UI("&lt;strong&gt;UI build&lt;/strong&gt;&lt;br&gt;input and output ids")
+        Setup("&lt;strong&gt;Server setup&lt;/strong&gt;&lt;br&gt;module ids and arguments")
+        Graph("&lt;strong&gt;Reactive graph&lt;/strong&gt;&lt;br&gt;calcs, effects, events")
+        Render("&lt;strong&gt;Render functions&lt;/strong&gt;&lt;br&gt;&lt;code&gt;@render.plot&lt;/code&gt;, &lt;code&gt;@render.code&lt;/code&gt;")
+    end
+    subgraph Tools["&lt;strong&gt;Tools&lt;/strong&gt;"]
+        Dbg(["&lt;code&gt;breakpoint()&lt;/code&gt; and&lt;br&gt;the IDE debugger"])
+        Prt(["&lt;code&gt;print()&lt;/code&gt; and&lt;br&gt;&lt;code&gt;@render.code&lt;/code&gt;"])
+        Log(["&lt;code&gt;logging&lt;/code&gt;"])
+    end
+
+    UI --&gt; Setup --&gt; Graph --&gt; Render
+    Prt -.-&gt;|"shows ids and values"| UI
+    Dbg -.-&gt;|"pauses inside a session"| Setup
+    Dbg -.-&gt; Graph
+    Prt -.-&gt; Graph
+    Log -.-&gt;|"records what happened"| Render
+
+    style App fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Tools fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style UI fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Setup fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Graph fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Render fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Dbg fill:#4CBB9D,color:#FFFFFF
+    style Prt fill:#4CBB9D,color:#FFFFFF
+    style Log fill:#4CBB9D,color:#FFFFFF
+</pre>
+</div>
+<p></p><figcaption> Where a bug can live in a Shiny app, and which tool sees it</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The tools overlap, so the diagram shows where each one is strongest, not where it is the only option. The four chapters in this part take them one at a time.</p>
+</section>
+<section id="the-branches" class="level2">
+<h2 class="anchored" data-anchor-id="the-branches">The branches</h2>
+<p>This part uses five branches in the <code>pyap</code> repo. Each one builds on the branch before it, starting from <code>09_www</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B9("&lt;strong&gt;09_www&lt;/strong&gt;&lt;br&gt;end of App-Packages")
+    B10("&lt;strong&gt;10_debugger&lt;/strong&gt;&lt;br&gt;&lt;code&gt;.vscode/launch.json&lt;/code&gt;")
+    B11("&lt;strong&gt;11_debug-print&lt;/strong&gt;&lt;br&gt;&lt;code&gt;print()&lt;/code&gt; and &lt;code&gt;@render.code&lt;/code&gt;")
+    B121("&lt;strong&gt;12.1_debug-mods&lt;/strong&gt;&lt;br&gt;split the input module")
+    B122("&lt;strong&gt;12.2_mod-comms&lt;/strong&gt;&lt;br&gt;a &lt;code&gt;KeyError&lt;/code&gt; to debug")
+    B13("&lt;strong&gt;13_logging&lt;/strong&gt;&lt;br&gt;&lt;code&gt;logs.py&lt;/code&gt; and &lt;code&gt;logging&lt;/code&gt;")
+
+    B9 --&gt; B10 --&gt; B11 --&gt; B121 --&gt; B122 --&gt; B13
+
+    style B9 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B10 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B11 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B121 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B122 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B13 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The pyap branches in the Debugging part</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>None of the branches add dependencies, so <code>pyproject.toml</code> and <code>uv.lock</code> stay the same from <code>09_www</code> through <code>13_logging</code>. We still need a <code>uv sync</code> after each checkout, as the <a href="./development.html">Development Workflow</a> chapter described.</p>
+</section>
+<section id="whats-ahead" class="level2">
+<h2 class="anchored" data-anchor-id="whats-ahead">What’s ahead</h2>
+<p><a href="./debugger.html">The Python Debugger</a> chapter covers the Python debugger, <code>pdb</code>, and the built in <code>breakpoint()</code> function that opens it. We’ll pause inside a module server and inspect the values a reactive can see. We’ll also learn why reading an input outside a reactive context raises an error. The <code>10_debugger</code> branch adds a <code>.vscode/launch.json</code> file that runs <code>shiny run pyap.app:app</code> under <code>debugpy</code>, so we can set breakpoints in the VS Code or Positron gutter without editing any code.</p>
+<p><a href="./debug_print.html">Print Debugging</a> adapts the oldest debugging tool there is for reactive code. On the <code>11_debug-print</code> branch, a <code>@reactive.effect</code> prints the selected variables to the terminal each time they change. A <code>@render.code</code> output shows the module’s values in the app itself, and an app level output lists every input id in the session with <code>dir(input)</code>.</p>
+<p><a href="./debug_apps.html">Debugging Shiny Apps</a> moves from single values to the way modules fit together. The <code>12.1_debug-mods</code> branch splits the input module into a variables module (<code>x</code>, <code>y</code>, <code>z</code>) and an aesthetics module (<code>alpha</code>, <code>size</code>, and the plot title). Both modules use the bare id <code>x</code>, and their namespaces turn them into <code>vars-x</code> and <code>aes-x</code>.</p>
+<p>The <code>12.2_mod-comms</code> branch then breaks the link between modules on purpose. The display module reads the wrong key from the aesthetics reactive, and the plot fails with <code>KeyError: 'x'</code>. We’ll use the tools from the first two chapters to find it.</p>
+<p><a href="./logging.html">Logging</a> replaces the on screen debug output with the standard library <code>logging</code> module on the <code>13_logging</code> branch. Each module gets its own logger, and a new <code>logs.py</code> file sets up console and file handlers. The <code>PYAP_LOG_LEVEL</code> and <code>PYAP_LOG_FILE</code> environment variables control the level and the log file. The <code>KeyError</code> is still there, so we’ll see how a log file records an error a user only sees as a broken plot.</p>
+</section>
+<section id="choosing-a-tool" class="level2">
+<h2 class="anchored" data-anchor-id="choosing-a-tool">Choosing a tool</h2>
+<p>No single tool fits every bug. The chapters cover them in the order I reach for them. The right choice depends on where the app is running and whether we can reproduce the problem:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Bug(["A bug in &lt;code&gt;pyap&lt;/code&gt;"])
+    Local{"Running on&lt;br&gt;our machine?"}
+    Repro{"Can we&lt;br&gt;reproduce it?"}
+    Watch{"Need the values&lt;br&gt;over many updates?"}
+    UseLog("&lt;strong&gt;logging&lt;/strong&gt;&lt;br&gt;read the log file")
+    UseDbg("&lt;strong&gt;debugger&lt;/strong&gt;&lt;br&gt;pause and inspect")
+    UsePrint("&lt;strong&gt;print debugging&lt;/strong&gt;&lt;br&gt;watch values change")
+
+    Bug --&gt; Local
+    Local --&gt;|"No, deployed"| UseLog
+    Local --&gt;|"Yes"| Repro
+    Repro --&gt;|"No"| UseLog
+    Repro --&gt;|"Yes"| Watch
+    Watch --&gt;|"No, one moment"| UseDbg
+    Watch --&gt;|"Yes"| UsePrint
+
+    style Bug fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Local fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Repro fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Watch fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style UseLog fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style UseDbg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style UsePrint fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Choosing between the debugger, print debugging, and logging</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>By the end of this part, <code>pyap</code> will carry a debugger configuration and a logger in every module. It will also write a log file we can read after a session ends. The <a href="./tests.html">Testing</a> part builds on this, turning the checks we run by hand here into <code>pytest</code> tests.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1577,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -52,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,38 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#debugging-modules" id="toc-debugging-modules" class="nav-link active" data-scroll-target="#debugging-modules"><span class="header-section-number">12.1</span> Debugging modules</a>
+  <ul>
+  <li><a href="#splitting-the-input-module" id="toc-splitting-the-input-module" class="nav-link" data-scroll-target="#splitting-the-input-module"><span class="header-section-number">12.1.1</span> Splitting the input module</a>
+  <ul class="collapse">
+  <li><a href="#the-variable-and-display-modules" id="toc-the-variable-and-display-modules" class="nav-link" data-scroll-target="#the-variable-and-display-modules"><span class="header-section-number">12.1.1.1</span> The variable and display modules</a></li>
+  </ul></li>
+  <li><a href="#module-ids-and-namespacing" id="toc-module-ids-and-namespacing" class="nav-link" data-scroll-target="#module-ids-and-namespacing"><span class="header-section-number">12.1.2</span> Module ids and namespacing</a>
+  <ul class="collapse">
+  <li><a href="#reading-ids-from-the-server-side" id="toc-reading-ids-from-the-server-side" class="nav-link" data-scroll-target="#reading-ids-from-the-server-side"><span class="header-section-number">12.1.2.1</span> Reading ids from the server side</a></li>
+  </ul></li>
+  <li><a href="#passing-reactives-through-app_server" id="toc-passing-reactives-through-app_server" class="nav-link" data-scroll-target="#passing-reactives-through-app_server"><span class="header-section-number">12.1.3</span> Passing reactives through <code>app_server()</code></a></li>
+  <li><a href="#checking-each-module-with-test_server" id="toc-checking-each-module-with-test_server" class="nav-link" data-scroll-target="#checking-each-module-with-test_server"><span class="header-section-number">12.1.4</span> Checking each module with <code>test_server()</code></a>
+  <ul class="collapse">
+  <li><a href="#what-the-checks-tell-us" id="toc-what-the-checks-tell-us" class="nav-link" data-scroll-target="#what-the-checks-tell-us"><span class="header-section-number">12.1.4.1</span> What the checks tell us</a></li>
+  </ul></li>
+  </ul></li>
+  <li><a href="#module-communication" id="toc-module-communication" class="nav-link" data-scroll-target="#module-communication"><span class="header-section-number">12.2</span> Module communication</a>
+  <ul>
+  <li><a href="#the-error" id="toc-the-error" class="nav-link" data-scroll-target="#the-error"><span class="header-section-number">12.2.1</span> The error</a></li>
+  <li><a href="#checking-what-each-module-returns" id="toc-checking-what-each-module-returns" class="nav-link" data-scroll-target="#checking-what-each-module-returns"><span class="header-section-number">12.2.2</span> Checking what each module returns</a></li>
+  <li><a href="#stepping-into-the-display-module" id="toc-stepping-into-the-display-module" class="nav-link" data-scroll-target="#stepping-into-the-display-module"><span class="header-section-number">12.2.3</span> Stepping into the display module</a></li>
+  <li><a href="#the-fix" id="toc-the-fix" class="nav-link" data-scroll-target="#the-fix"><span class="header-section-number">12.2.4</span> The fix</a></li>
+  <li><a href="#a-workflow-for-module-bugs" id="toc-a-workflow-for-module-bugs" class="nav-link" data-scroll-target="#a-workflow-for-module-bugs"><span class="header-section-number">12.2.5</span> A workflow for module bugs</a></li>
+  </ul></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">12.3</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug_apps.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +729,919 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers strategies specific to debugging Shiny for Python apps: understanding reactive dependencies, tracing input/output flows, and isolating errors to UI vs.&nbsp;server logic.</p>
+<p>In the <a href="./debug_print.html">Print Debugging</a> chapter, we printed the selected variables to the terminal and rendered the app’s inputs in the UI with <code>@render.code</code>. Those tools showed us what one module held. In this chapter, <code>pyap</code> grows a second input module. The bugs we care about now live between modules: in the ids Shiny gives each input, and in the values one module hands to another.</p>
+<div id="co_box_comparison_to_r_debug_apps" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R debugging apps</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/debug_apps.html">Debugging apps</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll recognize the two branches in this chapter. <code>sap</code> splits its input module into a variable module and an aesthetics module, shows each module’s inputs with <code>verbatimTextOutput()</code>, and then finds a bad name in the values passed to the display module with <code>browser()</code>.</p>
+<p>The Python version follows the same steps with different tools:</p>
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>R</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NS(id)</code> and <code>ns("x")</code></td>
+<td><code>@module.ui</code> and <code>@module.server</code> add the prefix for us</td>
+</tr>
+<tr class="even">
+<td><code>reactiveValuesToList(input)</code></td>
+<td><code>dir(input)</code> and <code>input[key]()</code> at the app level</td>
+</tr>
+<tr class="odd">
+<td><code>browser()</code></td>
+<td><code>breakpoint()</code> and the <code>pdb</code> commands</td>
+</tr>
+<tr class="even">
+<td><code>testServer()</code></td>
+<td><code>test_server()</code> from <code>shiny.testserver</code></td>
+</tr>
+<tr class="odd">
+<td><code>'text' must be a character vector</code></td>
+<td><code>KeyError: 'x'</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The diagram below shows where this chapter sits in the <code>pyap</code> branches:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B11("&lt;strong&gt;11_debug-print&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;print()&lt;/code&gt; and &lt;code&gt;app_vals&lt;/code&gt;")
+    B121("&lt;strong&gt;12.1_debug-mods&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;mod_aes_input.py&lt;/code&gt;")
+    B122("&lt;strong&gt;12.2_mod-comms&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;KeyError: 'x'&lt;/code&gt;")
+    B13("&lt;strong&gt;13_logging&lt;/strong&gt;&lt;br/&gt;next chapter")
+
+    B11 --&gt; B121 --&gt; B122 --&gt; B13
+
+    style B11 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B121 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B122 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style B13 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The branches around this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="debugging-modules" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="debugging-modules"><span class="header-section-number">12.1</span> Debugging modules</h2>
+<p>Modules keep an app’s code in small pieces, but they also hide inputs behind ids we never type. Check out the <code>12.1_debug-mods</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 12.1_debug-mods</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="splitting-the-input-module" class="level3" data-number="12.1.1">
+<h3 data-number="12.1.1" class="anchored" data-anchor-id="splitting-the-input-module"><span class="header-section-number">12.1.1</span> Splitting the input module</h3>
+<p>On <code>11_debug-print</code>, <code>mod_var_input.py</code> held every control in the sidebar. That meant the x, y, and color dropdowns, the alpha and size sliders, the title text box, and the update button. The module returned one dict with six keys. On <code>12.1_debug-mods</code>, the aesthetics move into a new module, <code>mod_aes_input.py</code>, and each input module returns its own dict.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Before["&lt;strong&gt;11_debug-print&lt;/strong&gt;"]
+        V1("&lt;code&gt;var_input&lt;/code&gt;&lt;br/&gt;x, y, z, alpha,&lt;br/&gt;size, title")
+        D1("&lt;code&gt;scatter_display&lt;/code&gt;")
+        V1 --&gt;|"&lt;code&gt;var_inputs&lt;/code&gt;"| D1
+    end
+    subgraph After["&lt;strong&gt;12.1_debug-mods&lt;/strong&gt;"]
+        V2("&lt;code&gt;var_input&lt;/code&gt;&lt;br/&gt;x, y, z")
+        A2("&lt;code&gt;aes_input&lt;/code&gt;&lt;br/&gt;alpha, size, title")
+        D2("&lt;code&gt;scatter_display&lt;/code&gt;")
+        V2 --&gt;|"&lt;code&gt;var_inputs&lt;/code&gt;"| D2
+        A2 --&gt;|"&lt;code&gt;aes_inputs&lt;/code&gt;"| D2
+    end
+    Before ~~~ After
+
+    style Before fill:#FFFFFF,color:#000000,stroke:#999
+    style After fill:#FFFFFF,color:#000000,stroke:#999
+    style V1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style D1 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style V2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style A2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style D2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The input module before and after the split</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The new module has the sliders, the title text box, and the button. The title text box has the bare id <code>x</code>, the same bare id as the x axis dropdown in the variable module. I kept that on purpose (the R app does the same), because it’s the kind of name clash modules are supposed to make safe. The module also renders its own inputs in a <code>vals</code> output, which replaces the <code>print()</code> effect from the last chapter:</p>
+<div id="2dcc2131" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>show/hide src/pyap/mod_aes_input.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Input module: the aesthetics (alpha, size, and title) for the scatter plot."""</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pprint <span class="im">import</span> pformat</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> module, reactive, render, ui</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="at">@module.ui</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> aes_input_ui():</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Sidebar inputs for the plot aesthetics.</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="co">    -------</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">    shiny.ui.TagList</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">        Sliders for alpha and size, a text box for the plot title, the</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">        button that updates the title, and the `vals` code output that</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">        shows this module's inputs (debugging).</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ui.TagList(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        ui.input_slider(<span class="st">"alpha"</span>, <span class="st">"Alpha:"</span>, <span class="bu">min</span><span class="op">=</span><span class="fl">0.0</span>, <span class="bu">max</span><span class="op">=</span><span class="fl">1.0</span>, value<span class="op">=</span><span class="fl">0.4</span>, step<span class="op">=</span><span class="fl">0.05</span>),</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        ui.input_slider(<span class="st">"size"</span>, <span class="st">"Size:"</span>, <span class="bu">min</span><span class="op">=</span><span class="dv">1</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">5</span>, value<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        ui.input_text(</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>            <span class="st">"x"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Plot title"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>            placeholder<span class="op">=</span><span class="st">"Enter text to be used as plot title"</span>,</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        ),</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        ui.input_action_button(<span class="st">"update_plot_title"</span>, <span class="st">"Update plot title"</span>),</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        ui.strong(ui.code(<span class="st">"aes_input"</span>), <span class="st">" module reactive "</span>, ui.code(<span class="st">"inputs"</span>)),</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        ui.output_code(<span class="st">"vals"</span>),</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> aes_input_server(<span class="bu">input</span>, output, session):</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Collect the aesthetic inputs into one reactive value.</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a><span class="co">    input : shiny.Inputs</span></span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a><span class="co">        Inputs from `aes_input_ui()` (`alpha`, `size`, `x`, and</span></span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a><span class="co">        `update_plot_title`). The title text box has the id `x`; inside</span></span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a><span class="co">        this module that is `aes-x`, not the `vars-x` of the variable</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="co">        module.</span></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a><span class="co">    output : shiny.Outputs</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a><span class="co">        Outputs rendered by the module (`vals`, the module's inputs).</span></span>
+<span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a><span class="co">    session : shiny.Session</span></span>
+<span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a><span class="co">        The current user session.</span></span>
+<span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-49"><a href="#cb2-49" aria-hidden="true" tabindex="-1"></a><span class="co">    Returns</span></span>
+<span id="cb2-50"><a href="#cb2-50" aria-hidden="true" tabindex="-1"></a><span class="co">    -------</span></span>
+<span id="cb2-51"><a href="#cb2-51" aria-hidden="true" tabindex="-1"></a><span class="co">    shiny.reactive.Calc</span></span>
+<span id="cb2-52"><a href="#cb2-52" aria-hidden="true" tabindex="-1"></a><span class="co">        A reactive calculation that returns a dict with the keys `alpha`,</span></span>
+<span id="cb2-53"><a href="#cb2-53" aria-hidden="true" tabindex="-1"></a><span class="co">        `size`, and `title`. The title only changes when the</span></span>
+<span id="cb2-54"><a href="#cb2-54" aria-hidden="true" tabindex="-1"></a><span class="co">        `update_plot_title` button is clicked.</span></span>
+<span id="cb2-55"><a href="#cb2-55" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb2-56"><a href="#cb2-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-57"><a href="#cb2-57" aria-hidden="true" tabindex="-1"></a>    <span class="co"># debugging: show this module's inputs (bare ids) in the UI</span></span>
+<span id="cb2-58"><a href="#cb2-58" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.code</span></span>
+<span id="cb2-59"><a href="#cb2-59" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> vals():</span>
+<span id="cb2-60"><a href="#cb2-60" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pformat(</span>
+<span id="cb2-61"><a href="#cb2-61" aria-hidden="true" tabindex="-1"></a>            {</span>
+<span id="cb2-62"><a href="#cb2-62" aria-hidden="true" tabindex="-1"></a>                <span class="st">"alpha"</span>: <span class="bu">input</span>.alpha(),</span>
+<span id="cb2-63"><a href="#cb2-63" aria-hidden="true" tabindex="-1"></a>                <span class="st">"size"</span>: <span class="bu">input</span>.size(),</span>
+<span id="cb2-64"><a href="#cb2-64" aria-hidden="true" tabindex="-1"></a>                <span class="st">"x"</span>: <span class="bu">input</span>.x(),</span>
+<span id="cb2-65"><a href="#cb2-65" aria-hidden="true" tabindex="-1"></a>                <span class="st">"update_plot_title"</span>: <span class="bu">input</span>.update_plot_title(),</span>
+<span id="cb2-66"><a href="#cb2-66" aria-hidden="true" tabindex="-1"></a>            },</span>
+<span id="cb2-67"><a href="#cb2-67" aria-hidden="true" tabindex="-1"></a>            sort_dicts<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb2-68"><a href="#cb2-68" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb2-69"><a href="#cb2-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-70"><a href="#cb2-70" aria-hidden="true" tabindex="-1"></a>    <span class="co"># only updates title when button is clicked, runs on init with empty string</span></span>
+<span id="cb2-71"><a href="#cb2-71" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb2-72"><a href="#cb2-72" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.event</span>(<span class="bu">input</span>.update_plot_title, ignore_none<span class="op">=</span><span class="va">False</span>, ignore_init<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-73"><a href="#cb2-73" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> plot_title():</span>
+<span id="cb2-74"><a href="#cb2-74" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">input</span>.x().title()</span>
+<span id="cb2-75"><a href="#cb2-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-76"><a href="#cb2-76" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb2-77"><a href="#cb2-77" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> selected():</span>
+<span id="cb2-78"><a href="#cb2-78" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {</span>
+<span id="cb2-79"><a href="#cb2-79" aria-hidden="true" tabindex="-1"></a>            <span class="st">"alpha"</span>: <span class="bu">input</span>.alpha(),</span>
+<span id="cb2-80"><a href="#cb2-80" aria-hidden="true" tabindex="-1"></a>            <span class="st">"size"</span>: <span class="bu">input</span>.size(),</span>
+<span id="cb2-81"><a href="#cb2-81" aria-hidden="true" tabindex="-1"></a>            <span class="st">"title"</span>: plot_title(),</span>
+<span id="cb2-82"><a href="#cb2-82" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb2-83"><a href="#cb2-83" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-84"><a href="#cb2-84" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> selected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Pay attention to the last function. <code>selected()</code> reads the title from <code>input.x()</code>, but it returns the title under the key <code>"title"</code>. The input id and the dict key are different names, and that difference matters later in this chapter.</p>
+<section id="the-variable-and-display-modules" class="level4" data-number="12.1.1.1">
+<h4 data-number="12.1.1.1" class="anchored" data-anchor-id="the-variable-and-display-modules"><span class="header-section-number">12.1.1.1</span> The variable and display modules</h4>
+<p><code>mod_var_input.py</code> shrinks to the three dropdowns. Its <code>selected()</code> now returns only the variables:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_var_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="src/pyap/mod_var_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># debugging: show this module's inputs (bare ids) in the UI</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.code</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> vals():</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pformat(</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"x"</span>: <span class="bu">input</span>.x(), <span class="st">"y"</span>: <span class="bu">input</span>.y(), <span class="st">"z"</span>: <span class="bu">input</span>.z()}, sort_dicts<span class="op">=</span><span class="va">False</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> selected():</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">"x"</span>: <span class="bu">input</span>.x(), <span class="st">"y"</span>: <span class="bu">input</span>.y(), <span class="st">"z"</span>: <span class="bu">input</span>.z()}</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> selected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The display module gets a second argument, <code>aes_inputs</code>, and reads each value from the dict it belongs to:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="src/pyap/mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> scatter_display_server(<span class="bu">input</span>, output, session, df, var_inputs, aes_inputs):</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.plot</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> scatterplot():</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        var_vals <span class="op">=</span> var_inputs()</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        aes_vals <span class="op">=</span> aes_inputs()</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> scatter_plot(</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            df<span class="op">=</span>df,</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>            x_var<span class="op">=</span>var_vals[<span class="st">"x"</span>],</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>            y_var<span class="op">=</span>var_vals[<span class="st">"y"</span>],</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>            col_var<span class="op">=</span>var_vals[<span class="st">"z"</span>],</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>            alpha_var<span class="op">=</span>aes_vals[<span class="st">"alpha"</span>],</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>            size_var<span class="op">=</span>aes_vals[<span class="st">"size"</span>],</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>            title<span class="op">=</span>aes_vals[<span class="st">"title"</span>],</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>I’ve removed the docstring above to save space; the full file on the branch documents both arguments and the keys each one holds.</p>
+</section>
+</section>
+<section id="module-ids-and-namespacing" class="level3" data-number="12.1.2">
+<h3 data-number="12.1.2" class="anchored" data-anchor-id="module-ids-and-namespacing"><span class="header-section-number">12.1.2</span> Module ids and namespacing</h3>
+<p>Every module UI and server function takes an id as its first argument. <code>app_ui()</code> calls <code>var_input_ui("vars")</code> and <code>aes_input_ui("aes")</code>, and <code>@module.ui</code> adds that id (and a dash) to the front of each input id inside the module. The bare id <code>x</code> ends up as two different ids in the page:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Vars["&lt;strong&gt;Variables&lt;/strong&gt;"]
+        VU(["&lt;code&gt;var_input_ui('vars')&lt;/code&gt;"])
+        VB("bare id &lt;code&gt;x&lt;/code&gt;")
+        VD[/"&lt;code&gt;vars-x&lt;/code&gt;"/]
+        VU --&gt; VB --&gt; VD
+    end
+    subgraph Aes["&lt;strong&gt;Aesthetics&lt;/strong&gt;"]
+        AU(["&lt;code&gt;aes_input_ui('aes')&lt;/code&gt;"])
+        AB("bare id &lt;code&gt;x&lt;/code&gt;")
+        AD[/"&lt;code&gt;aes-x&lt;/code&gt;"/]
+        AU --&gt; AB --&gt; AD
+    end
+    VD --&gt; Session[("&lt;code&gt;input&lt;/code&gt;&lt;br/&gt;in &lt;code&gt;app_server()&lt;/code&gt;")]
+    AD --&gt; Session
+
+    style Vars fill:#FFFFFF,color:#000000,stroke:#999
+    style Aes fill:#FFFFFF,color:#000000,stroke:#999
+    style VD fill:#4CBB9D,color:#FFFFFF
+    style AD fill:#4CBB9D,color:#FFFFFF
+    style Session fill:#FFFFFF,color:#000000,stroke:#333
+</pre>
+</div>
+<p></p><figcaption> From module id and bare id to the id in the page</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>We don’t have to take the diagram on faith. A module UI function returns HTML tags, so we can render them to a string and pull out every <code>id</code>. The short script below does that for each module and for the whole UI. Save it outside <code>src/</code> (so it never ships in the wheel) and don’t commit it:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>ids_12.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="ids_12.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Rendered input and output ids for each module UI (scratch)."""</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> re</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_ui</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_aes_input <span class="im">import</span> aes_input_ui</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_scatter_display <span class="im">import</span> scatter_display_ui</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> app_ui</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ids(tag):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    html <span class="op">=</span> <span class="bu">str</span>(tag)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> re.findall(<span class="vs">r'</span><span class="dv">\b</span><span class="vs">id="</span><span class="kw">(</span><span class="pp">[^"]</span><span class="op">+</span><span class="kw">)</span><span class="vs">"'</span>, html)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"var_input_ui('vars'):    "</span>, ids(var_input_ui(<span class="st">"vars"</span>)))</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"aes_input_ui('aes'):     "</span>, ids(aes_input_ui(<span class="st">"aes"</span>)))</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"scatter_display_ui('plot'):"</span>, ids(scatter_display_ui(<span class="st">"plot"</span>)))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"app_ui() ids:"</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> ids(app_ui()):</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"  "</span>, i)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>uv run</code> imports the editable <code>pyap</code> from <code>.venv/</code>, so the script sees the code on the current branch:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python ids_12.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>var_input_ui('vars'):     ['vars-y-label', 'vars-y', 'vars-x-label', 'vars-x', 'vars-z-label', 'vars-z', 'vars-vals']</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>aes_input_ui('aes'):      ['aes-alpha-label', 'aes-alpha', 'aes-size-label', 'aes-size', 'aes-x-label', 'aes-x', 'aes-update_plot_title', 'aes-vals']</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>scatter_display_ui('plot'): ['plot-scatterplot']</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>app_ui() ids:</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>   app_vals</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>   plot-scatterplot</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>   bslib_sidebar_fa9076</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>   vars-y-label</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>   vars-y</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>   vars-x-label</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>   vars-x</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>   vars-z-label</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>   vars-z</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>   vars-vals</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>   aes-alpha-label</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>   aes-alpha</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>   aes-size-label</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>   aes-size</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>   aes-x-label</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>   aes-x</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>   aes-update_plot_title</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>   aes-vals</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Both modules have an <code>x</code> and a <code>vals</code>, and neither pair collides: the page holds <code>vars-x</code>, <code>aes-x</code>, <code>vars-vals</code>, and <code>aes-vals</code>. The root level <code>app_vals</code> output from the last chapter has no prefix because <code>app_ui()</code> isn’t a module.</p>
+<section id="reading-ids-from-the-server-side" class="level4" data-number="12.1.2.1">
+<h4 data-number="12.1.2.1" class="anchored" data-anchor-id="reading-ids-from-the-server-side"><span class="header-section-number">12.1.2.1</span> Reading ids from the server side</h4>
+<p>Inside a module server, we never write the prefix. <code>aes_input_server()</code> reads <code>input.x()</code>, and <code>@module.server</code> looks up <code>aes-x</code> for us. That’s why each <code>vals</code> output lists bare ids, while <code>app_vals</code> in <code>app_server()</code> lists the full ones. I launched the app with <code>uv run shiny run pyap.app:app</code> and sent a new title and a new y variable. The three outputs changed like this (the <code>.clientdata_*</code> entries are removed from <code>app_vals</code>):</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>&lt;- output vars-vals:</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>{'x': 'critics_score', 'y': 'audience_score', 'z': 'mpaa_rating'}</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>&lt;- output aes-vals:</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>{'alpha': 0.4, 'size': 2, 'x': '', 'update_plot_title': 0}</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>-&gt; update {"aes-x": "movie scores", "aes-update_plot_title": 1}</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>&lt;- output app_vals:</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a> 'aes-alpha': 0.4,</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a> 'aes-size': 2,</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a> 'aes-update_plot_title': 1,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a> 'aes-x': 'movie scores',</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a> 'vars-x': 'critics_score',</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a> 'vars-y': 'audience_score',</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a> 'vars-z': 'mpaa_rating'}</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>&lt;- output aes-vals:</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>{'alpha': 0.4, 'size': 2, 'x': 'movie scores', 'update_plot_title': 1}</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>-&gt; update {"vars-y": "imdb_rating"}</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>&lt;- output vars-vals:</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>{'x': 'critics_score', 'y': 'imdb_rating', 'z': 'mpaa_rating'}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The lines that start with <code>-&gt;</code> are the updates sent to the server, and the lines that start with <code>&lt;-</code> are the outputs that came back. Changing <code>aes-x</code> updated <code>aes-vals</code> and left <code>vars-vals</code> alone, so the two <code>x</code> inputs are independent.</p>
+<div id="co_box_dir_input" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-caution no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><span style="font-weight: bold; font-size: 1.05em;">dir(input) inside a module</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Python has no <code>reactiveValuesToList()</code>. At the app level, <code>dir(input)</code> returns every input id the session holds, with the prefixes:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pformat({key: <span class="bu">input</span>[key]() <span class="cf">for</span> key <span class="kw">in</span> <span class="bu">dir</span>(<span class="bu">input</span>)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>dir(input)</code> isn’t documented API, and inside a module it still returns the whole session’s ids, not the module’s. That’s why each module’s <code>vals</code> output lists its own bare ids by hand.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="passing-reactives-through-app_server" class="level3" data-number="12.1.3">
+<h3 data-number="12.1.3" class="anchored" data-anchor-id="passing-reactives-through-app_server"><span class="header-section-number">12.1.3</span> Passing reactives through <code>app_server()</code></h3>
+<p><code>app_server()</code> is where the modules meet. Each module server is called with the same id its UI function got in <code>app_ui()</code>, and each input module returns a <code>reactive.calc</code>. <code>app_server()</code> passes the calcs themselves (not their values) to the display module:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>    selected_vars <span class="op">=</span> var_input_server(<span class="st">"vars"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    selected_aes <span class="op">=</span> aes_input_server(<span class="st">"aes"</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    scatter_display_server(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="st">"plot"</span>,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        df<span class="op">=</span>load_movies(),</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        var_inputs<span class="op">=</span>selected_vars,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        aes_inputs<span class="op">=</span>selected_aes,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Passing the calc matters. The display module calls <code>var_inputs()</code> and <code>aes_inputs()</code> inside <code>scatterplot()</code>, so the plot depends on both calcs and redraws when either one changes. The diagram below follows the values from the browser to the plot:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Browser(["Browser"])
+    subgraph Server["&lt;strong&gt;app_server()&lt;/strong&gt;"]
+        VS[["&lt;code&gt;var_input_server('vars')&lt;/code&gt;"]]
+        AS[["&lt;code&gt;aes_input_server('aes')&lt;/code&gt;"]]
+        SV("&lt;code&gt;selected_vars&lt;/code&gt;")
+        SA("&lt;code&gt;selected_aes&lt;/code&gt;")
+        DS[["&lt;code&gt;scatter_display_server('plot')&lt;/code&gt;"]]
+        VS --&gt;|"i. returns calc"| SV
+        AS --&gt;|"i. returns calc"| SA
+        SV --&gt;|"ii. &lt;code&gt;var_inputs=&lt;/code&gt;"| DS
+        SA --&gt;|"ii. &lt;code&gt;aes_inputs=&lt;/code&gt;"| DS
+    end
+    Browser --&gt;|"&lt;code&gt;vars-x&lt;/code&gt;, &lt;code&gt;vars-y&lt;/code&gt;, &lt;code&gt;vars-z&lt;/code&gt;"| VS
+    Browser --&gt;|"&lt;code&gt;aes-alpha&lt;/code&gt;, &lt;code&gt;aes-size&lt;/code&gt;, &lt;code&gt;aes-x&lt;/code&gt;"| AS
+    DS --&gt;|"iii. &lt;code&gt;plot-scatterplot&lt;/code&gt;"| Browser
+
+    style Server fill:#FFFFFF,color:#000000,stroke:#999
+    style SV fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style SA fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Reactive values flowing between modules through app_server()</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The call tree in the <code>create_app()</code> docstring (refreshed with <code>callgrove</code>) shows the same nesting from the code side:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>█─create_app</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>├─█─app_ui</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>│ ├─load_movies</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>│ ├─var_input_ui</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>│ ├─aes_input_ui</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>│ └─scatter_display_ui</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>└─█─app_server</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  ├─█─var_input_server</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  │ ├─var_input_server.vals</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  │ └─var_input_server.selected</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  ├─█─aes_input_server</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  │ ├─aes_input_server.vals</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>  │ ├─aes_input_server.plot_title</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  │ └─aes_input_server.selected</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  ├─█─scatter_display_server</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  │ └─█─scatter_display_server.scatterplot</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>  │   └─scatter_plot</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  ├─load_movies</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  └─app_server.app_vals</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="checking-each-module-with-test_server" class="level3" data-number="12.1.4">
+<h3 data-number="12.1.4" class="anchored" data-anchor-id="checking-each-module-with-test_server"><span class="header-section-number">12.1.4</span> Checking each module with <code>test_server()</code></h3>
+<p>The <code>vals</code> outputs show what a module holds, but we have to launch the app and click around to see them. <code>test_server()</code> from <code>shiny.testserver</code> runs a server function in memory, with no browser, so we can set inputs and read back outputs and returned values from a script.</p>
+<div id="co_box_test_server_version" class="cell" data-execution_count="4">
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><span style="font-weight: bold; font-size: 1.05em;">test_server() needs shiny 1.8.0</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>shiny.testserver</code> arrived in shiny 1.8.0. <code>pyap</code> declares <code>shiny&gt;=1.2.0</code> in <code>pyproject.toml</code>, but <code>uv.lock</code> pins 1.8.0, so <code>uv run</code> has it. If your environment resolves an older version, raise the lower bound:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> add <span class="st">"shiny&gt;=1.8.0"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>pyap</code> has no <code>tests/</code> folder yet, so the scripts in this chapter are scratch scripts. We’ll turn checks like these into <code>pytest</code> tests in the <a href="./test_modules.html">Testing Modules</a> chapter.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>A module server can’t run on its own; it needs a server function to call it. The script below wraps each module in a small server function. <code>export_test_values()</code> from <code>shiny.testmode</code> hands the calc a module returns to the test, and <code>ts.get_export()</code> reads it back. The display module gets plain functions in place of the two input modules, so we can test it with values we choose:</p>
+<div id="e16970a1" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>show/hide ts_12_1.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""test_server() checks of each module server on 12.1_debug-mods (scratch, not committed)."""</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib<span class="op">;</span> matplotlib.use(<span class="st">"Agg"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> Inputs, Outputs, Session, render, reactive</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testmode <span class="im">import</span> export_test_values</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testserver <span class="im">import</span> test_server</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> create_app</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.datasets <span class="im">import</span> load_movies</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_aes_input <span class="im">import</span> aes_input_server</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_scatter_display <span class="im">import</span> scatter_display_server</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_server</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. var_input_server on its own: export the returned calc, read with get_export()</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> var_wrapper(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    export_test_values(vars_returned<span class="op">=</span>var_input_server(<span class="st">"vars"</span>))</span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(var_wrapper) <span class="im">as</span> ts:</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"var: before inputs -&gt;"</span>, ts.get_export(<span class="st">"vars_returned"</span>).status)</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    scope <span class="op">=</span> ts.make_scope(<span class="st">"vars"</span>)</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(x<span class="op">=</span><span class="st">"runtime"</span>, y<span class="op">=</span><span class="st">"imdb_rating"</span>, z<span class="op">=</span><span class="st">"genre"</span>)</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"var: returned dict -&gt;"</span>, ts.get_export(<span class="st">"vars_returned"</span>).value)</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"var: module output 'vals' -&gt;"</span>, <span class="bu">repr</span>(ts.get_output(<span class="st">"vars-vals"</span>).value))</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"var: ids the session holds -&gt;"</span>, <span class="bu">sorted</span>(k <span class="cf">for</span> k <span class="kw">in</span> ts.to_values()[<span class="st">"inputs"</span>] <span class="cf">if</span> <span class="kw">not</span> k.startswith(<span class="st">"."</span>)))</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. aes_input_server on its own</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> aes_wrapper(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a>    export_test_values(aes_returned<span class="op">=</span>aes_input_server(<span class="st">"aes"</span>))</span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(aes_wrapper) <span class="im">as</span> ts:</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>    scope <span class="op">=</span> ts.make_scope(<span class="st">"aes"</span>)</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a>    scope.set_inputs(alpha<span class="op">=</span><span class="fl">0.7</span>, size<span class="op">=</span><span class="dv">4</span>, x<span class="op">=</span><span class="st">"my plot"</span>, update_plot_title<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes: returned dict -&gt;"</span>, ts.get_export(<span class="st">"aes_returned"</span>).value)</span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes: module output 'vals' -&gt;"</span>, <span class="bu">repr</span>(ts.get_output(<span class="st">"aes-vals"</span>).value))</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"aes: ids the session holds -&gt;"</span>, <span class="bu">sorted</span>(k <span class="cf">for</span> k <span class="kw">in</span> ts.to_values()[<span class="st">"inputs"</span>] <span class="cf">if</span> <span class="kw">not</span> k.startswith(<span class="st">"."</span>)))</span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. display module with plain functions standing in for the two input modules</span></span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> display_wrapper(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a>    scatter_display_server(</span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>        <span class="st">"plot"</span>,</span>
+<span id="cb13-41"><a href="#cb13-41" aria-hidden="true" tabindex="-1"></a>        df<span class="op">=</span>load_movies(),</span>
+<span id="cb13-42"><a href="#cb13-42" aria-hidden="true" tabindex="-1"></a>        var_inputs<span class="op">=</span><span class="kw">lambda</span>: {<span class="st">"x"</span>: <span class="st">"critics_score"</span>, <span class="st">"y"</span>: <span class="st">"audience_score"</span>, <span class="st">"z"</span>: <span class="st">"mpaa_rating"</span>},</span>
+<span id="cb13-43"><a href="#cb13-43" aria-hidden="true" tabindex="-1"></a>        aes_inputs<span class="op">=</span><span class="kw">lambda</span>: {<span class="st">"alpha"</span>: <span class="fl">0.5</span>, <span class="st">"size"</span>: <span class="dv">3</span>, <span class="st">"title"</span>: <span class="st">"Hi"</span>},</span>
+<span id="cb13-44"><a href="#cb13-44" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb13-45"><a href="#cb13-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-46"><a href="#cb13-46" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(display_wrapper) <span class="im">as</span> ts:</span>
+<span id="cb13-47"><a href="#cb13-47" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> ts.get_output(<span class="st">"plot-scatterplot"</span>)</span>
+<span id="cb13-48"><a href="#cb13-48" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"display: plot status -&gt;"</span>, out.status)</span>
+<span id="cb13-49"><a href="#cb13-49" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-50"><a href="#cb13-50" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. full app: namespaced ids</span></span>
+<span id="cb13-51"><a href="#cb13-51" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(create_app()) <span class="im">as</span> ts:</span>
+<span id="cb13-52"><a href="#cb13-52" aria-hidden="true" tabindex="-1"></a>    ts.set_inputs(<span class="op">**</span>{</span>
+<span id="cb13-53"><a href="#cb13-53" aria-hidden="true" tabindex="-1"></a>        <span class="st">"vars-x"</span>: <span class="st">"critics_score"</span>, <span class="st">"vars-y"</span>: <span class="st">"audience_score"</span>, <span class="st">"vars-z"</span>: <span class="st">"mpaa_rating"</span>,</span>
+<span id="cb13-54"><a href="#cb13-54" aria-hidden="true" tabindex="-1"></a>        <span class="st">"aes-alpha"</span>: <span class="fl">0.5</span>, <span class="st">"aes-size"</span>: <span class="dv">3</span>, <span class="st">"aes-x"</span>: <span class="st">"my title"</span>, <span class="st">"aes-update_plot_title"</span>: <span class="dv">1</span>,</span>
+<span id="cb13-55"><a href="#cb13-55" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb13-56"><a href="#cb13-56" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"app: is_ok -&gt;"</span>, ts.is_ok)</span>
+<span id="cb13-57"><a href="#cb13-57" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"app: plot-scatterplot -&gt;"</span>, ts.get_output(<span class="st">"plot-scatterplot"</span>).status)</span>
+<span id="cb13-58"><a href="#cb13-58" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"app: vars-vals -&gt;"</span>, <span class="bu">repr</span>(ts.get_output(<span class="st">"vars-vals"</span>).value))</span>
+<span id="cb13-59"><a href="#cb13-59" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"app: aes-vals -&gt;"</span>, <span class="bu">repr</span>(ts.get_output(<span class="st">"aes-vals"</span>).value))</span>
+<span id="cb13-60"><a href="#cb13-60" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"app: app_vals -&gt;"</span>)</span>
+<span id="cb13-61"><a href="#cb13-61" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(ts.get_output(<span class="st">"app_vals"</span>).value)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>The script sets inputs in two ways. <code>ts.make_scope("vars")</code> gives us the module’s view, so <code>set_inputs(x=...)</code> takes bare ids. <code>ts.set_inputs()</code> on the whole app takes the full ids, so the keys need the prefix (<code>"vars-x"</code>). We’ll run it with <code>uv run</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python ts_12_1.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>var: before inputs -&gt; error</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>var: returned dict -&gt; {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>var: module output 'vals' -&gt; "{'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}"</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>var: ids the session holds -&gt; ['vars-x', 'vars-y', 'vars-z']</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>aes: returned dict -&gt; {'alpha': 0.7, 'size': 4, 'title': 'My Plot'}</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>aes: module output 'vals' -&gt; "{'alpha': 0.7, 'size': 4, 'x': 'my plot', 'update_plot_title': 1}"</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>aes: ids the session holds -&gt; ['aes-alpha', 'aes-size', 'aes-update_plot_title', 'aes-x']</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>display: plot status -&gt; ok</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>app: is_ok -&gt; True</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>app: plot-scatterplot -&gt; ok</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>app: vars-vals -&gt; "{'x': 'critics_score', 'y': 'audience_score', 'z': 'mpaa_rating'}"</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>app: aes-vals -&gt; "{'alpha': 0.5, 'size': 3, 'x': 'my title', 'update_plot_title': 1}"</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="what-the-checks-tell-us" class="level4" data-number="12.1.4.1">
+<h4 data-number="12.1.4.1" class="anchored" data-anchor-id="what-the-checks-tell-us"><span class="header-section-number">12.1.4.1</span> What the checks tell us</h4>
+<p>I’ve cut the <code>app_vals</code> dict from the end of the output; it lists the same <code>vars-</code> and <code>aes-</code> ids as the live session. Three lines are worth a closer look:</p>
+<ol type="1">
+<li><code>var: before inputs -&gt; error</code> is the calc before any input exists. A calc that has no inputs yet reports <code>error</code>, not an empty dict, so set the inputs before reading an export.</li>
+<li>The aesthetics module reads <code>x="my plot"</code> and returns <code>'title': 'My Plot'</code>. The input id is <code>x</code>; the key it hands on is <code>title</code>.</li>
+<li>The display module draws a plot (<code>ok</code>) from plain dicts, so it works as long as it gets the keys it expects.</li>
+</ol>
+<p>On this branch every module works, alone and together. The next branch breaks the link between two of them.</p>
+</section>
+</section>
+</section>
+<section id="module-communication" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="module-communication"><span class="header-section-number">12.2</span> Module communication</h2>
+<p>The <code>12.2_mod-comms</code> branch changes one line in the display module, and the plot stops rendering. Check out the branch and sync:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 12.2_mod-comms</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="co_box_bug_on_purpose" class="cell" data-execution_count="6">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">This branch is broken on purpose</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>12.2_mod-comms</code> and <code>13_logging</code> keep this bug on purpose, the same way the <code>sap</code> branches keep theirs in the R book. The plot fails with <code>KeyError: 'x'</code> on both branches. We’ll find the bug in this chapter and fix it on our own copy; the <a href="./logging.html">Logging</a> chapter uses the same bug to show what a log file records.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The diff against <code>12.1_debug-mods</code> moves each module’s <code>vals</code> output to the top of its UI, where it’s easy to see while we debug. It also changes the title line in the display module:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -63,5 +63,5 @@ def scatter_display_server(input, output, session, df, var_inputs, aes_inputs):</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>             col_var=var_vals["z"],</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>             alpha_var=aes_vals["alpha"],</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>             size_var=aes_vals["size"],</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="st">-            title=aes_vals["title"],</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="va">+            title=aes_vals["x"],</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>         )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>We’d rarely have a diff that points straight at the bug, so let’s pretend we don’t. All we know is the plot is gone.</p>
+<section id="the-error" class="level3" data-number="12.2.1">
+<h3 data-number="12.2.1" class="anchored" data-anchor-id="the-error"><span class="header-section-number">12.2.1</span> The error</h3>
+<p>Launch the app the usual way:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run pyap.app:app</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The inputs and the <code>vals</code> outputs render, and the plot area shows the message <code>'x'</code> instead of a plot. When I drove a session against the server, <code>vars-vals</code> and <code>aes-vals</code> came back normal, and <code>plot-scatterplot</code> came back as an error:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>&lt;- output vars-vals:</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>{'x': 'critics_score', 'y': 'audience_score', 'z': 'mpaa_rating'}</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>&lt;- output aes-vals:</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>{'alpha': 0.4, 'size': 2, 'x': '', 'update_plot_title': 0}</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>&lt;- errors {'plot-scatterplot': {'message': "'x'", 'call': None, 'type': None}}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>'x'</code> on its own doesn’t tell us much, and the inputs look fine in the UI. The terminal running the server has more. Shiny prints a traceback each time an output raises an exception:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  File ".../shiny/session/_session.py", line 2736, in output_obs</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    value = await renderer.render()</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>            ^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  File ".../shiny/render/_render.py", line 314, in render</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    x = await self.fn()</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        ^^^^^^^^^^^^^^^</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  File ".../shiny/render/renderer/_renderer.py", line 405, in __call__</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    return await self._fn()</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>           ^^^^^^^^^^^^^^^^</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>  File ".../shiny/_utils.py", line 298, in fn_async</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>    return fn(*args, **kwargs)</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>           ^^^^^^^^^^^^^^^^^^^</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>  File ".../src/pyap/mod_scatter_display.py", line 66, in scatterplot</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    title=aes_vals["x"],</span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>          ~~~~~~~~^^^^^</span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A Python traceback reads from the top down, and the last frame is where the exception was raised. The first four frames are Shiny’s render machinery. The last frame is ours: line 66 of <code>mod_scatter_display.py</code>, inside <code>scatterplot()</code>. <code>KeyError: 'x'</code> means <code>aes_vals</code> is a dict with no key <code>"x"</code>.</p>
+<p>The traceback tells us where the program failed, but not why. Two stories fit it: the aesthetics module returned the wrong dict, or the display module asked for the wrong key. The next two steps tell them apart.</p>
+</section>
+<section id="checking-what-each-module-returns" class="level3" data-number="12.2.2">
+<h3 data-number="12.2.2" class="anchored" data-anchor-id="checking-what-each-module-returns"><span class="header-section-number">12.2.2</span> Checking what each module returns</h3>
+<p>The first question is whether the values leaving the input modules are right. <code>app_server()</code> is where they change hands, so we’ll copy its wiring into a <code>test_server()</code> script and export the two calcs on their way into the display module:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>ts_12_2.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="ts_12_2.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""test_server() checks of module communication on 12.2_mod-comms (scratch, not committed)."""</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib<span class="op">;</span> matplotlib.use(<span class="st">"Agg"</span>)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyap</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> Inputs, Outputs, Session</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testmode <span class="im">import</span> export_test_values</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testserver <span class="im">import</span> test_server</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.datasets <span class="im">import</span> load_movies</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_aes_input <span class="im">import</span> aes_input_server</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_scatter_display <span class="im">import</span> scatter_display_server</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.mod_var_input <span class="im">import</span> var_input_server</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pyap from"</span>, pyap.<span class="va">__file__</span>)</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> wiring(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="co"># same wiring as app_server(), plus exports of what the display module receives</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    selected_vars <span class="op">=</span> var_input_server(<span class="st">"vars"</span>)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>    selected_aes <span class="op">=</span> aes_input_server(<span class="st">"aes"</span>)</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>    export_test_values(to_display_vars<span class="op">=</span>selected_vars, to_display_aes<span class="op">=</span>selected_aes)</span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    scatter_display_server(</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        <span class="st">"plot"</span>, df<span class="op">=</span>load_movies(), var_inputs<span class="op">=</span>selected_vars, aes_inputs<span class="op">=</span>selected_aes</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(wiring) <span class="im">as</span> ts:</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    ts.set_inputs(<span class="op">**</span>{</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>        <span class="st">"vars-x"</span>: <span class="st">"runtime"</span>, <span class="st">"vars-y"</span>: <span class="st">"imdb_rating"</span>, <span class="st">"vars-z"</span>: <span class="st">"genre"</span>,</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>        <span class="st">"aes-alpha"</span>: <span class="fl">0.7</span>, <span class="st">"aes-size"</span>: <span class="dv">4</span>, <span class="st">"aes-x"</span>: <span class="st">"movie scores"</span>, <span class="st">"aes-update_plot_title"</span>: <span class="dv">1</span>,</span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"1. var_input_server -&gt; display:"</span>, ts.get_export(<span class="st">"to_display_vars"</span>).value)</span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"2. aes_input_server -&gt; display:"</span>, ts.get_export(<span class="st">"to_display_aes"</span>).value)</span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> ts.get_output(<span class="st">"plot-scatterplot"</span>)</span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"3. plot-scatterplot status:"</span>, out.status)</span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"   error:"</span>, out.error)</span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"   is_ok:"</span>, ts.is_ok)</span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"   traceback (last lines):"</span>)</span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join((out.traceback <span class="kw">or</span> <span class="st">"(none)"</span>).strip().splitlines()[<span class="op">-</span><span class="dv">6</span>:]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The script first prints the same traceback we saw in the terminal (Shiny writes it to stderr). I’ve left that out below and kept our lines:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python ts_12_2.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>1. var_input_server -&gt; display: {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>2. aes_input_server -&gt; display: {'alpha': 0.7, 'size': 4, 'title': 'Movie Scores'}</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>3. plot-scatterplot status: error</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>   error: 'x'</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>   is_ok: False</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>   traceback (last lines):</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>  File ".../src/pyap/mod_scatter_display.py", line 66, in scatterplot</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    title=aes_vals["x"],</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>          ~~~~~~~~^^^^^</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Lines 1 and 2 clear both input modules. The variable module sends <code>x</code>, <code>y</code>, and <code>z</code>, and the aesthetics module sends <code>alpha</code>, <code>size</code>, and <code>title</code>, with the title in title case. Line 3 puts the failure inside the display module. The aesthetics dict has no <code>"x"</code> key, and never did.</p>
+</section>
+<section id="stepping-into-the-display-module" class="level3" data-number="12.2.3">
+<h3 data-number="12.2.3" class="anchored" data-anchor-id="stepping-into-the-display-module"><span class="header-section-number">12.2.3</span> Stepping into the display module</h3>
+<p>We can confirm the bad key from inside <code>scatterplot()</code> with the debugger from <a href="./debugger.html">The Python Debugger</a> chapter. Add <code>breakpoint()</code> as the first line of the render function (don’t commit it):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-filename="src/pyap/mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.plot</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> scatterplot():</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">breakpoint</span>()</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>        var_vals <span class="op">=</span> var_inputs()</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>        aes_vals <span class="op">=</span> aes_inputs()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A short driver runs the full app in <code>test_server()</code> and sets the inputs. I saved it as <code>dbg12_run.py</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>dbg12_run.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25" data-filename="dbg12_run.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib<span class="op">;</span> matplotlib.use(<span class="st">"Agg"</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pyap</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"pyap from"</span>, pyap.<span class="va">__file__</span>)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny.testserver <span class="im">import</span> test_server</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> create_app</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> test_server(create_app()) <span class="im">as</span> ts:</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>    ts.set_inputs(<span class="op">**</span>{</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"vars-x"</span>: <span class="st">"runtime"</span>, <span class="st">"vars-y"</span>: <span class="st">"imdb_rating"</span>, <span class="st">"vars-z"</span>: <span class="st">"genre"</span>,</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"aes-alpha"</span>: <span class="fl">0.7</span>, <span class="st">"aes-size"</span>: <span class="dv">4</span>, <span class="st">"aes-x"</span>: <span class="st">"movie scores"</span>, <span class="st">"aes-update_plot_title"</span>: <span class="dv">1</span>,</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"plot status:"</span>, ts.get_output(<span class="st">"plot-scatterplot"</span>).status)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python dbg12_run.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The debugger stops twice. The first stop comes when the session starts, before any inputs are set, so we enter <code>c</code> to continue. At the second stop the inputs are set, and we can look at both arguments. The session below pairs each command with its output (I’ve shortened the file paths):</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>&gt; .../pyap/mod_scatter_display.py(58)scatterplot()</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>-&gt; var_vals = var_inputs()</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>(Pdb) p var_inputs</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>&lt;shiny.reactive._reactives.Calc_ object at 0x108f86a20&gt;</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>(Pdb) p var_inputs()</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>{'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>(Pdb) p aes_inputs</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>&lt;shiny.reactive._reactives.Calc_ object at 0x108fa3230&gt;</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>(Pdb) p aes_inputs()</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>{'alpha': 0.7, 'size': 4, 'title': 'Movie Scores'}</span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>(Pdb) p aes_inputs()["x"]</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>*** KeyError: 'x'</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>(Pdb) p aes_inputs()["title"]</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>'Movie Scores'</span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>(Pdb) p list(aes_inputs())</span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a>['alpha', 'size', 'title']</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>p aes_inputs</code> without parentheses prints the calc object, not its value. That’s the same trap the R chapter shows with <code>str(selected_aes)</code>. With the parentheses, we get the dict, and <code>list()</code> gives its keys: <code>alpha</code>, <code>size</code>, and <code>title</code>. <code>aes_inputs()["x"]</code> raises the same <code>KeyError</code> as the app, and <code>aes_inputs()["title"]</code> returns the title.</p>
+<p>The diagram below traces the bug. The name <code>x</code> belongs to the input inside the aesthetics module; it never leaves the module:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    In[/"&lt;code&gt;aes-x&lt;/code&gt; = 'movie scores'"/]
+    subgraph AesMod["&lt;strong&gt;aes_input_server()&lt;/strong&gt;"]
+        Read("&lt;code&gt;input.x().title()&lt;/code&gt;")
+        Ret("returns &lt;code&gt;{'alpha', 'size', 'title'}&lt;/code&gt;")
+        Read --&gt; Ret
+    end
+    subgraph DispMod["&lt;strong&gt;scatter_display_server()&lt;/strong&gt;"]
+        Get("&lt;code&gt;aes_vals = aes_inputs()&lt;/code&gt;")
+        Bad("&lt;code&gt;aes_vals['x']&lt;/code&gt;")
+        Good("&lt;code&gt;aes_vals['title']&lt;/code&gt;")
+        Get --&gt; Bad
+        Get --&gt; Good
+    end
+    In --&gt; Read
+    Ret --&gt; Get
+    Bad --x Err{{"&lt;code&gt;KeyError: 'x'&lt;/code&gt;"}}
+    Good --&gt; Plot(["plot renders"])
+
+    style AesMod fill:#FFFFFF,color:#000000,stroke:#999
+    style DispMod fill:#FFFFFF,color:#000000,stroke:#999
+    style Ret fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Good fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Err fill:#FFFFFF,color:#000000,stroke:#C0392B,stroke-width:2px
+</pre>
+</div>
+<p></p><figcaption> How aes_vals[“x”] ends in a KeyError</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-fix" class="level3" data-number="12.2.4">
+<h3 data-number="12.2.4" class="anchored" data-anchor-id="the-fix"><span class="header-section-number">12.2.4</span> The fix</h3>
+<p>The fix is one line in <code>src/pyap/mod_scatter_display.py</code>: read the key the aesthetics module returns. Remove the <code>breakpoint()</code> and change the title line:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="st">-            title=aes_vals["x"],</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="va">+            title=aes_vals["title"],</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This is a change we make in our own copy. The <code>12.2_mod-comms</code> branch keeps the bug so the next chapter can log it. With the fix in place, the same <code>ts_12_2.py</code> script reports a plot:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>1. var_input_server -&gt; display: {'x': 'runtime', 'y': 'imdb_rating', 'z': 'genre'}</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>2. aes_input_server -&gt; display: {'alpha': 0.7, 'size': 4, 'title': 'Movie Scores'}</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>3. plot-scatterplot status: ok</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>   error: None</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>   is_ok: True</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>   traceback (last lines):</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>(none)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Lines 1 and 2 are the same as before the fix. Only the display module changed, which confirms the bug lived in the display module.</p>
+<div id="co_box_keys_contract" class="cell" data-execution_count="7">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Document the keys a module returns</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>A dict returned by a module is a contract with every module that reads it. I’ve found the cheapest guard is the docstring: <code>aes_input_server()</code> lists <code>alpha</code>, <code>size</code>, and <code>title</code> under Returns, and <code>scatter_display_server()</code> lists the same keys under <code>aes_inputs</code>. When the two lists disagree, the bug is in the code that reads the dict.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="a-workflow-for-module-bugs" class="level3" data-number="12.2.5">
+<h3 data-number="12.2.5" class="anchored" data-anchor-id="a-workflow-for-module-bugs"><span class="header-section-number">12.2.5</span> A workflow for module bugs</h3>
+<p>Looking back, each tool answered a narrower question than the one before it. The traceback named the module and the line. <code>test_server()</code> cleared the modules that send values. <code>pdb</code> showed the exact keys the display module received. The diagram below is the order I follow when an output in a modular app fails:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["Output fails"])
+    TB("i. Read the last frame&lt;br/&gt;of the terminal traceback")
+    Ids{"ii. Do the ids match?&lt;br/&gt;&lt;code&gt;app_vals&lt;/code&gt; or &lt;code&gt;str(ui)&lt;/code&gt;"}
+    FixIds("Use the same module id&lt;br/&gt;in &lt;code&gt;app_ui()&lt;/code&gt; and &lt;code&gt;app_server()&lt;/code&gt;")
+    Ret{"iii. Do the input modules&lt;br/&gt;return the right values?&lt;br/&gt;&lt;code&gt;test_server()&lt;/code&gt;"}
+    FixIn("Fix the input module")
+    Recv("iv. &lt;code&gt;breakpoint()&lt;/code&gt; in the output&lt;br/&gt;&lt;code&gt;p list(aes_inputs())&lt;/code&gt;")
+    FixOut("Fix the key or argument&lt;br/&gt;in the output module")
+
+    Start --&gt; TB --&gt; Ids
+    Ids --&gt;|"no"| FixIds
+    Ids --&gt;|"yes"| Ret
+    Ret --&gt;|"no"| FixIn
+    Ret --&gt;|"yes"| Recv --&gt; FixOut
+
+    style Start fill:#FFFFFF,color:#000000,stroke:#333
+    style TB fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Recv fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Debugging an output in a modular app</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="recap" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="recap"><span class="header-section-number">12.3</span> Recap</h2>
+<p>This chapter split the input module in two and broke the link between modules on purpose:</p>
+<ol type="1">
+<li><code>12.1_debug-mods</code> moves alpha, size, and the title into <code>mod_aes_input.py</code>. Each input module returns a <code>reactive.calc</code> holding a dict, and each renders its own inputs in a <code>vals</code> output.</li>
+<li><code>@module.ui</code> and <code>@module.server</code> add the module id to every input id, so the bare id <code>x</code> becomes <code>vars-x</code> in one module and <code>aes-x</code> in the other. Rendering a module UI with <code>str()</code> lists the ids, and <code>dir(input)</code> lists them at the app level.</li>
+<li><code>app_server()</code> passes the calcs returned by the input modules (not their values) to <code>scatter_display_server()</code>, so the plot redraws when either one changes.</li>
+<li><code>test_server()</code> from <code>shiny.testserver</code> (shiny 1.8.0 or later) runs a module server in memory. <code>export_test_values()</code> and <code>ts.get_export()</code> read the values a module returns, and <code>ts.make_scope()</code> sets inputs by bare id.</li>
+<li><code>12.2_mod-comms</code> reads <code>aes_vals["x"]</code>, a key the aesthetics module never returns, and the plot fails with <code>KeyError: 'x'</code>. The branch, and <code>13_logging</code> after it, keep this bug on purpose. The one line fix, <code>title=aes_vals["title"]</code>, is a change we make ourselves.</li>
+<li>The terminal traceback found the line, <code>test_server()</code> cleared the input modules, and <code>p list(aes_inputs())</code> at a breakpoint showed the keys the display module received.</li>
+</ol>
+<p>In the next chapter, <a href="./logging.html">Logging</a>, we’ll add the <code>logging</code> module to <code>pyap</code> and see what the same <code>KeyError</code> looks like in a log file.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://shiny.posit.co/py/docs/modules.html">Shiny modules</a>: module ids, <code>@module.ui</code>, and <code>@module.server</code>.</li>
+<li><a href="https://shiny.posit.co/py/docs/module-communication.html">Communication between modules</a>: passing reactives into and out of modules.</li>
+<li><a href="https://shiny.posit.co/py/docs/unit-testing.html">Unit testing</a> and the <a href="https://shiny.posit.co/py/api/testing/">testing API reference</a>: <code>test_server()</code> and the test session.</li>
+<li><a href="https://docs.python.org/3/library/pdb.html"><code>pdb</code></a>: the debugger commands used at the breakpoint.</li>
+<li><a href="https://docs.python.org/3/library/exceptions.html#KeyError"><code>KeyError</code></a>: the built in exception the display module raised.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +2225,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug_apps.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug_apps.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

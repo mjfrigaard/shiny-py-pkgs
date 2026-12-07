@@ -87,9 +87,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -890,7 +890,7 @@ flowchart TD
 </div>
 </div>
 <p>The full file is below. The docstrings are the same style as the <a href="./document.html">Documentation</a> chapter, so I’ve folded the code:</p>
-<div id="231706ea" class="cell" data-execution_count="3">
+<div id="a8e4d561" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>show/hide src/pyap/app.py (app_ui, app_server, create_app)</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shiny</span>
@@ -1028,7 +1028,7 @@ flowchart TD
 <p>A diagram like the one above is easy to draw and easy to get wrong. I’ve found it’s more reliable to build the tree from the code itself with <a href="https://mjfrigaard.github.io/callgrove/"><code>callgrove</code></a>, which reads the source files without importing or running them. It’s a documentation tool, so we don’t need to add it to the project. <code>uv run --with</code> installs it for one session:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--with</span> <span class="st">"callgrove @ git+https://github.com/mjfrigaard/callgrove"</span> python</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <code>max_depth</code> argument limits the tree to the functions <code>create_app()</code> calls directly:</p>
-<div id="f02d3a55" class="cell" data-execution_count="4">
+<div id="52bd88b2" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> callgrove <span class="im">import</span> call_tree_dir</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(call_tree_dir(<span class="st">"src/pyap"</span>, root<span class="op">=</span><span class="st">"create_app"</span>, max_depth<span class="op">=</span><span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1039,7 +1039,7 @@ flowchart TD
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>└─app_server</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>modules_only=True</code> keeps only the functions decorated with <code>@module.ui</code> or <code>@module.server</code>. <code>app_ui()</code> and <code>app_server()</code> aren’t decorated, so they drop out and the four module functions move up a level:</p>
-<div id="a37ddc8b" class="cell" data-execution_count="5">
+<div id="51bc2d72" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(call_tree_dir(<span class="st">"src/pyap"</span>, root<span class="op">=</span><span class="st">"create_app"</span>, modules_only<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-style: italic;">
@@ -1055,7 +1055,7 @@ flowchart TD
 <section id="the-run-function" class="level2" data-number="8.3">
 <h2 data-number="8.3" class="anchored" data-anchor-id="the-run-function"><span class="header-section-number">8.3</span> The <code>run()</code> function</h2>
 <p><code>run()</code> is the launch function users call. It’s the Python version of <code>launch_app()</code> in <code>sap</code>, and it lives at the bottom of <code>src/pyap/app.py</code>:</p>
-<div id="15df2d2a" class="cell" data-execution_count="6">
+<div id="d63f12f5" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="annotated-cell-9"><pre class="sourceCode python code-annotation-code code-with-copy code-annotated"><code class="sourceCode python"><span id="annotated-cell-9-1"><a href="#annotated-cell-9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="1">1</button><span id="annotated-cell-9-2" class="code-annotation-target"><a href="#annotated-cell-9-2" aria-hidden="true" tabindex="-1"></a>    host: <span class="bu">str</span> <span class="op">=</span> <span class="st">"127.0.0.1"</span>,</span>
 <button class="code-annotation-anchor" data-target-cell="annotated-cell-9" data-target-annotation="2">2</button><span id="annotated-cell-9-3" class="code-annotation-target"><a href="#annotated-cell-9-3" aria-hidden="true" tabindex="-1"></a>    port: <span class="bu">int</span> <span class="op">=</span> <span class="dv">8000</span>,</span>
@@ -1118,7 +1118,7 @@ flowchart TD
 <section id="the-run-call-tree" class="level3" data-number="8.3.2">
 <h3 data-number="8.3.2" class="anchored" data-anchor-id="the-run-call-tree"><span class="header-section-number">8.3.2</span> The <code>run()</code> call tree</h3>
 <p><code>callgrove</code> follows the <code>"pyap.app:app"</code> string from <code>run()</code> to the <code>app</code> object, and from there into <code>create_app()</code>. Passing <code>root="run"</code> prints the whole app:</p>
-<div id="2ee887b5" class="cell" data-execution_count="7">
+<div id="b37592b5" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(call_tree_dir(<span class="st">"src/pyap"</span>, root<span class="op">=</span><span class="st">"run"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div style="font-style: italic;">

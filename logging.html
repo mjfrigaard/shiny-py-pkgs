@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -52,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,32 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#why-log" id="toc-why-log" class="nav-link active" data-scroll-target="#why-log"><span class="header-section-number">13.1</span> Why log?</a></li>
+  <li><a href="#a-logger-in-each-module" id="toc-a-logger-in-each-module" class="nav-link" data-scroll-target="#a-logger-in-each-module"><span class="header-section-number">13.2</span> A logger in each module</a></li>
+  <li><a href="#a-quiet-package" id="toc-a-quiet-package" class="nav-link" data-scroll-target="#a-quiet-package"><span class="header-section-number">13.3</span> A quiet package</a></li>
+  <li><a href="#configuring-logging-at-the-entry-points" id="toc-configuring-logging-at-the-entry-points" class="nav-link" data-scroll-target="#configuring-logging-at-the-entry-points"><span class="header-section-number">13.4</span> Configuring logging at the entry points</a>
+  <ul>
+  <li><a href="#checking-the-handlers" id="toc-checking-the-handlers" class="nav-link" data-scroll-target="#checking-the-handlers"><span class="header-section-number">13.4.1</span> Checking the handlers</a></li>
+  <li><a href="#the-path-of-a-log-record" id="toc-the-path-of-a-log-record" class="nav-link" data-scroll-target="#the-path-of-a-log-record"><span class="header-section-number">13.4.2</span> The path of a log record</a></li>
+  <li><a href="#calling-configure_logging" id="toc-calling-configure_logging" class="nav-link" data-scroll-target="#calling-configure_logging"><span class="header-section-number">13.4.3</span> Calling <code>configure_logging()</code></a></li>
+  <li><a href="#which-launches-log" id="toc-which-launches-log" class="nav-link" data-scroll-target="#which-launches-log"><span class="header-section-number">13.4.4</span> Which launches log?</a></li>
+  </ul></li>
+  <li><a href="#choosing-a-log-level" id="toc-choosing-a-log-level" class="nav-link" data-scroll-target="#choosing-a-log-level"><span class="header-section-number">13.5</span> Choosing a log level</a></li>
+  <li><a href="#log-calls-in-module-servers" id="toc-log-calls-in-module-servers" class="nav-link" data-scroll-target="#log-calls-in-module-servers"><span class="header-section-number">13.6</span> Log calls in module servers</a></li>
+  <li><a href="#logging-the-caught-error" id="toc-logging-the-caught-error" class="nav-link" data-scroll-target="#logging-the-caught-error"><span class="header-section-number">13.7</span> Logging the caught error</a>
+  <ul>
+  <li><a href="#running-the-app-with-a-log-file" id="toc-running-the-app-with-a-log-file" class="nav-link" data-scroll-target="#running-the-app-with-a-log-file"><span class="header-section-number">13.7.1</span> Running the app with a log file</a></li>
+  <li><a href="#reading-the-log" id="toc-reading-the-log" class="nav-link" data-scroll-target="#reading-the-log"><span class="header-section-number">13.7.2</span> Reading the log</a></li>
+  </ul></li>
+  <li><a href="#keeping-log-files-out-of-git" id="toc-keeping-log-files-out-of-git" class="nav-link" data-scroll-target="#keeping-log-files-out-of-git"><span class="header-section-number">13.8</span> Keeping log files out of git</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">13.9</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/logging.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +723,858 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers the Python <code>logging</code> module: configuring log levels, writing structured log messages, and routing logs to files or external services in a packaged Shiny app.</p>
+<p>In the <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter, we tracked a <code>KeyError: 'x'</code> in the display module back to the key it reads from the aesthetics module. One line fixed it. The tools we used there (<code>breakpoint()</code>, <code>print()</code>, and the inputs shown in the UI) only help while we’re watching. Once the app runs on a server, or a user hits an error we never saw, those tools are gone. Logging leaves a record of what the app did, in the terminal or in a file, so we can read it later.</p>
+<div id="co_box_comparison_to_r_logging" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R package logging</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/logging.html">Logging</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know <code>sap</code> logs with the <code>logger</code> package:</p>
+<ul>
+<li>A wrapper function (<code>logr_msg()</code>) sends each message to the console and to <code>_logs/app_log.txt</code></li>
+<li>Each call sets its own level (<code>TRACE</code>, <code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>, <code>FATAL</code>)</li>
+<li><code>tryCatch()</code> around the plot render logs the reason a plot failed</li>
+</ul>
+<p>Python needs no extra package. The standard library <code>logging</code> module does the same jobs, and it splits them in two: the package’s modules create loggers and write messages, and one function at the entry point decides where the messages go:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># R</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>logr_msg(<span class="st">"mod_var_input_server started"</span>, level <span class="op">=</span> <span class="st">"TRACE"</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Python</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>logger <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>logger.debug(<span class="st">"var_input_server started (session </span><span class="sc">%s</span><span class="st">)"</span>, session.<span class="bu">id</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The chapter uses one branch. <code>13_logging</code> builds on <code>12.2_mod-comms</code> and closes out the Debugging part of the book:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B122("&lt;strong&gt;12.2_mod-comms&lt;/strong&gt;&lt;br/&gt;modules pass&lt;br/&gt;reactives")
+    B13("&lt;strong&gt;13_logging&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;logging&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;configure_logging()&lt;/code&gt;")
+    Tst(["&lt;strong&gt;Testing&lt;/strong&gt;&lt;br/&gt;next part"])
+
+    B122 --&gt; B13 --&gt; Tst
+
+    style B122 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B13 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Tst fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Check out the branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 13_logging</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>13_logging</code> adds one new module, <code>src/pyap/logs.py</code>, a <code>NullHandler</code> in <code>__init__.py</code>, and log calls in the other modules. It also removes the debugging output from the UI. The bug from <code>12.2_mod-comms</code> is still in <code>mod_scatter_display.py</code>, on purpose. We’ll use it to see what a logged error looks like.</p>
+<section id="why-log" class="level2" data-number="13.1">
+<h2 data-number="13.1" class="anchored" data-anchor-id="why-log"><span class="header-section-number">13.1</span> Why log?</h2>
+<p>A <code>print()</code> call answers one question, once. I’ve found that by the time I need to know what happened in an app, the <code>print()</code> calls are gone. Or they print so much that the line I want is lost.</p>
+<p>Logging fixes both problems. Every message has a level, so we can keep the detail in the code and turn it on only when we need it. Every message also has a source, a time, and a place to go.</p>
+<p><code>logging</code> is part of the Python standard library, so it adds no dependency. Shiny, <code>uvicorn</code>, and <code>pandas</code> already log through it, which means our messages and theirs can share one terminal and one file.</p>
+</section>
+<section id="a-logger-in-each-module" class="level2" data-number="13.2">
+<h2 data-number="13.2" class="anchored" data-anchor-id="a-logger-in-each-module"><span class="header-section-number">13.2</span> A logger in each module</h2>
+<p>Each module in <code>pyap</code> creates its own logger at the top of the file. The code below is from <code>mod_var_input.py</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_var_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="src/pyap/mod_var_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shiny <span class="im">import</span> module, reactive, ui</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>logger <span class="op">=</span> logging.getLogger(<span class="va">__name__</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>__name__</code> is the module’s import name, so the logger in <code>mod_var_input.py</code> is called <code>pyap.mod_var_input</code>. Loggers form a tree by name. <code>pyap.mod_var_input</code> is a child of <code>pyap</code>, and <code>pyap</code> is a child of the root logger. A level set on <code>pyap</code> applies to every module below it. A message from any of them travels up the tree to the handlers on the root logger.</p>
+<p>The diagram below shows the tree in <code>pyap</code>. The <code>NullHandler</code> sits on <code>pyap</code>, and the real handlers sit on the root logger:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Root("&lt;strong&gt;root&lt;/strong&gt; logger&lt;br/&gt;&lt;code&gt;pyap-console&lt;/code&gt;, &lt;code&gt;pyap-file&lt;/code&gt;&lt;br/&gt;(added by &lt;code&gt;configure_logging()&lt;/code&gt;)")
+    Pkg("&lt;strong&gt;pyap&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;NullHandler&lt;/code&gt; (from &lt;code&gt;__init__.py&lt;/code&gt;)&lt;br/&gt;level from &lt;code&gt;PYAP_LOG_LEVEL&lt;/code&gt;")
+    App("&lt;code&gt;pyap.app&lt;/code&gt;")
+    Var("&lt;code&gt;pyap.mod_var_input&lt;/code&gt;")
+    Aes("&lt;code&gt;pyap.mod_aes_input&lt;/code&gt;")
+    Disp("&lt;code&gt;pyap.mod_scatter_display&lt;/code&gt;")
+    Other("&lt;code&gt;pyap.datasets&lt;/code&gt;&lt;br/&gt;&lt;code&gt;pyap.utils&lt;/code&gt;")
+
+    Pkg --&gt;|"records go up to"| Root
+    App --&gt; Pkg
+    Var --&gt; Pkg
+    Aes --&gt; Pkg
+    Disp --&gt; Pkg
+    Other --&gt; Pkg
+
+    style Root fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Pkg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style App fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Var fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Aes fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Disp fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Other fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The logger tree in pyap</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>Package code never logs through the root logger itself. A call like <code>logging.info("...")</code> would skip the <code>pyap</code> tree, and its messages would carry no module name.</p>
+</section>
+<section id="a-quiet-package" class="level2" data-number="13.3">
+<h2 data-number="13.3" class="anchored" data-anchor-id="a-quiet-package"><span class="header-section-number">13.3</span> A quiet package</h2>
+<p><code>pyap</code> is a library as well as an app. Someone can <code>import pyap</code> and call <code>pyap.scatter_plot()</code> without ever starting Shiny. That person (not <code>pyap</code>) should decide where log messages go. So the package sets up only one thing, in <code>__init__.py</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/__init__.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" data-filename="src/pyap/__init__.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .app <span class="im">import</span> run</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .datasets <span class="im">import</span> load_movies</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> .utils <span class="im">import</span> scatter_plot</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>logging.getLogger(<span class="va">__name__</span>).addHandler(logging.NullHandler())</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="va">__all__</span> <span class="op">=</span> [<span class="st">"load_movies"</span>, <span class="st">"run"</span>, <span class="st">"scatter_plot"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>A <code>NullHandler</code> is just a handler that throws records away. With it attached, Python doesn’t fall back to printing <code>pyap</code> warnings on its own. We can confirm that importing <code>pyap</code> sets up nothing else:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">MPLBACKEND</span><span class="op">=</span>Agg <span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap, logging; print(logging.getLogger('pyap').handlers, logging.getLogger().handlers)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>[&lt;NullHandler (NOTSET)&gt;] []</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>pyap</code> logger holds only the <code>NullHandler</code>, and the root logger has no handlers at all. The diagram below shows how the work is split between the package and the app that runs it:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Lib["&lt;strong&gt;Library&lt;/strong&gt;"]
+        L1("&lt;code&gt;getLogger(__name__)&lt;/code&gt;&lt;br/&gt;in each module")
+        L2("&lt;code&gt;logger.info()&lt;/code&gt;, &lt;code&gt;logger.debug()&lt;/code&gt;, ...")
+        L3("one &lt;code&gt;NullHandler&lt;/code&gt; on &lt;code&gt;pyap&lt;/code&gt;")
+    end
+    subgraph Appl["&lt;strong&gt;Application&lt;/strong&gt;"]
+        A1("&lt;code&gt;configure_logging()&lt;/code&gt;")
+        A2("handlers, format, level")
+    end
+    Out[/"console and&lt;br/&gt;&lt;code&gt;_logs/app.log&lt;/code&gt;"/]
+
+    L1 --&gt; L2
+    L2 --&gt;|"records"| A1
+    A1 --&gt; A2
+    A2 --&gt; Out
+
+    style Lib fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style Appl fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:10,ry:10
+    style L1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style L2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style L3 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style A1 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style A2 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Out fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> What the library does and what the application does</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<div id="co_box_no_basicconfig" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">No setup in package modules</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Never call <code>logging.basicConfig()</code>, <code>dictConfig()</code>, or <code>addHandler()</code> with a real handler in a module that runs on import. Every program that imports <code>pyap</code> (a test, a notebook, another app) would get our handlers and our format, whether it wanted them or not.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="configuring-logging-at-the-entry-points" class="level2" data-number="13.4">
+<h2 data-number="13.4" class="anchored" data-anchor-id="configuring-logging-at-the-entry-points"><span class="header-section-number">13.4</span> Configuring logging at the entry points</h2>
+<p>The application side of the split lives in one function, <code>configure_logging()</code>, in the new <code>logs.py</code> module. Two environment variables control it, so development and production can differ without a code change:</p>
+<ul>
+<li><code>PYAP_LOG_LEVEL</code>: the level for the <code>pyap</code> loggers (<code>INFO</code> by default)</li>
+<li><code>PYAP_LOG_FILE</code>: the path of a log file (for example <code>_logs/app.log</code>); without it, messages go to the console only</li>
+</ul>
+<p>The full module is below:</p>
+<div id="2b888104" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>show/hide src/pyap/logs.py</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Logging setup for the pyap app.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">The modules in `pyap` only create loggers (``logging.getLogger(__name__)``)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">and emit records. This module decides where the records go and which</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">levels are kept. It is called only from the app's entry points: `run()`</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">in `pyap.app` (the ``pyap`` command) and the root ``app.py`` used for</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">deployment. Importing `pyap` never calls it.</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co">Two environment variables control the setup, so development and</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="co">production differ without code changes:</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">``PYAP_LOG_LEVEL``</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">    Level for the ``pyap`` loggers: ``DEBUG``, ``INFO`` (the default),</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">    ``WARNING``, ``ERROR``, or ``CRITICAL``.</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co">``PYAP_LOG_FILE``</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co">    Path of a log file (for example ``_logs/app.log``). When it is not</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="co">    set, records go to the console only.</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> logging.handlers</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="va">__all__</span> <span class="op">=</span> [<span class="st">"configure_logging"</span>]</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _attach(logger: logging.Logger, handler: logging.Handler, name: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Add `handler` to `logger` unless a handler with this name is there."""</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">any</span>(h.get_name() <span class="op">==</span> name <span class="cf">for</span> h <span class="kw">in</span> logger.handlers):</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>        handler.close()</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span></span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>    handler.set_name(name)</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    logger.addHandler(handler)</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> configure_logging(level: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>, log_file: <span class="bu">str</span> <span class="op">|</span> <span class="va">None</span> <span class="op">=</span> <span class="va">None</span>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Send the app's log records to the console and an optional file.</span></span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="co">    The handlers are added to the root logger, so warnings from other</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a><span class="co">    libraries (shiny, pandas) reach the same console and file. The</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="co">    ``pyap`` logger only sets its own level. The function is safe to call</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="co">    more than once: a handler it already added is not added again, and</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a><span class="co">    handlers that something else added (for example pytest's) are never</span></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="co">    removed. A second call can change the level, but not the file.</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="co">    Parameters</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a><span class="co">    ----------</span></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a><span class="co">    level : str, optional</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a><span class="co">        Level for the ``pyap`` loggers. When ``None`` (the default), the</span></span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a><span class="co">        ``PYAP_LOG_LEVEL`` environment variable is used, then ``"INFO"``.</span></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a><span class="co">    log_file : str, optional</span></span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a><span class="co">        Path of a log file. When ``None`` (the default), the</span></span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a><span class="co">        ``PYAP_LOG_FILE`` environment variable is used. The folder is</span></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a><span class="co">        created if it does not exist, and the file is rotated at about</span></span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a><span class="co">        1 MB (five old files are kept).</span></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a><span class="co">    Raises</span></span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a><span class="co">    ------</span></span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a><span class="co">    ValueError</span></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a><span class="co">        If `level` is not a logging level name.</span></span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a><span class="co">    Examples</span></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a><span class="co">    --------</span></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; import logging</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; from pyap.logs import configure_logging</span></span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; configure_logging(level="debug")</span></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; configure_logging(level="debug")</span></span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; logging.getLogger("pyap").getEffectiveLevel() == logging.DEBUG</span></span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a><span class="co">    True</span></span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; [h.get_name() for h in logging.getLogger().handlers].count("pyap-console")</span></span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="co">    1</span></span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; configure_logging(level="INFO")</span></span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a><span class="co">    &gt;&gt;&gt; logging.getLogger("pyap").getEffectiveLevel() == logging.INFO</span></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="co">    True</span></span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>    level <span class="op">=</span> (level <span class="kw">or</span> os.environ.get(<span class="st">"PYAP_LOG_LEVEL"</span>) <span class="kw">or</span> <span class="st">"INFO"</span>).upper()</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> level <span class="kw">not</span> <span class="kw">in</span> logging.getLevelNamesMapping():</span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Unknown log level </span><span class="sc">{</span>level<span class="sc">!r}</span><span class="ss"> (try DEBUG, INFO, or WARNING)"</span>)</span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a>    log_file <span class="op">=</span> log_file <span class="kw">or</span> os.environ.get(<span class="st">"PYAP_LOG_FILE"</span>)</span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a>    formatter <span class="op">=</span> logging.Formatter(<span class="st">"</span><span class="sc">%(asctime)s</span><span class="st"> </span><span class="sc">%(levelname)-8s</span><span class="st"> </span><span class="sc">%(name)s</span><span class="st">: </span><span class="sc">%(message)s</span><span class="st">"</span>)</span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a>    root <span class="op">=</span> logging.getLogger()</span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a>    console <span class="op">=</span> logging.StreamHandler()</span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a>    console.setFormatter(formatter)</span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a>    _attach(root, console, <span class="st">"pyap-console"</span>)</span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> log_file:</span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a>        Path(log_file).parent.mkdir(parents<span class="op">=</span><span class="va">True</span>, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a>        <span class="bu">file</span> <span class="op">=</span> logging.handlers.RotatingFileHandler(</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a>            log_file, maxBytes<span class="op">=</span><span class="dv">1_000_000</span>, backupCount<span class="op">=</span><span class="dv">5</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span></span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a>        <span class="bu">file</span>.setFormatter(formatter)</span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a>        _attach(root, <span class="bu">file</span>, <span class="st">"pyap-file"</span>)</span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a>    logging.getLogger(<span class="st">"pyap"</span>).setLevel(level)</span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a>    logging.captureWarnings(<span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p><code>configure_logging()</code> makes four choices worth pointing out:</p>
+<ol type="1">
+<li>The handlers go on the root logger, not on <code>pyap</code>. Warnings from Shiny or <code>pandas</code> then reach the same console and file as ours.</li>
+<li>Each handler gets a name (<code>pyap-console</code>, and <code>pyap-file</code> when <code>PYAP_LOG_FILE</code> is set). <code>_attach()</code> skips a handler whose name is already there, so a second call never doubles every line.</li>
+<li>The function never removes a handler it didn’t add. A handler from <code>pytest</code> or a notebook survives the call.</li>
+<li><code>RotatingFileHandler</code> starts a new file at about 1 MB and keeps five old ones, so the log can’t fill the disk.</li>
+</ol>
+<section id="checking-the-handlers" class="level3" data-number="13.4.1">
+<h3 data-number="13.4.1" class="anchored" data-anchor-id="checking-the-handlers"><span class="header-section-number">13.4.1</span> Checking the handlers</h3>
+<p>We can check the second and third choices. The command below attaches a plain <code>StreamHandler</code> first, then calls <code>configure_logging()</code> twice, the second time with <code>level='debug'</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="va">MPLBACKEND</span><span class="op">=</span>Agg <span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="st">import logging</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="st">from pyap.logs import configure_logging</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="st">foreign = logging.StreamHandler(); logging.getLogger().addHandler(foreign)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="st">configure_logging(); configure_logging(level='debug')</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">print([h.get_name() or type(h).__name__ for h in logging.getLogger().handlers], logging.getLogger('pyap').level)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>['StreamHandler', 'pyap-console'] 10</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The root logger holds the outside <code>StreamHandler</code> and a single <code>pyap-console</code>. The <code>pyap</code> level is 10 (<code>DEBUG</code>), so the second call changed the level without adding a handler.</p>
+<p>A bad level name fails when <code>configure_logging()</code> runs, not later in a session:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="va">PYAP_LOG_LEVEL</span><span class="op">=</span>loud <span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"from pyap.logs import configure_logging; configure_logging()"</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">tail</span> <span class="at">-1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>ValueError: Unknown log level 'LOUD' (try DEBUG, INFO, or WARNING)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="the-path-of-a-log-record" class="level3" data-number="13.4.2">
+<h3 data-number="13.4.2" class="anchored" data-anchor-id="the-path-of-a-log-record"><span class="header-section-number">13.4.2</span> The path of a log record</h3>
+<p>A log call creates a record, and the record passes two filters before it’s written. The <code>pyap</code> logger’s level is the first filter. Each handler can have a level of its own, too, although the handlers in <code>pyap</code> keep every record they’re given. The diagram below follows one <code>logger.info()</code> call from <code>pyap.app</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Call(["&lt;code&gt;logger.info('Session %s started', session.id)&lt;/code&gt;"])
+    Lvl{"INFO at or above&lt;br/&gt;the &lt;code&gt;pyap&lt;/code&gt; level?"}
+    Drop("record dropped")
+    Up("record goes up to &lt;code&gt;pyap&lt;/code&gt;&lt;br/&gt;(&lt;code&gt;NullHandler&lt;/code&gt; ignores it)&lt;br/&gt;then to the root logger")
+    Con("&lt;code&gt;pyap-console&lt;/code&gt;&lt;br/&gt;terminal")
+    Fil("&lt;code&gt;pyap-file&lt;/code&gt;&lt;br/&gt;&lt;code&gt;_logs/app.log&lt;/code&gt;")
+
+    Call --&gt;|"i. check level"| Lvl
+    Lvl --&gt;|"no"| Drop
+    Lvl --&gt;|"yes"| Up
+    Up --&gt;|"ii. format"| Con
+    Up --&gt;|"ii. format&lt;br/&gt;(if &lt;code&gt;PYAP_LOG_FILE&lt;/code&gt;)"| Fil
+
+    style Call fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Lvl fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Drop fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Up fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Con fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Fil fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The path of a record from logger.info() to the console and the file</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="calling-configure_logging" class="level3" data-number="13.4.3">
+<h3 data-number="13.4.3" class="anchored" data-anchor-id="calling-configure_logging"><span class="header-section-number">13.4.3</span> Calling <code>configure_logging()</code></h3>
+<p>Only the two real entry points call <code>configure_logging()</code>. The first is <code>run()</code>, the function behind the <code>pyap</code> command. It sets up logging before the server starts:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    host: <span class="bu">str</span> <span class="op">=</span> <span class="st">"127.0.0.1"</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    port: <span class="bu">int</span> <span class="op">=</span> <span class="dv">8000</span>,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">reload</span>: <span class="bu">bool</span> <span class="op">=</span> <span class="va">False</span>,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    launch_browser: <span class="bu">bool</span> <span class="op">=</span> <span class="va">True</span>,</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    configure_logging()</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    logger.info(<span class="st">"Launching pyap at http://</span><span class="sc">%s</span><span class="st">:</span><span class="sc">%s</span><span class="st">"</span>, host, port)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    shiny.run_app(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"pyap.app:app"</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        host<span class="op">=</span>host,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        port<span class="op">=</span>port,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">reload</span><span class="op">=</span><span class="bu">reload</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        launch_browser<span class="op">=</span>launch_browser,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The second is the root <code>app.py</code> used for deployment. It calls <code>configure_logging()</code> before it imports the app, so the import has to come after the call (and <code>ruff</code> needs the <code>noqa</code> comment):</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13" data-filename="app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Deployment entry point."""</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.logs <span class="im">import</span> configure_logging</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>configure_logging()</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.app <span class="im">import</span> app  <span class="co"># noqa: E402, F401</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Importing the root <code>app.py</code> leaves the <code>pyap-console</code> handler on the root logger and the <code>pyap</code> level at 20 (<code>INFO</code>):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="va">MPLBACKEND</span><span class="op">=</span>Agg <span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import app, logging; print([h.get_name() for h in logging.getLogger().handlers], logging.getLogger('pyap').level)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>['pyap-console'] 20</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>configure_logging()</code> is not called in <code>create_app()</code> or at the top of <code>src/pyap/app.py</code>. Both run whenever <code>pyap</code> is imported, and the package must stay quiet on import.</p>
+</section>
+<section id="which-launches-log" class="level3" data-number="13.4.4">
+<h3 data-number="13.4.4" class="anchored" data-anchor-id="which-launches-log"><span class="header-section-number">13.4.4</span> Which launches log?</h3>
+<p>The choice of entry points has a cost: <code>uv run shiny run pyap.app:app</code> prints no <code>pyap</code> log lines. <code>shiny run</code> imports <code>pyap.app</code> and serves the <code>app</code> object, but it never calls <code>run()</code>, so <code>configure_logging()</code> never runs. The <code>NullHandler</code> then takes every <code>pyap</code> record, even an <code>ERROR</code>. Only <code>uvicorn</code>’s own lines reach the terminal:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run shiny run pyap.app:app <span class="at">--port</span> 51822</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>INFO:     Started server process [83088]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application startup.</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>INFO:     Application startup complete.</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>INFO:     Uvicorn running on http://127.0.0.1:51822 (Press CTRL+C to quit)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51825 - "GET / HTTP/1.1" 200 OK</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51826 - "GET / HTTP/1.1" 200 OK</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>INFO:     Shutting down</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application shutdown.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The diagram below sorts the ways to start the app by whether they set up logging:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Cmd(["&lt;code&gt;uv run pyap&lt;/code&gt;&lt;br/&gt;or &lt;code&gt;pyap.run()&lt;/code&gt;"])
+    Dep(["root &lt;code&gt;app.py&lt;/code&gt;&lt;br/&gt;(deployment)"])
+    Shy(["&lt;code&gt;uv run shiny run pyap.app:app&lt;/code&gt;"])
+    Imp(["&lt;code&gt;import pyap&lt;/code&gt;&lt;br/&gt;(tests, notebooks)"])
+    Conf("&lt;code&gt;configure_logging()&lt;/code&gt;&lt;br/&gt;runs")
+    Null("only the &lt;code&gt;NullHandler&lt;/code&gt;&lt;br/&gt;no &lt;code&gt;pyap&lt;/code&gt; lines")
+
+    Cmd --&gt; Conf
+    Dep --&gt; Conf
+    Shy --&gt; Null
+    Imp --&gt; Null
+
+    style Cmd fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Dep fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Shy fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Imp fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Conf fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Null fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Which launch routes configure logging</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p><code>run()</code> has a second limit. <code>app = create_app()</code> runs when <code>pyap.app</code> is imported, and <code>create_app()</code> logs <code>Creating the movies app</code> while <code>load_movies()</code> logs <code>Loaded 651 rows ...</code>. Python imports <code>pyap.app</code> before it can call <code>run()</code>, so both messages are written before <code>configure_logging()</code> runs. The <code>NullHandler</code> drops them.</p>
+<p>The root <code>app.py</code> has the same limit, because <code>from pyap.logs import ...</code> imports the <code>pyap</code> package (and with it <code>pyap.app</code>) first. The first <code>pyap</code> line we’ll see is always <code>Launching pyap at ...</code>.</p>
+<div id="co_box_shiny_run_logs" class="cell" data-execution_count="4">
+<div class="callout callout-style-default callout-caution no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><span style="font-weight: bold; font-size: 1.05em;">Use uv run pyap to see the logs</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>uv run shiny run pyap.app:app</code> (and the <code>pyap: shiny run</code> launch configuration from <a href="./debugger.html">The Python Debugger</a> chapter) still starts the app, but it shows no <code>pyap</code> log lines. <code>PYAP_LOG_LEVEL</code> doesn’t help here, because nothing reads it. Launch with <code>uv run pyap</code> when you want the log.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="choosing-a-log-level" class="level2" data-number="13.5">
+<h2 data-number="13.5" class="anchored" data-anchor-id="choosing-a-log-level"><span class="header-section-number">13.5</span> Choosing a log level</h2>
+<p>Each log call picks a level, and the level says how much the message matters. The table below lists the levels <code>pyap</code> uses:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Call</th>
+<th>When to use it in <code>pyap</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ERROR</code></td>
+<td><code>logger.error()</code>, <code>logger.exception()</code></td>
+<td>An operation failed and was caught: the plot couldn’t be drawn</td>
+</tr>
+<tr class="even">
+<td><code>WARNING</code></td>
+<td><code>logger.warning()</code></td>
+<td>Something odd that the app handled: <code>alpha</code> outside 0 to 1</td>
+</tr>
+<tr class="odd">
+<td><code>INFO</code></td>
+<td><code>logger.info()</code></td>
+<td>Milestones: launch, session start, session end</td>
+</tr>
+<tr class="even">
+<td><code>DEBUG</code></td>
+<td><code>logger.debug()</code></td>
+<td>Developer detail: a module server started, the selected variables</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>pyap</code> level decides which of these reach the handlers. At <code>INFO</code> (the default), we see launches and sessions. At <code>DEBUG</code>, we also see every module start and every input change. In development I set <code>PYAP_LOG_LEVEL=DEBUG</code>; in production I leave it at <code>INFO</code>.</p>
+<p>The diagram below walks through the choice for a single message:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["a new log call"])
+    Q1{"Did an operation fail?"}
+    Q2{"Is it inside&lt;br/&gt;an &lt;code&gt;except&lt;/code&gt; block?"}
+    Q3{"Is it unexpected&lt;br/&gt;but handled?"}
+    Q4{"Would an admin&lt;br/&gt;want it in production?"}
+    Exc("&lt;code&gt;logger.exception()&lt;/code&gt;")
+    Err("&lt;code&gt;logger.error()&lt;/code&gt;")
+    Warn("&lt;code&gt;logger.warning()&lt;/code&gt;")
+    Inf("&lt;code&gt;logger.info()&lt;/code&gt;")
+    Dbg("&lt;code&gt;logger.debug()&lt;/code&gt;")
+
+    Start --&gt; Q1
+    Q1 --&gt;|"yes"| Q2
+    Q2 --&gt;|"yes"| Exc
+    Q2 --&gt;|"no"| Err
+    Q1 --&gt;|"no"| Q3
+    Q3 --&gt;|"yes"| Warn
+    Q3 --&gt;|"no"| Q4
+    Q4 --&gt;|"yes"| Inf
+    Q4 --&gt;|"no"| Dbg
+
+    style Start fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Exc fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Err fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Warn fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Inf fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Dbg fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> Choosing a log level</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="log-calls-in-module-servers" class="level2" data-number="13.6">
+<h2 data-number="13.6" class="anchored" data-anchor-id="log-calls-in-module-servers"><span class="header-section-number">13.6</span> Log calls in module servers</h2>
+<p>Many users can share one Shiny server, so a log line needs to say which session wrote it. <code>session.id</code> is a long string that’s unique to each session, and a module’s <code>session.id</code> is the same as the app’s. The app server logs when each session starts and ends:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/app.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18" data-filename="src/pyap/app.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> app_server(<span class="bu">input</span>: Inputs, output: Outputs, session: Session) <span class="op">-&gt;</span> <span class="va">None</span>:</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    logger.info(<span class="st">"Session </span><span class="sc">%s</span><span class="st"> started"</span>, session.<span class="bu">id</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    session.on_ended(<span class="kw">lambda</span>: logger.info(<span class="st">"Session </span><span class="sc">%s</span><span class="st"> ended"</span>, session.<span class="bu">id</span>))</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        selected_vars <span class="op">=</span> var_input_server(<span class="st">"vars"</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>        selected_aes <span class="op">=</span> aes_input_server(<span class="st">"aes"</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        scatter_display_server(</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"plot"</span>,</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>            df<span class="op">=</span>load_movies(),</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>            var_inputs<span class="op">=</span>selected_vars,</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>            aes_inputs<span class="op">=</span>selected_aes,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> <span class="pp">Exception</span>:</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>        logger.exception(<span class="st">"Could not start the modules (session </span><span class="sc">%s</span><span class="st">)"</span>, session.<span class="bu">id</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    logger.debug(<span class="st">"app_server finished (session </span><span class="sc">%s</span><span class="st">)"</span>, session.<span class="bu">id</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>session.on_ended()</code> runs the <code>lambda</code> when the browser disconnects. The <code>try</code> block catches any error raised while the module servers start, logs it, then raises it again so Shiny still sees it.</p>
+<p>Inside a module, the log calls sit at the start of the server function and in a <code>reactive.effect</code> that runs when the inputs change. The variables module logs each new selection at <code>DEBUG</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_var_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19" data-filename="src/pyap/mod_var_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="at">@module.server</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> var_input_server(<span class="bu">input</span>, output, session):</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    logger.debug(<span class="st">"var_input_server started (session </span><span class="sc">%s</span><span class="st">)"</span>, session.<span class="bu">id</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.effect</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.event</span>(<span class="bu">input</span>.x, <span class="bu">input</span>.y, <span class="bu">input</span>.z, ignore_init<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _log_vars():</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        logger.debug(</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"Variables: x=</span><span class="sc">%s</span><span class="st">, y=</span><span class="sc">%s</span><span class="st">, z=</span><span class="sc">%s</span><span class="st"> (session </span><span class="sc">%s</span><span class="st">)"</span>,</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>            <span class="bu">input</span>.x(),</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>            <span class="bu">input</span>.y(),</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>            <span class="bu">input</span>.z(),</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>            session.<span class="bu">id</span>,</span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>        )</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.calc</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> selected():</span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> {<span class="st">"x"</span>: <span class="bu">input</span>.x(), <span class="st">"y"</span>: <span class="bu">input</span>.y(), <span class="st">"z"</span>: <span class="bu">input</span>.z()}</span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> selected</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The aesthetics module uses three levels in one effect. The sliders already limit <code>alpha</code> and <code>size</code>, so the <code>WARNING</code> and <code>ERROR</code> branches only run if a bad value gets past them:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_aes_input.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20" data-filename="src/pyap/mod_aes_input.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.effect</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.event</span>(<span class="bu">input</span>.alpha, <span class="bu">input</span>.size, ignore_init<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _check_aes():</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>        alpha, size <span class="op">=</span> <span class="bu">input</span>.alpha(), <span class="bu">input</span>.size()</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> <span class="dv">0</span> <span class="op">&lt;=</span> alpha <span class="op">&lt;=</span> <span class="dv">1</span>:</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>            logger.warning(<span class="st">"alpha=</span><span class="sc">%s</span><span class="st"> is not in 0 to 1 (session </span><span class="sc">%s</span><span class="st">)"</span>, alpha, session.<span class="bu">id</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">elif</span> size <span class="op">&lt;=</span> <span class="dv">0</span>:</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>            logger.error(<span class="st">"size=</span><span class="sc">%s</span><span class="st"> must be positive (session </span><span class="sc">%s</span><span class="st">)"</span>, size, session.<span class="bu">id</span>)</span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>            logger.debug(</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Aesthetics: alpha=</span><span class="sc">%s</span><span class="st">, size=</span><span class="sc">%s</span><span class="st"> (session </span><span class="sc">%s</span><span class="st">)"</span>, alpha, size, session.<span class="bu">id</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>            )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="co_box_percent_s" class="cell" data-execution_count="5">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Pass values as arguments, not f-strings</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>logger.debug("Variables: x=%s", input.x())</code> builds the message only if <code>DEBUG</code> is turned on. An f-string builds it every time, even when the record is dropped. Keep the log calls at the edges of an operation, too: a <code>DEBUG</code> call inside a <code>render</code> function runs on every redraw.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="logging-the-caught-error" class="level2" data-number="13.7">
+<h2 data-number="13.7" class="anchored" data-anchor-id="logging-the-caught-error"><span class="header-section-number">13.7</span> Logging the caught error</h2>
+<p>The display module still reads <code>aes_vals["x"]</code>, and the aesthetics module still returns the key <code>"title"</code>. On <code>13_logging</code>, the plot code sits in a <code>try</code> block that catches the error, logs it, and shows the user a short message in its place:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21" data-filename="src/pyap/mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.plot</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> scatterplot():</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>        logger.debug(<span class="st">"Preparing scatterplot (session </span><span class="sc">%s</span><span class="st">)"</span>, session.<span class="bu">id</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">try</span>:</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>            var_vals <span class="op">=</span> var_inputs()</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>            aes_vals <span class="op">=</span> aes_inputs()</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> scatter_plot(</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>                df<span class="op">=</span>df,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                x_var<span class="op">=</span>var_vals[<span class="st">"x"</span>],</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>                y_var<span class="op">=</span>var_vals[<span class="st">"y"</span>],</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>                col_var<span class="op">=</span>var_vals[<span class="st">"z"</span>],</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>                alpha_var<span class="op">=</span>aes_vals[<span class="st">"alpha"</span>],</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>                size_var<span class="op">=</span>aes_vals[<span class="st">"size"</span>],</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>                title<span class="op">=</span>aes_vals[<span class="st">"x"</span>],</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>            )</span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">except</span> (<span class="pp">KeyError</span>, <span class="pp">ValueError</span>) <span class="im">as</span> e:</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>            logger.exception(<span class="st">"Failed to render scatterplot (session </span><span class="sc">%s</span><span class="st">)"</span>, session.<span class="bu">id</span>)</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> SafeException(</span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>                <span class="st">"The scatter plot could not be drawn. See the log for details."</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>            ) <span class="im">from</span> e</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>logger.exception()</code> logs at <code>ERROR</code> and adds the traceback. It only makes sense inside an <code>except</code> block. The <code>except</code> names <code>KeyError</code> and <code>ValueError</code> rather than <code>Exception</code>, so Shiny’s own silent exceptions (from <code>req()</code> and inputs that aren’t set yet) pass through. <code>SafeException</code> is the Shiny exception whose message the user is allowed to see.</p>
+<section id="running-the-app-with-a-log-file" class="level3" data-number="13.7.1">
+<h3 data-number="13.7.1" class="anchored" data-anchor-id="running-the-app-with-a-log-file"><span class="header-section-number">13.7.1</span> Running the app with a log file</h3>
+<p>Now we can launch the app at <code>DEBUG</code> and send the log to a file. <code>BROWSER=/usr/bin/true</code> keeps a browser from opening, <code>PYTHONUNBUFFERED=1</code> stops Python from holding output back, and <code>MPLBACKEND=Agg</code> draws plots without a window:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="va">BROWSER</span><span class="op">=</span>/usr/bin/true <span class="va">PYTHONUNBUFFERED</span><span class="op">=</span>1 <span class="va">MPLBACKEND</span><span class="op">=</span>Agg <span class="va">PYAP_LOG_LEVEL</span><span class="op">=</span>DEBUG <span class="va">PYAP_LOG_FILE</span><span class="op">=</span>_logs/app.log <span class="ex">uv</span> run pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>One session set a plot title and clicked the Update plot title button. Then the session closed and the server stopped. The console is below. I’ve shortened each session id to <code>SID</code> and trimmed the traceback frames to their last lines:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:10,366 INFO     pyap.app: Launching pyap at http://127.0.0.1:8000</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>INFO:     Started server process [83169]</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application startup.</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>INFO:     Application startup complete.</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51842 - "GET / HTTP/1.1" 200 OK</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51843 - "GET / HTTP/1.1" 200 OK</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51844 - "WebSocket /websocket/" [accepted]</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>INFO:     connection open</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,358 INFO     pyap.app: Session SID started</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,359 DEBUG    pyap.mod_var_input: var_input_server started (session SID)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,363 DEBUG    pyap.mod_aes_input: aes_input_server started (session SID)</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,365 DEBUG    pyap.mod_scatter_display: scatter_display_server started (session SID)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,368 DEBUG    pyap.app: app_server finished (session SID)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,369 DEBUG    pyap.mod_var_input: Variables: x=critics_score, y=audience_score, z=mpaa_rating (session SID)</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,369 DEBUG    pyap.mod_aes_input: Aesthetics: alpha=0.4, size=2 (session SID)</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,370 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,371 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>The above exception was the direct cause of the following exception:</span>
+<span id="cb23-25"><a href="#cb23-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-26"><a href="#cb23-26" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb23-27"><a href="#cb23-27" aria-hidden="true" tabindex="-1"></a>shiny.types.SafeException: The scatter plot could not be drawn. See the log for details.</span>
+<span id="cb23-28"><a href="#cb23-28" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:13,358 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)</span>
+<span id="cb23-29"><a href="#cb23-29" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:13,359 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)</span>
+<span id="cb23-30"><a href="#cb23-30" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb23-31"><a href="#cb23-31" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb23-32"><a href="#cb23-32" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb23-33"><a href="#cb23-33" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb23-34"><a href="#cb23-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-35"><a href="#cb23-35" aria-hidden="true" tabindex="-1"></a>The above exception was the direct cause of the following exception:</span>
+<span id="cb23-36"><a href="#cb23-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-37"><a href="#cb23-37" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb23-38"><a href="#cb23-38" aria-hidden="true" tabindex="-1"></a>shiny.types.SafeException: The scatter plot could not be drawn. See the log for details.</span>
+<span id="cb23-39"><a href="#cb23-39" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:15,359 INFO     pyap.app: Session SID ended</span>
+<span id="cb23-40"><a href="#cb23-40" aria-hidden="true" tabindex="-1"></a>INFO:     Shutting down</span>
+<span id="cb23-41"><a href="#cb23-41" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application shutdown.</span>
+<span id="cb23-42"><a href="#cb23-42" aria-hidden="true" tabindex="-1"></a>INFO:     Application shutdown complete.</span>
+<span id="cb23-43"><a href="#cb23-43" aria-hidden="true" tabindex="-1"></a>INFO:     Finished server process [83169]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <code>pyap</code> lines and the <code>uvicorn</code> lines share the terminal, and the format tells them apart. Each <code>pyap</code> line names its module, so we can follow the session from <code>pyap.app</code> through the three module servers to the failed render. The render runs twice: once on start, and once after the title button is clicked.</p>
+<p>Each failure prints two tracebacks. The first comes from our <code>logger.exception()</code> call. The second comes from Shiny, which prints the <code>SafeException</code> (and the <code>KeyError</code> behind it) itself, outside of <code>logging</code>. Shiny sends the <code>SafeException</code> text to the browser in place of the plot: <code>The scatter plot could not be drawn. See the log for details.</code></p>
+<p>The log file holds only the records from <code>logging</code>, with the full traceback:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> _logs/app.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:10,366 INFO     pyap.app: Launching pyap at http://127.0.0.1:8000</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,358 INFO     pyap.app: Session SID started</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,359 DEBUG    pyap.mod_var_input: var_input_server started (session SID)</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,363 DEBUG    pyap.mod_aes_input: aes_input_server started (session SID)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,365 DEBUG    pyap.mod_scatter_display: scatter_display_server started (session SID)</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,368 DEBUG    pyap.app: app_server finished (session SID)</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,369 DEBUG    pyap.mod_var_input: Variables: x=critics_score, y=audience_score, z=mpaa_rating (session SID)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,369 DEBUG    pyap.mod_aes_input: Aesthetics: alpha=0.4, size=2 (session SID)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,370 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:11,371 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)</span>
+<span id="cb25-11"><a href="#cb25-11" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb25-12"><a href="#cb25-12" aria-hidden="true" tabindex="-1"></a>  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 82, in scatterplot</span>
+<span id="cb25-13"><a href="#cb25-13" aria-hidden="true" tabindex="-1"></a>    title=aes_vals["x"],</span>
+<span id="cb25-14"><a href="#cb25-14" aria-hidden="true" tabindex="-1"></a>          ~~~~~~~~^^^^^</span>
+<span id="cb25-15"><a href="#cb25-15" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb25-16"><a href="#cb25-16" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:13,358 DEBUG    pyap.mod_scatter_display: Preparing scatterplot (session SID)</span>
+<span id="cb25-17"><a href="#cb25-17" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:13,359 ERROR    pyap.mod_scatter_display: Failed to render scatterplot (session SID)</span>
+<span id="cb25-18"><a href="#cb25-18" aria-hidden="true" tabindex="-1"></a>Traceback (most recent call last):</span>
+<span id="cb25-19"><a href="#cb25-19" aria-hidden="true" tabindex="-1"></a>  File "/Users/mjfrigaard/projects/apps/Python/pyap/src/pyap/mod_scatter_display.py", line 82, in scatterplot</span>
+<span id="cb25-20"><a href="#cb25-20" aria-hidden="true" tabindex="-1"></a>    title=aes_vals["x"],</span>
+<span id="cb25-21"><a href="#cb25-21" aria-hidden="true" tabindex="-1"></a>          ~~~~~~~~^^^^^</span>
+<span id="cb25-22"><a href="#cb25-22" aria-hidden="true" tabindex="-1"></a>KeyError: 'x'</span>
+<span id="cb25-23"><a href="#cb25-23" aria-hidden="true" tabindex="-1"></a>2026-12-07 08:16:15,359 INFO     pyap.app: Session SID ended</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="reading-the-log" class="level3" data-number="13.7.2">
+<h3 data-number="13.7.2" class="anchored" data-anchor-id="reading-the-log"><span class="header-section-number">13.7.2</span> Reading the log</h3>
+<p>The file points straight at the bug: line 82 of <code>mod_scatter_display.py</code>, <code>title=aes_vals["x"]</code>. That’s the line we fixed in the <a href="./debug_apps.html">Debugging Shiny Apps</a> chapter, without a debugger this time. The one line fix is the same:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/mod_scatter_display.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26" data-filename="src/pyap/mod_scatter_display.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>                title<span class="op">=</span>aes_vals[<span class="st">"title"</span>],</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The first <code>pyap</code> line in both outputs is <code>Launching pyap at ...</code>. <code>Creating the movies app</code> and <code>Loaded 651 rows ...</code> are missing, because they’re written during the import, before <code>run()</code> sets up logging.</p>
+</section>
+</section>
+<section id="keeping-log-files-out-of-git" class="level2" data-number="13.8">
+<h2 data-number="13.8" class="anchored" data-anchor-id="keeping-log-files-out-of-git"><span class="header-section-number">13.8</span> Keeping log files out of git</h2>
+<p>Log files change on every run, and they can hold details about users and servers. They don’t belong in the repository. <code>13_logging</code> adds two lines to <code>.gitignore</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>.gitignore</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27" data-filename=".gitignore"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a># Logs</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>_logs/</span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>*.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>git check-ignore</code> confirms that the file from the run above is ignored, and which rule ignores it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> check-ignore <span class="at">-v</span> _logs/app.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>.gitignore:21:_logs/    _logs/app.log</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>git status --short</code> showed no <code>_logs/</code> entry while the file existed. This is one place the Python app differs from <code>sap</code>, which commits an example <code>_logs/app_log.txt</code>. I’ve found it’s easier to keep every log out of git than to decide which ones are safe to share.</p>
+<div id="co_box_no_secrets" class="cell" data-execution_count="6">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">Keep secrets out of the log</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Never log passwords, tokens, API keys, connection strings, or request headers. Log input names, row counts, and file names, not the text a user typed or the contents of a file they uploaded. <code>pyap</code> logs the selected variable names and slider values, never the plot title.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="recap" class="level2" data-number="13.9">
+<h2 data-number="13.9" class="anchored" data-anchor-id="recap"><span class="header-section-number">13.9</span> Recap</h2>
+<p>In this chapter we added logging to <code>pyap</code> with the standard library:</p>
+<ol type="1">
+<li>Every module creates <code>logger = logging.getLogger(__name__)</code>. The names form a tree under <code>pyap</code>, so one level on <code>pyap</code> controls every module.</li>
+<li><code>__init__.py</code> adds only a <code>NullHandler</code>. <code>import pyap</code> leaves <code>[&lt;NullHandler (NOTSET)&gt;]</code> on <code>pyap</code> and no handlers on the root logger.</li>
+<li><code>configure_logging()</code> in <code>src/pyap/logs.py</code> adds named handlers (<code>pyap-console</code>, and <code>pyap-file</code> when <code>PYAP_LOG_FILE</code> is set) to the root logger. Calling it twice adds nothing new and removes nothing it didn’t add.</li>
+<li>Only <code>run()</code> and the root <code>app.py</code> call <code>configure_logging()</code>. <code>uv run shiny run pyap.app:app</code> prints no <code>pyap</code> lines, and records written during the import are dropped.</li>
+<li><code>ERROR</code> is for caught failures, <code>WARNING</code> for odd but handled values, <code>INFO</code> for milestones, and <code>DEBUG</code> for developer detail. <code>PYAP_LOG_LEVEL</code> picks which ones we see.</li>
+<li>Log calls in module servers carry <code>session.id</code>, and <code>logger.exception()</code> records the <code>KeyError</code> with its traceback while the user sees a <code>SafeException</code> message.</li>
+<li><code>_logs/</code> and <code>*.log</code> are in <code>.gitignore</code>.</li>
+</ol>
+<p>This chapter ends the Debugging part of the book. We’ve stepped through <code>pyap</code> with a debugger, printed its values, followed its modules, and now it keeps its own log. In the next part, <a href="./tests.html">Testing</a>, we’ll write tests with <code>pytest</code> that catch bugs like the <code>KeyError</code> before anyone runs the app.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://docs.python.org/3/howto/logging.html">Logging HOWTO</a>: when to use each level, and <a href="https://docs.python.org/3/howto/logging.html#configuring-logging-for-a-library">configuring logging for a library</a>.</li>
+<li><a href="https://docs.python.org/3/library/logging.html"><code>logging</code></a>: the API reference for loggers, handlers, and <code>Logger.exception()</code>.</li>
+<li><a href="https://docs.python.org/3/library/logging.handlers.html"><code>logging.handlers</code></a>: <code>NullHandler</code>, <code>RotatingFileHandler</code>, and the other handlers.</li>
+<li><a href="https://docs.python.org/3/howto/logging-cookbook.html">Logging Cookbook</a>: recipes for files, multiple handlers, and formats.</li>
+<li><a href="https://shiny.posit.co/py/api/core/Session.html"><code>Session</code></a>: the Shiny for Python reference for <code>session.id</code> and <code>session.on_ended()</code>.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +2158,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/logging.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/logging.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

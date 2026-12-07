@@ -28,6 +28,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -52,9 +87,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-b061eedb331bbb24b5dc7970ca91f966.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-0399d8b1115fec79224b7ce5be4dc326.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-4007052b10b8837c25cb7e4c6e62d079.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-27777a852b1241a0ef5416bcc156d92e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,28 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#print-debugging" id="toc-print-debugging" class="nav-link active" data-scroll-target="#print-debugging"><span class="header-section-number">11.1</span> Print debugging</a></li>
+  <li><a href="#printing-reactive-values" id="toc-printing-reactive-values" class="nav-link" data-scroll-target="#printing-reactive-values"><span class="header-section-number">11.2</span> Printing reactive values</a>
+  <ul>
+  <li><a href="#print-in-a-reactive-effect" id="toc-print-in-a-reactive-effect" class="nav-link" data-scroll-target="#print-in-a-reactive-effect"><span class="header-section-number">11.2.1</span> Print in a reactive effect</a></li>
+  <li><a href="#where-the-effect-fits" id="toc-where-the-effect-fits" class="nav-link" data-scroll-target="#where-the-effect-fits"><span class="header-section-number">11.2.2</span> Where the effect fits</a></li>
+  <li><a href="#read-the-terminal" id="toc-read-the-terminal" class="nav-link" data-scroll-target="#read-the-terminal"><span class="header-section-number">11.2.3</span> Read the terminal</a></li>
+  </ul></li>
+  <li><a href="#showing-values-in-the-ui" id="toc-showing-values-in-the-ui" class="nav-link" data-scroll-target="#showing-values-in-the-ui"><span class="header-section-number">11.3</span> Showing values in the UI</a>
+  <ul>
+  <li><a href="#module-values" id="toc-module-values" class="nav-link" data-scroll-target="#module-values"><span class="header-section-number">11.3.1</span> Module values</a></li>
+  <li><a href="#app-values" id="toc-app-values" class="nav-link" data-scroll-target="#app-values"><span class="header-section-number">11.3.2</span> App values</a></li>
+  <li><a href="#namespaces-in-the-printed-values" id="toc-namespaces-in-the-printed-values" class="nav-link" data-scroll-target="#namespaces-in-the-printed-values"><span class="header-section-number">11.3.3</span> Namespaces in the printed values</a></li>
+  </ul></li>
+  <li><a href="#print-statements-are-temporary" id="toc-print-statements-are-temporary" class="nav-link" data-scroll-target="#print-statements-are-temporary"><span class="header-section-number">11.4</span> Print statements are temporary</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">11.5</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug_print.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -660,9 +719,413 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers using <code>print()</code> and <code>logging.debug()</code> as lightweight, quick debugging tools inside Shiny server functions and reactive expressions.</p>
+<p>In <a href="./debugger.html">The Python Debugger</a> chapter, we paused <code>pyap</code> with breakpoints and inspected its state one line at a time. A debugger gives us full control, but it also stops the app. Sometimes we only want to watch values change while the app keeps running. This chapter covers print debugging: adding <code>print()</code> calls to server code, reading their output in the terminal, and showing reactive values in the app’s UI.</p>
+<div id="co_box_comparison_to_r_print_debug" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R print debugging</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/debug_print.html">Print debugging</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll recognize the tools in this chapter:</p>
+<ul>
+<li><code>observe()</code> with <code>bindEvent()</code> around <code>cat()</code> and <code>print()</code> becomes a <code>reactive.effect</code> with <code>reactive.event()</code> around <code>print()</code></li>
+<li><code>verbatimTextOutput()</code> and <code>renderPrint()</code> become <code>ui.output_code()</code> and <code>render.code</code></li>
+<li><code>reactiveValuesToList(input, all.names = TRUE)</code> has no direct match, but <code>dir(input)</code> returns the ids of every input in the session</li>
+</ul>
+<p>The printed output lands in the same place in both languages: the R console in R, and the terminal running the app in Python.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The code for this chapter is in the <code>11_debug-print</code> branch of <code>pyap</code>, which builds on <code>10_debugger</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart LR
+    B10("&lt;strong&gt;10_debugger&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;pdb&lt;/code&gt; and&lt;br/&gt;&lt;code&gt;launch.json&lt;/code&gt;")
+    B11("&lt;strong&gt;11_debug-print&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;print()&lt;/code&gt; and&lt;br/&gt;&lt;code&gt;render.code&lt;/code&gt;")
+    B121("&lt;strong&gt;12.1_debug-mods&lt;/strong&gt;&lt;br/&gt;next chapter")
+
+    B10 --&gt; B11 --&gt; B121
+
+    classDef branch fill:#FFFFFF,color:#000000,stroke:#808080
+    classDef current fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    class B10,B121 branch
+    class B11 current
+</pre>
+</div>
+<p></p><figcaption> The branch in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="print-debugging" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="print-debugging"><span class="header-section-number">11.1</span> Print debugging</h2>
+<p>Print debugging means adding <code>print()</code> calls to a function so it reports its values as it runs. It’s the oldest debugging technique there is. I’ve found it’s still the fastest way to answer a narrow question, such as “which variable did the user pick?” We don’t need an IDE, a launch configuration, or a paused app. We add a line, run the app, and read the output.</p>
+<p>The catch in a Shiny app is the question of where that output goes. A Shiny for Python app runs as two programs. One is a Python server process on our machine, and the other is a page in the browser that talks to it over a websocket. Every <code>print()</code> in <code>pyap</code> runs in the server process, so its output goes to the terminal that started the server:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Dev(["Developer"])
+    subgraph Term["&lt;strong&gt;Terminal&lt;/strong&gt;"]
+        Run("&lt;code&gt;uv run pyap&lt;/code&gt;&lt;br/&gt;server process")
+        Out[\"&lt;code&gt;print()&lt;/code&gt; output"\]
+    end
+    subgraph Browser["&lt;strong&gt;Browser&lt;/strong&gt;"]
+        Page("App page")
+        UIOut[\"&lt;code&gt;ui.output_code()&lt;/code&gt;&lt;br/&gt;values"\]
+        DevTools("Developer tools&lt;br/&gt;console")
+    end
+    Dev --&gt; Run
+    Run --&gt; Out
+    Run &lt;--&gt;|"websocket"| Page
+    Page --&gt; UIOut
+    Page -.-&gt;|"no Python output"| DevTools
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef box fill:#FFFFFF,color:#000000,stroke:#808080
+    class Run,Out,Page,UIOut node
+    class DevTools,Dev box
+    style Term fill:#FFFFFF,color:#000000,stroke:#808080
+    style Browser fill:#FFFFFF,color:#000000,stroke:#808080
+</pre>
+</div>
+<p></p><figcaption> Where print debugging output appears</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The browser’s developer tools console shows JavaScript messages, not Python output, so it’s the wrong place to look. If we want to see values in the browser, we have to send them there as an output. This chapter covers both routes: <code>print()</code> to the terminal, and <code>render.code</code> to the UI.</p>
+</section>
+<section id="printing-reactive-values" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="printing-reactive-values"><span class="header-section-number">11.2</span> Printing reactive values</h2>
+<p>Printing an input in a Shiny app takes one more step than printing a variable in a script. Input values like <code>input.x()</code> can only be read inside a reactive context. In the previous chapter, calling <code>input.x()</code> at the top of the module server body (outside any reactive function) raised this error:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>RuntimeError: No current reactive context</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The same rule applies to <code>print()</code>. A bare <code>print(input.x())</code> in the server body fails, and even if it worked, it would only run once, when the session starts. We want the print to run every time the input changes, so it belongs inside a reactive effect.</p>
+<section id="print-in-a-reactive-effect" class="level3" data-number="11.2.1">
+<h3 data-number="11.2.1" class="anchored" data-anchor-id="print-in-a-reactive-effect"><span class="header-section-number">11.2.1</span> Print in a reactive effect</h3>
+<p><code>11_debug-print</code> adds a reactive effect to <code>var_input_server()</code> in <code>src/pyap/mod_var_input.py</code>. The effect prints a label and a dictionary of the three selected variables:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># print debugging: print the selected variables to the console</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.effect</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">@reactive.event</span>(<span class="bu">input</span>.x, <span class="bu">input</span>.y, <span class="bu">input</span>.z, ignore_init<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _print_vars():</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Selected x, y, and color:"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>({<span class="st">"x"</span>: <span class="bu">input</span>.x(), <span class="st">"y"</span>: <span class="bu">input</span>.y(), <span class="st">"color"</span>: <span class="bu">input</span>.z()})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each decorator has a job:</p>
+<ol type="1">
+<li><code>reactive.effect</code> gives the function a reactive context, so it can read inputs and run for its side effect (printing).</li>
+<li><code>reactive.event()</code> limits the triggers to <code>x</code>, <code>y</code>, and <code>z</code>. Changing the alpha or size sliders won’t print anything.</li>
+<li><code>ignore_init=False</code> makes the effect also run once when the session starts, so we see the starting values.</li>
+</ol>
+<p>The R version of this chapter binds the observer to <code>c(input$x, input$y, input$x)</code>, a typo that means the color input never triggers it. The Python version lists all three inputs.</p>
+</section>
+<section id="where-the-effect-fits" class="level3" data-number="11.2.2">
+<h3 data-number="11.2.2" class="anchored" data-anchor-id="where-the-effect-fits"><span class="header-section-number">11.2.2</span> Where the effect fits</h3>
+<p>The effect sits beside the calculations that feed the plot, but it doesn’t change them. It reads the same inputs as <code>selected()</code>, the reactive calculation that <code>var_input_server()</code> returns to <code>scatter_display_server()</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph VarInput["&lt;strong&gt;var_input_server()&lt;/strong&gt;"]
+        Inputs[/"&lt;code&gt;input.x()&lt;/code&gt;, &lt;code&gt;input.y()&lt;/code&gt;,&lt;br/&gt;&lt;code&gt;input.z()&lt;/code&gt;, alpha, size"/]
+        Effect("&lt;code&gt;_print_vars()&lt;/code&gt;&lt;br/&gt;reactive effect")
+        VarVals("&lt;code&gt;var_vals()&lt;/code&gt;&lt;br/&gt;&lt;code&gt;render.code&lt;/code&gt;")
+        Selected[["&lt;code&gt;selected()&lt;/code&gt;&lt;br/&gt;reactive calc"]]
+    end
+    subgraph Display["&lt;strong&gt;scatter_display_server()&lt;/strong&gt;"]
+        Plot("&lt;code&gt;scatterplot()&lt;/code&gt;&lt;br/&gt;&lt;code&gt;render.plot&lt;/code&gt;")
+    end
+    Console[\"Terminal"\]
+    UI[\"App UI"\]
+
+    Inputs --&gt; Effect
+    Inputs --&gt; VarVals
+    Inputs --&gt; Selected
+    Selected --&gt;|"&lt;code&gt;var_inputs&lt;/code&gt;"| Plot
+    Effect -.-&gt; Console
+    VarVals -.-&gt; UI
+    Plot --&gt; UI
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef io fill:#FFFFFF,color:#000000,stroke:#808080
+    class Effect,VarVals,Selected,Plot node
+    class Inputs,Console,UI io
+    style VarInput fill:#FFFFFF,color:#000000,stroke:#808080
+    style Display fill:#FFFFFF,color:#000000,stroke:#808080
+</pre>
+</div>
+<p></p><figcaption> The printed values in the reactive flow of pyap</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The dotted lines are the debugging outputs. We can remove both without touching the solid path from the inputs to the plot.</p>
+</section>
+<section id="read-the-terminal" class="level3" data-number="11.2.3">
+<h3 data-number="11.2.3" class="anchored" data-anchor-id="read-the-terminal"><span class="header-section-number">11.2.3</span> Read the terminal</h3>
+<p>The printed values appear in the terminal that launched the app. That’s the terminal running <code>uv run pyap</code>, or <code>uv run shiny run pyap.app:app</code> if we start the server with the Shiny command line. The session below used the second form, with <code>PYTHONUNBUFFERED=1</code> so Python writes each <code>print()</code> right away instead of holding it in a buffer:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONUNBUFFERED</span><span class="op">=</span>1 <span class="ex">uv</span> run shiny run pyap.app:app</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>During the session, the x variable changed to <code>runtime</code>, and then the color variable changed to <code>genre</code> (along with the alpha slider). The server console shows the startup values, then one print for each change:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>INFO:     Started server process [79313]</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application startup.</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>INFO:     Application startup complete.</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>INFO:     Uvicorn running on http://127.0.0.1:PORT (Press CTRL+C to quit)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51672 - "GET / HTTP/1.1" 200 OK</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>INFO:     127.0.0.1:51673 - "WebSocket /websocket/" [accepted]</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>INFO:     connection open</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>Selected x, y, and color:</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>{'x': 'critics_score', 'y': 'audience_score', 'color': 'mpaa_rating'}</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>Selected x, y, and color:</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>{'x': 'runtime', 'y': 'audience_score', 'color': 'mpaa_rating'}</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>Selected x, y, and color:</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>{'x': 'runtime', 'y': 'audience_score', 'color': 'genre'}</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>INFO:     Shutting down</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>INFO:     Waiting for application shutdown.</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>INFO:     Application shutdown complete.</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>INFO:     Finished server process [79313]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The print lines are mixed in with the server’s own <code>INFO:</code> lines, which is typical of print debugging. The alpha change didn’t produce a fourth print, which confirms that <code>reactive.event()</code> only listens to <code>x</code>, <code>y</code>, and <code>z</code>.</p>
+<div id="co_box_unbuffered" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-caution no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span><span style="font-weight: bold; font-size: 1.05em;">Missing print output</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>When the terminal is attached to the server, <code>print()</code> output shows up as the app runs. When the output is redirected (to a file, or through a pipe), Python buffers it, and the lines can appear late or not until the server stops. Set the <code>PYTHONUNBUFFERED</code> environment variable (or run Python with <code>-u</code>) to write each line right away:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="va">PYTHONUNBUFFERED</span><span class="op">=</span>1 <span class="ex">uv</span> run pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="showing-values-in-the-ui" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="showing-values-in-the-ui"><span class="header-section-number">11.3</span> Showing values in the UI</h2>
+<p>A <code>print()</code> call only gives us a snapshot of the values at the moment it runs, and only in the terminal. If we want to watch the values next to the inputs that change them, we can render them in the app itself. <code>11_debug-print</code> does this at two levels: inside the input module, and in the app server.</p>
+<section id="module-values" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="module-values"><span class="header-section-number">11.3.1</span> Module values</h3>
+<p>The module UI function, <code>var_input_ui()</code>, gets a code output below the three dropdowns:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>        ui.output_code(<span class="st">"var_vals"</span>),</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The matching render function goes in <code>var_input_server()</code>. <code>render.code</code> shows its return value in a monospaced block, and <code>pformat()</code> from the standard library <code>pprint</code> module formats the dictionary. <code>sort_dicts=False</code> keeps the keys in the order we wrote them:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># print debugging: show the selected variables in the UI</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.code</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> var_vals():</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pformat(</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>            {<span class="st">"x"</span>: <span class="bu">input</span>.x(), <span class="st">"y"</span>: <span class="bu">input</span>.y(), <span class="st">"color"</span>: <span class="bu">input</span>.z()}, sort_dicts<span class="op">=</span><span class="va">False</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A render function is already a reactive context, so <code>var_vals()</code> can read the inputs without a <code>reactive.effect</code>. It updates every time <code>x</code>, <code>y</code>, or <code>z</code> changes. After the x variable changed to <code>runtime</code>, the sidebar showed:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>{'x': 'runtime', 'y': 'audience_score', 'color': 'mpaa_rating'}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div id="co_box_output_code" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">ui.output_text_verbatim() is deprecated</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Older Shiny for Python examples use <code>ui.output_text_verbatim()</code> with <code>render.text</code> for monospaced output. In Shiny 1.8.0 (the version in <code>pyap</code>’s <code>uv.lock</code>) that function raises a <code>ShinyDeprecationWarning</code> that says to use <code>ui.output_code()</code> and <code>render.code</code> instead, so <code>pyap</code> uses those.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="app-values" class="level3" data-number="11.3.2">
+<h3 data-number="11.3.2" class="anchored" data-anchor-id="app-values"><span class="header-section-number">11.3.2</span> App values</h3>
+<p>In R, <code>reactiveValuesToList(input, all.names = TRUE)</code> collects every input in the session into one list. Shiny for Python doesn’t have a matching function, but <code>dir(input)</code> returns the id of every input the session holds, and <code>input[key]()</code> reads each one. <code>11_debug-print</code> puts this in a render function in <code>app_server()</code> in <code>src/pyap/app.py</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    <span class="co"># print debugging: show every input (module inputs have the module id)</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">@render.code</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> app_vals():</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> pformat({key: <span class="bu">input</span>[key]() <span class="cf">for</span> key <span class="kw">in</span> <span class="bu">dir</span>(<span class="bu">input</span>)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Using <code>dir()</code> this way isn’t part of the documented Shiny API, so it’s a debugging aid, not something to build app logic on. <code>app_ui()</code> places the output in the main area, above the plot:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>        ui.strong(ui.code(<span class="st">"app_server()"</span>), <span class="st">" reactive values"</span>),</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>        ui.output_code(<span class="st">"app_vals"</span>),</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>At startup, <code>app_vals</code> showed every input in the session. The session in this chapter came from a scripted client rather than a browser, so a browser will send its own (longer) set of <code>.clientdata_</code> entries:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>{'.clientdata_output_app_vals_hidden': False,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a> '.clientdata_output_plot-scatterplot_height': 400,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a> '.clientdata_output_plot-scatterplot_hidden': False,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a> '.clientdata_output_plot-scatterplot_width': 600,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a> '.clientdata_output_vars-var_vals_hidden': False,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a> '.clientdata_pixelratio': 1,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a> '.clientdata_singletons': '',</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a> '.clientdata_url_hash_initial': '',</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a> '.clientdata_url_hostname': '127.0.0.1',</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a> '.clientdata_url_pathname': '/',</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a> '.clientdata_url_port': '0',</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a> '.clientdata_url_protocol': 'http:',</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a> '.clientdata_url_search': '',</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a> 'vars-alpha': 0.4,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a> 'vars-plot_title': '',</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a> 'vars-size': 2,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a> 'vars-update_plot_title': 0,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a> 'vars-x': 'critics_score',</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a> 'vars-y': 'audience_score',</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a> 'vars-z': 'mpaa_rating'}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="namespaces-in-the-printed-values" class="level3" data-number="11.3.3">
+<h3 data-number="11.3.3" class="anchored" data-anchor-id="namespaces-in-the-printed-values"><span class="header-section-number">11.3.3</span> Namespaces in the printed values</h3>
+<p>The two outputs print the same inputs under different names. Inside the module, <code>var_vals</code> reads <code>input.x()</code>, and the module’s namespace is hidden from us. At the app level, <code>app_vals</code> sees the full ids: <code>vars-x</code>, <code>vars-y</code>, and <code>vars-z</code>, where <code>vars</code> is the id we passed to <code>var_input_ui("vars")</code> and <code>var_input_server("vars")</code>. Even the output ids carry the prefix, such as <code>.clientdata_output_vars-var_vals_hidden</code>.</p>
+<p>This difference is useful for debugging. Say a module doesn’t receive a value. Comparing the module’s view with the app’s view tells us whether the id was namespaced the way we expected. We’ll lean on this in the next chapter.</p>
+</section>
+</section>
+<section id="print-statements-are-temporary" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="print-statements-are-temporary"><span class="header-section-number">11.4</span> Print statements are temporary</h2>
+<p>Print debugging is quick to add, and that’s also why it’s easy to leave behind. The prints in <code>_print_vars()</code> run for every user, in every session, and they write to whatever terminal or log the server has. In my experience, debugging code left in an app ends up as noise that hides the messages we actually need. The three techniques in this part of the book trade setup for detail and permanence:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Q{"What do we&lt;br/&gt;need to know?"}
+    P("&lt;strong&gt;print()&lt;/strong&gt;&lt;br/&gt;one value, right now&lt;br/&gt;no setup, app keeps running")
+    D("&lt;strong&gt;Debugger&lt;/strong&gt;&lt;br/&gt;full state at one line&lt;br/&gt;app pauses")
+    L("&lt;strong&gt;logging&lt;/strong&gt;&lt;br/&gt;events over time&lt;br/&gt;levels, stays in the code")
+    Rm(["Remove before&lt;br/&gt;committing"])
+    Keep(["Keep in&lt;br/&gt;production"])
+
+    Q --&gt;|"quick check"| P
+    Q --&gt;|"why it breaks"| D
+    Q --&gt;|"what happened"| L
+    P --&gt; Rm
+    D --&gt; Rm
+    L --&gt; Keep
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef box fill:#FFFFFF,color:#000000,stroke:#808080
+    class P,D,L node
+    class Q,Rm,Keep box
+</pre>
+</div>
+<p></p><figcaption> Print debugging compared with the debugger and logging</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>The <code>pyap</code> branches follow this pattern. In <code>12.1_debug-mods</code>, <code>_print_vars()</code> is gone, and only the <code>render.code</code> outputs stay, because the next chapter uses them to debug module communication. By <code>13_logging</code>, every debugging output is removed and log calls from the standard library <code>logging</code> module take their place.</p>
+<p>I treat each print as a short loop: add it, run the app, read it, and take it out once it has answered the question:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    Start(["Question about&lt;br/&gt;a value"])
+    Add("i. Add &lt;code&gt;print()&lt;/code&gt; in a&lt;br/&gt;&lt;code&gt;reactive.effect&lt;/code&gt;, or a&lt;br/&gt;&lt;code&gt;render.code&lt;/code&gt; output")
+    Run("ii. Run &lt;code&gt;uv run pyap&lt;/code&gt;&lt;br/&gt;and change the inputs")
+    Read("iii. Read the terminal&lt;br/&gt;or the app UI")
+    Ans{"Answered?"}
+    Fix("iv. Fix the code")
+    Remove("v. Remove the&lt;br/&gt;debug code")
+    Done(["Commit"])
+
+    Start --&gt; Add --&gt; Run --&gt; Read --&gt; Ans
+    Ans --&gt;|"no"| Add
+    Ans --&gt;|"yes"| Fix --&gt; Remove --&gt; Done
+
+    classDef node fill:#4CBB9D,color:#FFFFFF,stroke:#4CBB9D
+    classDef box fill:#FFFFFF,color:#000000,stroke:#808080
+    class Add,Run,Read,Fix,Remove node
+    class Start,Ans,Done box
+</pre>
+</div>
+<p></p><figcaption> Adding and removing a temporary debug output</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<div id="co_box_print_cleanup" class="cell" data-execution_count="4">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Mark debugging code</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>In <code>11_debug-print</code>, each debugging function in the server code starts with a <code># print debugging:</code> comment, and the docstrings that describe the new outputs say “print debugging” too. A consistent marker makes the cleanup a search instead of a hunt:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> grep <span class="at">-n</span> <span class="st">"print debugging"</span> <span class="at">--</span> src</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <code>ui.output_code()</code> calls aren’t marked, so search for their ids (<code>var_vals</code> and <code>app_vals</code>) as well.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="recap" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="recap"><span class="header-section-number">11.5</span> Recap</h2>
+<p>In this chapter we added print debugging to <code>pyap</code>:</p>
+<ol type="1">
+<li><code>print()</code> in server code runs in the server process, so its output appears in the terminal running <code>uv run pyap</code>, not in the browser. Set <code>PYTHONUNBUFFERED=1</code> when the output is redirected.</li>
+<li>Inputs can only be read in a reactive context. A <code>reactive.effect</code> with <code>reactive.event()</code> prints the selected variables each time they change, and <code>ignore_init=False</code> prints the starting values too.</li>
+<li><code>ui.output_code()</code> and <code>render.code</code> (with <code>pformat()</code>) show values in the UI. <code>dir(input)</code> stands in for <code>reactiveValuesToList()</code> and shows the namespaced ids, such as <code>vars-x</code>.</li>
+<li>Print statements are temporary. <code>12.1_debug-mods</code> drops the console print, and <code>13_logging</code> replaces the remaining debugging outputs with log calls.</li>
+</ol>
+<p>In the next chapter, <a href="./debug_apps.html">Debugging Shiny Apps</a>, we’ll use these outputs to trace values as they move between modules.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://docs.python.org/3/library/functions.html#print"><code>print()</code></a>: the built-in function and its arguments.</li>
+<li><a href="https://docs.python.org/3/library/pprint.html">pprint</a>: <code>pformat()</code> and its options, including <code>sort_dicts</code>.</li>
+<li><a href="https://docs.python.org/3/using/cmdline.html#envvar-PYTHONUNBUFFERED">PYTHONUNBUFFERED</a>: unbuffered output from the Python command line.</li>
+<li><a href="https://shiny.posit.co/py/api/core/reactive.effect.html">reactive.effect</a> and <a href="https://shiny.posit.co/py/api/core/reactive.event.html">reactive.event</a>: side effects and event triggers in Shiny for Python.</li>
+<li><a href="https://shiny.posit.co/py/api/core/render.code.html">render.code</a> and <a href="https://shiny.posit.co/py/api/core/ui.output_code.html">ui.output_code</a>: monospaced output in Shiny for Python.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1709,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug_print.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/debug_print.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
