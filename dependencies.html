@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-02">
+<meta name="dcterms.date" content="2026-12-07">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>6&nbsp; Dependencies – Shiny Python App-Packages</title>
@@ -27,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -628,8 +667,31 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#managing-dependencies" id="toc-managing-dependencies" class="nav-link active" data-scroll-target="#managing-dependencies"><span class="header-section-number">6.1</span> Managing dependencies</a></li>
+  <li><a href="#package-exports" id="toc-package-exports" class="nav-link" data-scroll-target="#package-exports"><span class="header-section-number">6.2</span> Package exports</a>
+  <ul>
+  <li><a href="#export-scatter_plot" id="toc-export-scatter_plot" class="nav-link" data-scroll-target="#export-scatter_plot"><span class="header-section-number">6.2.1</span> Export <code>scatter_plot()</code></a></li>
+  <li><a href="#what-__init__.py-does" id="toc-what-__init__.py-does" class="nav-link" data-scroll-target="#what-__init__.py-does"><span class="header-section-number">6.2.2</span> What <code>__init__.py</code> does</a></li>
+  <li><a href="#what-to-export" id="toc-what-to-export" class="nav-link" data-scroll-target="#what-to-export"><span class="header-section-number">6.2.3</span> What to export</a></li>
+  </ul></li>
+  <li><a href="#package-imports" id="toc-package-imports" class="nav-link" data-scroll-target="#package-imports"><span class="header-section-number">6.3</span> Package imports</a>
+  <ul>
+  <li><a href="#package-level-dependencies" id="toc-package-level-dependencies" class="nav-link" data-scroll-target="#package-level-dependencies"><span class="header-section-number">6.3.1</span> Package-level dependencies</a></li>
+  <li><a href="#name-level-access" id="toc-name-level-access" class="nav-link" data-scroll-target="#name-level-access"><span class="header-section-number">6.3.2</span> Name-level access</a></li>
+  </ul></li>
+  <li><a href="#checking-dependencies" id="toc-checking-dependencies" class="nav-link" data-scroll-target="#checking-dependencies"><span class="header-section-number">6.4</span> Checking dependencies</a>
+  <ul>
+  <li><a href="#what-deptry-checks" id="toc-what-deptry-checks" class="nav-link" data-scroll-target="#what-deptry-checks"><span class="header-section-number">6.4.1</span> What <code>deptry</code> checks</a></li>
+  <li><a href="#where-numpy-went" id="toc-where-numpy-went" class="nav-link" data-scroll-target="#where-numpy-went"><span class="header-section-number">6.4.2</span> Where <code>numpy</code> went</a></li>
+  </ul></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">6.5</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/dependencies.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -648,7 +710,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-02</p>
+      <p class="date">2026-12-07</p>
     </div>
   </div>
   
@@ -660,9 +722,448 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers how to declare, pin, and manage Python dependencies in <code>pyproject.toml</code>, and how to use <code>pip</code>, <code>uv</code>, or <code>pixi</code> to keep environments reproducible across machines.</p>
+<p>In the <a href="./document.html">Documentation</a> chapter, every function and module in <code>pyap</code> got a docstring, and <code>pdoc</code> turned them into a reference site. Those docstrings describe what <code>pyap</code> offers, but they don’t say which of its names are meant for users, or which outside packages it needs to work. This chapter covers both directions: the names <code>pyap</code> <em>exports</em> for others to use, and the packages it <em>imports</em> from others.</p>
+<div id="co_box_comparison_to_r_dependencies" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R package dependencies</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/dependencies.html">Dependencies</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, you’ll know dependencies in an R package live in two files:</p>
+<ul>
+<li>The <code>DESCRIPTION</code> file lists the add-on packages under <code>Imports</code>, <code>Depends</code>, and <code>Suggests</code></li>
+<li>The <code>NAMESPACE</code> file (written by <code>roxygen2</code> from <code>@export</code>, <code>@import</code>, and <code>@importFrom</code> tags) controls which functions go in and out</li>
+</ul>
+<p>Python splits the same jobs differently: <code>pyproject.toml</code> declares the packages, the <code>import</code> statements in each module bring in the names, and <code>__init__.py</code> decides what the package exposes.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>The chapter uses two branches. <code>06.1_exports</code> starts from <code>05.1_pdoc</code> and adds the package’s public API, and <code>06.2_imports</code> builds on it to audit what <code>pyap</code> imports:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'neutral', 'themeVariables': { 'fontFamily': 'monospace', "fontSize":"14px"}}}%%
+
+flowchart LR
+    B51["&lt;strong&gt;05.1_pdoc&lt;/strong&gt;&lt;br/&gt;docstrings +&lt;br/&gt;&lt;code&gt;pdoc&lt;/code&gt;"]
+    B61["&lt;strong&gt;06.1_exports&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;__all__&lt;/code&gt; in&lt;br/&gt;&lt;code&gt;__init__.py&lt;/code&gt;"]
+    B62["&lt;strong&gt;06.2_imports&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;deptry&lt;/code&gt; +&lt;br/&gt;&lt;code&gt;uv remove&lt;/code&gt;"]
+    B7["&lt;strong&gt;07_data&lt;/strong&gt;&lt;br/&gt;next chapter"]
+
+    B51 --&gt; B61 --&gt; B62 --&gt; B7
+
+    classDef pkg fill:#2d3748,stroke:#48bb78,color:#fff
+
+    class B51,B61,B62,B7 pkg
+</pre>
+</div>
+<p></p><figcaption> The branches in this chapter</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<section id="managing-dependencies" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="managing-dependencies"><span class="header-section-number">6.1</span> Managing dependencies</h2>
+<p>The first step in managing dependencies is knowing where they’re recorded. In the <a href="./packages.html">Python Packages</a> chapter, <code>uv add</code> wrote each package into <code>pyproject.toml</code>, resolved exact versions into <code>uv.lock</code>, and installed them into <code>.venv/</code>. Those three locations hold different things:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>File</th>
+<th>Holds</th>
+<th>Changed by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Declared</td>
+<td><code>pyproject.toml</code></td>
+<td>The version ranges <code>pyap</code> needs (<code>pandas&gt;=2.1.0</code>)</td>
+<td><code>uv add</code>, <code>uv remove</code>, hand edits</td>
+</tr>
+<tr class="even">
+<td>Resolved</td>
+<td><code>uv.lock</code></td>
+<td>Exact versions of every package, for every platform</td>
+<td><code>uv lock</code> (and <code>uv add</code>, <code>uv sync</code>, <code>uv run</code>)</td>
+</tr>
+<tr class="odd">
+<td>Installed</td>
+<td><code>.venv/</code></td>
+<td>What Python imports right now</td>
+<td><code>uv sync</code> (and <code>uv add</code>, <code>uv run</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>uv.lock</code> plays the role <code>renv.lock</code> plays in an R project: it pins the whole environment so it can be rebuilt on another machine. The difference is that <code>uv</code> makes the lockfile part of the package workflow. We don’t need a separate tool (or a separate habit) to keep it current.</p>
+<p>The diagram below shows how dependencies flow through <code>pyap</code>. Code from an outside package comes in through an <code>import</code>, and the names listed in <code>pyap/__init__.py</code> go out to anyone who installs <code>pyap</code>:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'neutral', 'themeVariables': { 'fontFamily': 'monospace', "fontSize":"14px"}}}%%
+
+flowchart TD
+    subgraph Pkg["&lt;strong&gt;pandas&lt;/strong&gt;"]
+        fun("Exports &lt;code&gt;read_csv()&lt;/code&gt;")
+    end
+    subgraph Pyap["&lt;strong&gt;pyap&lt;/strong&gt;"]
+        pyap("&lt;code&gt;import pandas as pd&lt;/code&gt;&lt;br/&gt;in &lt;code&gt;src/pyap/&lt;/code&gt;")
+    end
+    Users("Users run &lt;code&gt;import pyap&lt;/code&gt;&lt;br/&gt;and call &lt;code&gt;pyap.scatter_plot()&lt;/code&gt;")
+    Pkg --&gt;|"&lt;em&gt;declared in pyproject.toml,&lt;br/&gt;imported in a module&lt;/em&gt;"| Pyap
+    Pyap --&gt;|"&lt;em&gt;listed in __init__.py&lt;/em&gt;"| Users
+</pre>
+</div>
+<p></p><figcaption> Handling package dependencies</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p>We’ll start with the bottom arrow (exports), then work back up to imports.</p>
+</section>
+<section id="package-exports" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="package-exports"><span class="header-section-number">6.2</span> Package exports</h2>
+<p>Check out the <code>06.1_exports</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 06.1_exports</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>An R package has an explicit export list: a function is public only if <code>NAMESPACE</code> contains <code>export()</code> for it. Python has no export file. Every name in every module is importable, so a user can already reach our plotting function:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"from pyap.utils import scatter_plot"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>That import works, but it depends on knowing <code>scatter_plot()</code> lives in <code>utils.py</code>. If we later moved it to a <code>plots.py</code> module, that line would break. Python packages handle this with three conventions:</p>
+<ol type="1">
+<li>A leading underscore (<code>_utils.py</code>, <code>_helper()</code>) marks a module or name as internal. Python doesn’t enforce it, but tools and readers respect it.</li>
+<li>Names imported into <code>__init__.py</code> become attributes of the package itself, so users can write <code>pyap.scatter_plot()</code> without knowing which module defines it.</li>
+<li><code>__all__</code> lists the public names. It controls what <code>from pyap import *</code> brings in, and documentation tools like <code>pdoc</code> use it to decide what to show.</li>
+</ol>
+<p><code>shiny</code> itself follows all three. Its modules have private names like <code>_app.py</code>, and <code>shiny/__init__.py</code> imports <code>App</code> and the other public objects and lists them in <code>__all__</code>. That’s why we can write <code>from shiny import App</code> without knowing which file holds it.</p>
+<section id="export-scatter_plot" class="level3" data-number="6.2.1">
+<h3 data-number="6.2.1" class="anchored" data-anchor-id="export-scatter_plot"><span class="header-section-number">6.2.1</span> Export <code>scatter_plot()</code></h3>
+<p><code>scatter_plot()</code> is the one function in <code>pyap</code> that’s useful outside the app: it takes a data frame and column names and returns a <code>matplotlib</code> figure. The <code>06.1_exports</code> branch imports it into <code>__init__.py</code> and adds <code>__all__</code> below the package docstring:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>src/pyap/__init__.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="src/pyap/__init__.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""A Shiny for Python app-package.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co">`pyap` packages the movies review app as an installable Python package.</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co">The app (UI, server, and the `app` object) lives in `pyap.app`, the</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">Shiny modules live in `pyap.mod_var_input` and `pyap.mod_scatter_display`,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">and the plotting code they call lives in `pyap.utils`.</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">The public API is the names in `__all__`: `scatter_plot()` can be</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">called as `pyap.scatter_plot()` after `import pyap`.</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">"""</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pyap.utils <span class="im">import</span> scatter_plot</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="va">__all__</span> <span class="op">=</span> [<span class="st">"scatter_plot"</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>We can confirm the export by importing the package and printing <code>__all__</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap; print(pyap.__all__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>['scatter_plot']</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="what-__init__.py-does" class="level3" data-number="6.2.2">
+<h3 data-number="6.2.2" class="anchored" data-anchor-id="what-__init__.py-does"><span class="header-section-number">6.2.2</span> What <code>__init__.py</code> does</h3>
+<p>Python runs <code>__init__.py</code> the first time anything imports <code>pyap</code>. The <code>from pyap.utils import scatter_plot</code> line has two side effects: it imports <code>pyap.utils</code>, and it binds <code>scatter_plot</code> as an attribute of the package. Listing the package’s names (minus the double underscore ones) shows both:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-c</span> <span class="st">"import pyap; print([n for n in dir(pyap) if not n.startswith('__')])"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>['scatter_plot', 'utils']</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>utils</code> shows up because importing a submodule always attaches it to its parent package. This is the reason <code>__all__</code> matters: <code>dir()</code> lists everything that happens to be loaded, while <code>__all__</code> states what we intend to support.</p>
+<p>Everything in <code>__init__.py</code> runs on every <code>import pyap</code>, so the file should stay small and quick. I’ve found it’s best to import only the public names and leave out any code that reads files or starts work.</p>
+<div id="co_box_why_not_export_app" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><span style="font-weight: bold; font-size: 1.05em;">Why not export the app?</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>In R, <code>sap</code> exports <code>launch_app()</code> alongside <code>scatter_plot()</code>. It’s tempting to add <code>from pyap.app import app</code> to <code>__init__.py</code>, but <code>src/pyap/app.py</code> reads <code>movies.csv</code> from the working directory when it’s imported:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>movies <span class="op">=</span> pd.read_csv(<span class="st">"movies.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If <code>__init__.py</code> imported the app, <code>import pyap</code> (and <code>pyap.scatter_plot()</code>) would fail with a <code>FileNotFoundError</code> anywhere except the project root. The <a href="./data.html">Data</a> chapter moves <code>movies.csv</code> into the package, and the <a href="./launch.html">Launch</a> chapter adds a <code>run()</code> function that’s safe to export.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="what-to-export" class="level3" data-number="6.2.3">
+<h3 data-number="6.2.3" class="anchored" data-anchor-id="what-to-export"><span class="header-section-number">6.2.3</span> What to export</h3>
+<p>Every name in <code>__all__</code> is a promise. Users can come to depend on it, so adding a name later is easy, but removing or renaming one breaks their code. A few guidelines I follow:</p>
+<ul>
+<li>Export functions that are useful without Shiny, like <code>scatter_plot()</code>.</li>
+<li>Export the launch function once it exists, since that’s how most users will run the app.</li>
+<li>Leave the Shiny modules (<code>var_input_ui()</code>, <code>scatter_display_server()</code>, etc.) out of <code>__all__</code> until someone needs to build another app from them. They’re still importable from their modules.</li>
+<li>Start small. It’s easier to promote a name to the public API than to take one back.</li>
+</ul>
+</section>
+</section>
+<section id="package-imports" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="package-imports"><span class="header-section-number">6.3</span> Package imports</h2>
+<p>Check out the <code>06.2_imports</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 06.2_imports</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Imports in an R package are split between two files: <code>DESCRIPTION</code> lists the packages, and <code>NAMESPACE</code> (or <code>pkg::fun()</code> calls) gives access to their functions. Python has the same split:</p>
+<ol type="1">
+<li><code>pyproject.toml</code> handles <strong>package-level dependencies</strong>: which distributions get installed with <code>pyap</code>.</li>
+<li>The <code>import</code> statements at the top of each module handle <strong>name-level access</strong>: which modules and functions the code can call.</li>
+</ol>
+<section id="package-level-dependencies" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="package-level-dependencies"><span class="header-section-number">6.3.1</span> Package-level dependencies</h3>
+<p><code>pyproject.toml</code> has three places to declare a dependency. They line up closely with the fields in an R <code>DESCRIPTION</code> file:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Table</th>
+<th>R equivalent</th>
+<th>Installed by</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>[project.dependencies]</code></td>
+<td><code>Imports</code></td>
+<td>Everyone who installs <code>pyap</code></td>
+<td>Packages imported by code in <code>src/pyap/</code></td>
+</tr>
+<tr class="even">
+<td><code>[project.optional-dependencies]</code></td>
+<td><code>Suggests</code></td>
+<td>Users who ask for an extra (<code>pyap[plot]</code>)</td>
+<td>Features users opt into</td>
+</tr>
+<tr class="odd">
+<td><code>[dependency-groups]</code></td>
+<td><code>Suggests</code> (for development)</td>
+<td><code>uv sync</code> in the project only</td>
+<td>Tools for building the package: <code>pdoc</code>, <code>pytest</code>, <code>ruff</code></td>
+</tr>
+</tbody>
+</table>
+<p>Python has no <code>Depends</code>. Importing <code>pyap</code> never attaches another package to the user’s session, so there’s nothing for it to do.</p>
+<p>The <code>pyap</code> dependencies on <code>05.1_pdoc</code> used two of these tables. <code>matplotlib</code>, <code>pandas</code>, <code>shiny</code>, and <code>numpy</code> are runtime dependencies, and <code>pdoc</code> sits in the <code>dev</code> group because users never need it to run the app:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-filename="pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[project]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"pyap"</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">version</span> <span class="op">=</span> <span class="st">"0.1.0"</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">description</span> <span class="op">=</span> <span class="st">"A Shiny for Python app-package"</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">readme</span> <span class="op">=</span> <span class="st">"README.md"</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="dt">authors</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">{ </span><span class="dt">name</span><span class="op"> =</span> <span class="st">"Martin Frigaard"</span><span class="op"> }</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">requires-python</span> <span class="op">=</span> <span class="st">"&gt;=3.12"</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="dt">dependencies</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"matplotlib&gt;=3.8.0"</span><span class="op">,</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"numpy&gt;=1.26.0"</span><span class="op">,</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pandas&gt;=2.1.0"</span><span class="op">,</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"shiny&gt;=1.2.0"</span><span class="op">,</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="kw">[build-system]</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="dt">requires</span> <span class="op">=</span> <span class="op">[</span><span class="st">"uv_build&gt;=0.12.23,&lt;0.13.0"</span><span class="op">]</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="dt">build-backend</span> <span class="op">=</span> <span class="st">"uv_build"</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="kw">[dependency-groups]</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="dt">dev</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pdoc&gt;=16.0.0"</span><span class="op">,</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Each entry is a lower bound (<code>&gt;=</code>). Exact versions belong in <code>uv.lock</code>, not in <code>pyproject.toml</code>: pinning <code>pandas==3.0.6</code> here would block anyone who installs <code>pyap</code> alongside a package that needs a newer <code>pandas</code>.</p>
+<div id="co_box_dependency_hell" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-important no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span><span style="font-weight: bold; font-size: 1.05em;">Avoiding dependency hell</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>Every package in <code>[project.dependencies]</code> gets installed for every user, along with everything it depends on. Keep the list short, use lower bounds instead of upper caps, and put development tools in <code>[dependency-groups]</code> (with <code>uv add --dev</code>) so they never reach users.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="name-level-access" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="name-level-access"><span class="header-section-number">6.3.2</span> Name-level access</h3>
+<p>Python has nothing like R’s <code>pkg::fun()</code> without an import. Every outside name has to come in through an <code>import</code> statement at the top of the module, which gives us three styles to choose from:</p>
+<ol type="1">
+<li><strong>Import the module with its usual alias</strong> and call through it: <code>import pandas as pd</code>, then <code>pd.read_csv()</code>. This is the closest match to <code>pkg::fun()</code>, because the source of every call stays visible.</li>
+<li><strong>Import specific names</strong> with <code>from pkg import name</code>. This is the closest match to <code>@importFrom</code>, and it suits a package’s designed public API: <code>from shiny import App, ui</code>.</li>
+<li><strong>Import everything</strong> with <code>from pkg import *</code>. This is the closest match to <code>@import</code>, and it’s the one to avoid. It hides where names come from and can silently replace names we’ve already defined.</li>
+</ol>
+<p>Listing the imports in <code>src/pyap/</code> shows the first two styles in use:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-rn</span> <span class="st">"^import\|^from"</span> src/pyap</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>src/pyap/__init__.py:12:from pyap.utils import scatter_plot</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>src/pyap/mod_var_input.py:3:from shiny import module, reactive, ui</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py:11:from shiny import App, ui</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py:12:import pandas as pd</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py:14:from pyap.mod_var_input import var_input_ui, var_input_server</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>src/pyap/app.py:15:from pyap.mod_scatter_display import scatter_display_ui, scatter_display_server</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py:8:import matplotlib.pyplot as plt</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>src/pyap/utils.py:9:import pandas as pd</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>src/pyap/mod_scatter_display.py:3:from shiny import module, render, ui</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>src/pyap/mod_scatter_display.py:5:from pyap.utils import scatter_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>pandas</code> and <code>matplotlib</code> come in as aliased modules, while <code>shiny</code> comes in as named objects (the same way the Shiny for Python documentation writes them). In the R book, <code>sap</code> uses <code>@import shiny</code> because so much of its code calls <code>shiny</code> functions. <code>from shiny import App, ui</code> gets us the same readability without importing everything.</p>
+<p>The imports of <code>pyap</code>’s own modules are absolute (<code>from pyap.utils import ...</code>) rather than relative (<code>from .utils import ...</code>). We launch the app by file path with <code>uv run shiny run src/pyap/app.py</code>, which runs <code>app.py</code> as a top level script, and a relative import in that file fails with <code>ImportError: attempted relative import with no known parent package</code>. The <a href="./launch.html">Launch</a> chapter changes how the app starts, and that will let the package use relative imports.</p>
+</section>
+</section>
+<section id="checking-dependencies" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="checking-dependencies"><span class="header-section-number">6.4</span> Checking dependencies</h2>
+<p>The <code>import</code> statements and <code>[project.dependencies]</code> should agree: every outside package the code imports needs a declaration, and every declaration should be imported somewhere. Nothing in Python checks this for us (unlike <code>R CMD check</code>), so we’ll use <a href="https://deptry.com/"><code>deptry</code></a>. We don’t need to add it to the project. <code>uv run --with</code> installs it into a temporary environment for one command:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--with</span> deptry deptry src</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Running this on <code>06.1_exports</code> finds one problem:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>Scanning 5 files...</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>pyproject.toml: DEP002 'numpy' defined as a dependency but not used in the codebase</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>Found 1 dependency issue.</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>For more information, see the documentation: https://deptry.com/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>numpy</code> came along with the “Hello Shiny” template in the <a href="./shiny.html">Shiny for Python</a> chapter, and it’s been in <code>pyproject.toml</code> since the <a href="./packages.html">Python Packages</a> chapter. But <code>scatter_plot()</code> only calls <code>matplotlib</code> and <code>pandas</code>. The <code>06.2_imports</code> branch removes it with <code>uv remove</code>, which updates <code>pyproject.toml</code>, re-resolves <code>uv.lock</code>, and syncs <code>.venv/</code> in one step:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> remove numpy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Running <code>deptry</code> again confirms the declarations now match the code:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>Scanning 5 files...</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>Success! No dependency issues found.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="what-deptry-checks" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="what-deptry-checks"><span class="header-section-number">6.4.1</span> What <code>deptry</code> checks</h3>
+<p><code>deptry</code> reports four kinds of problems. These are the codes we’re most likely to see in an app-package:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Meaning</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DEP001</code></td>
+<td>Imported but not declared</td>
+<td><code>uv add pkg</code></td>
+</tr>
+<tr class="even">
+<td><code>DEP002</code></td>
+<td>Declared but never imported</td>
+<td><code>uv remove pkg</code>, or move it to a group with <code>uv add --dev</code> if it’s a tool</td>
+</tr>
+<tr class="odd">
+<td><code>DEP003</code></td>
+<td>Imported, but only installed as a dependency of another package</td>
+<td>Declare it with <code>uv add pkg</code></td>
+</tr>
+<tr class="even">
+<td><code>DEP004</code></td>
+<td>A <code>dev</code> group package imported in <code>src/</code></td>
+<td>Move it to <code>[project.dependencies]</code> or stop importing it</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="where-numpy-went" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="where-numpy-went"><span class="header-section-number">6.4.2</span> Where <code>numpy</code> went</h3>
+<p>Removing <code>numpy</code> from <code>pyproject.toml</code> doesn’t remove it from <code>.venv/</code>. <code>pyap</code> no longer asks for it directly, but <code>pandas</code> and <code>matplotlib</code> both depend on it. <code>uv tree --invert</code> shows which packages pull it in:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> tree <span class="at">--invert</span> <span class="at">--package</span> numpy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>numpy v2.5.3</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>├── contourpy v1.4.0</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>│   └── matplotlib v3.11.2</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>│       └── pyap v0.1.0</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>├── matplotlib v3.11.2 (*)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>└── pandas v3.0.6</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    └── pyap v0.1.0</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>(*) Package tree already displayed</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>This is the situation <code>DEP003</code> warns about. If we wrote <code>import numpy as np</code> in <code>src/pyap/</code> now, the code would still run, but only because <code>pandas</code> happens to need <code>numpy</code>. The fix is to declare it again with <code>uv add numpy</code> before using it.</p>
+<p><code>uv tree --depth 1</code> lists just the direct dependencies, which is a quick way to confirm <code>pyproject.toml</code> says what we expect:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> tree <span class="at">--depth</span> 1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>pyap v0.1.0</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>├── matplotlib v3.11.2</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>├── pandas v3.0.6</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>├── shiny v1.8.0</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>└── pdoc v16.0.0 (group: dev)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Last, <code>uv lock --check</code> fails if <code>uv.lock</code> is out of date with <code>pyproject.toml</code>. <code>uv remove</code> already updated the lockfile, so this passes. It’s still worth running before every commit that touches dependencies (and it’s the check we’ll add to CI in a later chapter):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> lock <span class="at">--check</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="recap" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="recap"><span class="header-section-number">6.5</span> Recap</h2>
+<p>In this chapter we defined what <code>pyap</code> gives to its users and checked what it takes from other packages:</p>
+<ol type="1">
+<li>Dependencies are recorded at three levels: declared ranges in <code>pyproject.toml</code>, exact versions in <code>uv.lock</code>, and installed packages in <code>.venv/</code>. <code>uv add</code>, <code>uv remove</code>, and <code>uv sync</code> keep the three in step.</li>
+<li><code>06.1_exports</code>: Python has no <code>NAMESPACE</code>. <code>__init__.py</code> imports <code>scatter_plot()</code> so users can call <code>pyap.scatter_plot()</code>, and <code>__all__</code> lists it as the public API. The app stays out of <code>__init__.py</code> until it can be imported from any working directory.</li>
+<li><code>06.2_imports</code>: <code>[project.dependencies]</code>, optional extras, and <code>[dependency-groups]</code> take the place of <code>Imports</code> and <code>Suggests</code>. Modules use aliased module imports (<code>import pandas as pd</code>) and named imports for public APIs (<code>from shiny import App, ui</code>), and never <code>import *</code>.</li>
+<li><code>uv run --with deptry deptry src</code> found that <code>numpy</code> was declared but never imported, and <code>uv remove numpy</code> took it out. <code>uv tree</code> and <code>uv lock --check</code> confirm the result.</li>
+</ol>
+<p>In the next chapter, <a href="./data.html">Data</a>, we’ll move <code>movies.csv</code> into the package and read it with <code>importlib.resources</code>. That fixes the working directory problem that kept the app out of <code>__init__.py</code>.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/">Writing your pyproject.toml</a>: the PyPA guide to the dependency tables.</li>
+<li><a href="https://peps.python.org/pep-0735/">PEP 735</a>: dependency groups.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/dependencies/">Managing dependencies with uv</a>: <code>uv add</code>, <code>uv remove</code>, and the lockfile.</li>
+<li><a href="https://deptry.com/">deptry documentation</a>: the full list of checks and configuration options.</li>
+<li><a href="https://docs.python.org/3/reference/import.html">The import system</a>: how Python finds and runs modules, including <code>__init__.py</code> and <code>__all__</code>.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1747,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/dependencies.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/dependencies.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
