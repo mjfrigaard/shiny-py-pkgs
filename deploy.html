@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>Deployment – Shiny Python App-Packages</title>
@@ -38,7 +38,7 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-search/fuse.min.js"></script>
 <script src="site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="./">
-<link href="./shinyappsio.html" rel="next">
+<link href="./connect_cloud.html" rel="next">
 <link href="./test_system.html" rel="prev">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
@@ -82,6 +82,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -468,8 +472,8 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./shinyappsio.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></span></a>
+  <a href="./connect_cloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -628,8 +632,16 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#where-we-are" id="toc-where-we-are" class="nav-link active" data-scroll-target="#where-we-are">Where we are</a></li>
+  <li><a href="#the-branches" id="toc-the-branches" class="nav-link" data-scroll-target="#the-branches">The branches</a></li>
+  <li><a href="#whats-ahead" id="toc-whats-ahead" class="nav-link" data-scroll-target="#whats-ahead">What’s ahead</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/deploy.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -648,7 +660,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-07</p>
+      <p class="date">2026-12-09</p>
     </div>
   </div>
   
@@ -660,9 +672,181 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This part covers the main routes for getting a Shiny for Python app-package into production: Posit Connect via <code>rsconnect-python</code>, Docker containers, GitHub Actions CI/CD, and publishing the package itself to PyPI.</p>
+<p>The Testing part of the book ended with the <code>18_test-system</code> branch, where a browser started driving <code>pyap</code>. Expand the callout boxes below to review what we covered in the last five chapters:</p>
+<div id="co_box_review_chapters_14_to_18" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Review Chapters 14 to 18</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Test Suite (Chapter 14)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./test_suite.html">Test Suite</a> chapter made <code>pytest</code> a dev dependency, created the <code>tests/</code> folder, and set <code>testpaths</code> and <code>addopts</code> in <code>pyproject.toml</code> (<code>14_test-suite</code>).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Specifications (Chapter 15)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./test_specs.html">Specifications</a> chapter wrote down what the app should do in <code>tests/specs.md</code>, tied tests to it with a <code>spec</code> marker, and fixed the <code>KeyError</code> in the display module (<code>15_specs</code>).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Test Tools (Chapter 16)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./test_tools.html">Test Tools</a> chapter covered four <code>pytest</code> tools:</p>
+<ul>
+<li><code>16.1_test-help</code>: shared fixtures in <code>tests/conftest.py</code></li>
+<li><code>16.2_test-data</code>: a sample of the movies data in <code>tests/data/</code></li>
+<li><code>16.3_test-logger</code>: the <code>caplog</code> fixture</li>
+<li><code>16.4_test-snapshots</code>: <code>syrupy</code> snapshots of <code>text_logo()</code></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Testing Modules (Chapter 17)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./test_modules.html">Testing Modules</a> chapter tested the three module servers with <code>shiny.testserver.test_server()</code> and added smoke tests for <code>create_app()</code> (<code>17_test-modules</code>).</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>System Tests (Chapter 18)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The <a href="./test_system.html">System Tests</a> chapter drove the root <code>app.py</code> in Chromium with <code>pytest-playwright</code> and the <code>shiny.playwright</code> controllers, and kept the browser tests out of the default run with an <code>e2e</code> marker (<code>18_test-system</code>).</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p><code>pyap</code> now installs, launches, logs, and passes its tests, but it only runs on our machine. This part of the book gets it running somewhere else. Each chapter covers one route out of the repository: a hosting service, a container, an automated workflow, and a package index.</p>
+<div id="co_box_comparison_to_r_deploy" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R deployment</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/deploy.html">Deploy</a> section of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, most of the routes have a direct Python match:</p>
+<ul>
+<li><code>rsconnect::deployApp()</code> becomes <code>rsconnect deploy shiny</code> from the <code>rsconnect-python</code> command line tool</li>
+<li><code>renv.lock</code> (or the <code>DESCRIPTION</code> file) becomes a <code>requirements.txt</code> exported from <code>uv.lock</code></li>
+<li>The <code>rocker</code> base images in a <code>Dockerfile</code> become the official <code>python</code> images (or a <code>uv</code> image)</li>
+<li>The <code>r-lib/actions</code> workflows become <code>astral-sh/setup-uv</code> and plain <code>uv run</code> steps</li>
+<li>Publishing to PyPI has no exact R match; it’s closest to a CRAN release, but we do it ourselves with <code>uv build</code> and <code>uv publish</code></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section id="where-we-are" class="level2">
+<h2 class="anchored" data-anchor-id="where-we-are">Where we are</h2>
+<p>At the end of <code>18_test-system</code>, the repository has two ways to start the app. <code>uv run pyap</code> calls <code>run()</code> on our machine, and the root <code>app.py</code> gives a deployment server an <code>app</code> object to serve. The <a href="./launch.html">Launch</a> chapter added that root file, but we haven’t deployed it yet. A server can’t import <code>pyap</code> until it installs it, and nothing in the repository tells the server how.</p>
+<p>The first chapter in this part fills that gap.</p>
+</section>
+<section id="the-branches" class="level2">
+<h2 class="anchored" data-anchor-id="the-branches">The branches</h2>
+<p>The diagram below shows the branch this part starts with:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B18("&lt;strong&gt;18_test-system&lt;/strong&gt;&lt;br/&gt;end of Testing")
+    B19("&lt;strong&gt;19_connect-cloud&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;requirements.txt&lt;/code&gt;")
+
+    B18 --&gt; B19
+
+    style B18 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B19 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+</pre>
+</div>
+<p></p><figcaption> The pyap branches in the Deployment part</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p><code>19_connect-cloud</code> adds no dependencies, so <code>uv sync</code> after the checkout changes nothing in <code>.venv/</code>. The new file is <code>requirements.txt</code>, which <code>uv</code> writes for us from <code>uv.lock</code>.</p>
+</section>
+<section id="whats-ahead" class="level2">
+<h2 class="anchored" data-anchor-id="whats-ahead">What’s ahead</h2>
+<p><a href="./connect_cloud.html">Connect Cloud</a> deploys <code>pyap</code> to <a href="https://connect.posit.cloud/">Posit Connect Cloud</a>. On <code>19_connect-cloud</code>, <code>uv export</code> writes a <code>requirements.txt</code> that installs the dependencies and <code>pyap</code> itself, and the root <code>app.py</code> is the file Connect Cloud runs. We’ll publish from a GitHub repository (so every push redeploys the app) and from the terminal with <code>rsconnect-python</code>.</p>
+<p><a href="./docker.html">Docker</a> builds an image that holds Python, the dependencies, and <code>pyap</code>, and runs the app in a container.</p>
+<p><a href="./gha.html">GitHub Actions</a> runs the checks from the Testing part on every push, including the browser tests, and deploys the app when they pass.</p>
+<p><a href="./pypi.html">PyPI</a> builds a wheel with <code>uv build</code> and publishes <code>pyap</code> so anyone can install it with <code>uv tool install pyap</code> and launch it with the <code>pyap</code> command.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1236,8 +1420,8 @@ ul.task-list li input[type="checkbox"] {
       </a>          
   </div>
   <div class="nav-page nav-page-next">
-      <a href="./shinyappsio.html" class="pagination-link" aria-label="Posit Connect">
-        <span class="nav-page-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></span> <i class="bi bi-arrow-right-short"></i>
+      <a href="./connect_cloud.html" class="pagination-link" aria-label="Connect Cloud">
+        <span class="nav-page-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></span> <i class="bi bi-arrow-right-short"></i>
       </a>
   </div>
 </nav>
@@ -1246,4 +1430,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/deploy.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/deploy.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

@@ -2026,7 +2026,7 @@
     "href": "test_system.html#recap",
     "title": "18  System Tests",
     "section": "18.9 Recap",
-    "text": "18.9 Recap\nThe 18_test-system branch adds a browser to the test suite:\n\nuv add --dev pytest-playwright adds Playwright and its pytest plugin. uv run playwright install chromium downloads the browser to Playwright’s cache, once per machine.\nThe sync Playwright fixtures leave an event loop running, and test_server() can’t start inside one. Browser tests and test_server() tests need separate runs.\nThe e2e marker and -m 'not e2e' in addopts keep plain uv run pytest fast. uv run pytest -m e2e replaces that filter and runs only the browser tests.\nexport_test_values() in scatter_display_server() exposes the six values the plot is built from, under names with the module id (plot-x, plot-title). It does nothing unless SHINY_TESTMODE=1, and a test_server() test checks it without a browser.\ncreate_app_fixture(\"../../app.py\") starts the root app.py in test mode. Controllers like InputSelect and OutputPlot drive the page by full id, and AppTestValues reads the exports as Python values.\nexpect_*() methods wait for the page, and to_have_count(0) on .shiny-output-error catches an output in error. When a test fails, the aria snapshot, the trace, and the screenshot show what the user would have seen.\n\nThis chapter closes the Testing part. In the Deployment part, we’ll take pyap from a tested package to a running app, starting with Posit Connect.\nFor more depth on the topics in this chapter, see:\n\nEnd to end testing: Shiny’s guide to Playwright tests and the controllers.\nTesting API reference: create_app_fixture(), the shiny.playwright controllers, and the test server.\nPlaywright for Python and pytest: the page fixture and the command line options, including --headed, --tracing, and --screenshot.\nTrace viewer: reading the trace.zip files Playwright keeps.\nWorking with custom markers: registering markers and selecting tests with -m.",
+    "text": "18.9 Recap\nThe 18_test-system branch adds a browser to the test suite:\n\nuv add --dev pytest-playwright adds Playwright and its pytest plugin. uv run playwright install chromium downloads the browser to Playwright’s cache, once per machine.\nThe sync Playwright fixtures leave an event loop running, and test_server() can’t start inside one. Browser tests and test_server() tests need separate runs.\nThe e2e marker and -m 'not e2e' in addopts keep plain uv run pytest fast. uv run pytest -m e2e replaces that filter and runs only the browser tests.\nexport_test_values() in scatter_display_server() exposes the six values the plot is built from, under names with the module id (plot-x, plot-title). It does nothing unless SHINY_TESTMODE=1, and a test_server() test checks it without a browser.\ncreate_app_fixture(\"../../app.py\") starts the root app.py in test mode. Controllers like InputSelect and OutputPlot drive the page by full id, and AppTestValues reads the exports as Python values.\nexpect_*() methods wait for the page, and to_have_count(0) on .shiny-output-error catches an output in error. When a test fails, the aria snapshot, the trace, and the screenshot show what the user would have seen.\n\nThis chapter closes the Testing part. In the Deployment part, we’ll take pyap from a tested package to a running app, starting with Connect Cloud.\nFor more depth on the topics in this chapter, see:\n\nEnd to end testing: Shiny’s guide to Playwright tests and the controllers.\nTesting API reference: create_app_fixture(), the shiny.playwright controllers, and the test server.\nPlaywright for Python and pytest: the page fixture and the command line options, including --headed, --tracing, and --screenshot.\nTrace viewer: reading the trace.zip files Playwright keeps.\nWorking with custom markers: registering markers and selecting tests with -m.",
     "crumbs": [
       "Testing",
       "<span class='chapter-number'>18</span>  <span class='chapter-title'>System Tests</span>"
@@ -2037,20 +2037,106 @@
     "href": "deploy.html",
     "title": "Deployment",
     "section": "",
-    "text": "This part covers the main routes for getting a Shiny for Python app-package into production: Posit Connect via rsconnect-python, Docker containers, GitHub Actions CI/CD, and publishing the package itself to PyPI.",
+    "text": "Where we are\nThe Testing part of the book ended with the 18_test-system branch, where a browser started driving pyap. Expand the callout boxes below to review what we covered in the last five chapters:\npyap now installs, launches, logs, and passes its tests, but it only runs on our machine. This part of the book gets it running somewhere else. Each chapter covers one route out of the repository: a hosting service, a container, an automated workflow, and a package index.\nAt the end of 18_test-system, the repository has two ways to start the app. uv run pyap calls run() on our machine, and the root app.py gives a deployment server an app object to serve. The Launch chapter added that root file, but we haven’t deployed it yet. A server can’t import pyap until it installs it, and nothing in the repository tells the server how.\nThe first chapter in this part fills that gap.",
     "crumbs": [
       "Deployment"
     ]
   },
   {
-    "objectID": "shinyappsio.html",
-    "href": "shinyappsio.html",
-    "title": "19  Posit Connect",
+    "objectID": "deploy.html#the-branches",
+    "href": "deploy.html#the-branches",
+    "title": "Deployment",
+    "section": "The branches",
+    "text": "The branches\nThe diagram below shows the branch this part starts with:\n\n\n\n\n\n\n%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%\n\nflowchart TD\n    B18(\"&lt;strong&gt;18_test-system&lt;/strong&gt;&lt;br/&gt;end of Testing\")\n    B19(\"&lt;strong&gt;19_connect-cloud&lt;/strong&gt;&lt;br/&gt;&lt;code&gt;requirements.txt&lt;/code&gt;\")\n\n    B18 --&gt; B19\n\n    style B18 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5\n    style B19 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5\n\n\n The pyap branches in the Deployment part \n\n\n\n19_connect-cloud adds no dependencies, so uv sync after the checkout changes nothing in .venv/. The new file is requirements.txt, which uv writes for us from uv.lock.",
+    "crumbs": [
+      "Deployment"
+    ]
+  },
+  {
+    "objectID": "deploy.html#whats-ahead",
+    "href": "deploy.html#whats-ahead",
+    "title": "Deployment",
+    "section": "What’s ahead",
+    "text": "What’s ahead\nConnect Cloud deploys pyap to Posit Connect Cloud. On 19_connect-cloud, uv export writes a requirements.txt that installs the dependencies and pyap itself, and the root app.py is the file Connect Cloud runs. We’ll publish from a GitHub repository (so every push redeploys the app) and from the terminal with rsconnect-python.\nDocker builds an image that holds Python, the dependencies, and pyap, and runs the app in a container.\nGitHub Actions runs the checks from the Testing part on every push, including the browser tests, and deploys the app when they pass.\nPyPI builds a wheel with uv build and publishes pyap so anyone can install it with uv tool install pyap and launch it with the pyap command.",
+    "crumbs": [
+      "Deployment"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html",
+    "href": "connect_cloud.html",
+    "title": "19  Connect Cloud",
     "section": "",
-    "text": "This chapter covers deploying a Shiny for Python app-package to Posit Connect (and shinyapps.io) using rsconnect-python, including setting up credentials and automating deployment.",
+    "text": "19.1 How Connect Cloud runs a Python app\nIn the Launch chapter, we added a three line app.py to the project root so a deployment server would have an app object to serve. That file starts with from pyap.app import app, and the import only works where pyap is installed. This chapter deploys pyap to Posit Connect Cloud, and most of the work is telling Connect Cloud how to install our package.\nCheck out the 19_connect-cloud branch and sync the environment:\nConnect Cloud doesn’t run uv or read pyproject.toml when it builds an app from GitHub. It creates a fresh Python environment, installs the packages in requirements.txt with pip, and serves the app object in the primary file we pick (for pyap, the root app.py). The diagram below follows the files from the repository to the running app:\n%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%\n\nflowchart TD\n    subgraph Repo[\"&lt;strong&gt;pyap repository&lt;/strong&gt;\"]\n        Req(\"&lt;code&gt;requirements.txt&lt;/code&gt;\")\n        Src(\"&lt;code&gt;pyproject.toml&lt;/code&gt;&lt;br/&gt;&lt;code&gt;src/pyap/&lt;/code&gt;\")\n        Root(\"root &lt;code&gt;app.py&lt;/code&gt;\")\n    end\n    subgraph Cloud[\"&lt;strong&gt;Connect Cloud&lt;/strong&gt;\"]\n        Env(\"new Python environment\")\n        Pip(\"&lt;code&gt;pip install -r requirements.txt&lt;/code&gt;\")\n        Serve([\"serve &lt;code&gt;app&lt;/code&gt;&lt;br/&gt;from &lt;code&gt;app.py&lt;/code&gt;\"])\n        Env --&gt; Pip --&gt; Serve\n    end\n\n    Req --&gt; Pip\n    Src --&gt;|\"the &lt;code&gt;.&lt;/code&gt; line&lt;br/&gt;builds &lt;code&gt;pyap&lt;/code&gt;\"| Pip\n    Root --&gt; Serve\n\n    style Repo fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px\n    style Cloud fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px\n    style Req fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5\n    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5\n    style Root fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5\n    style Env fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5\n    style Pip fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5\n    style Serve fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px\n\n\n How Connect Cloud builds and serves pyap\nrequirements.txt has to install two kinds of things: the packages pyap depends on (shiny, pandas, matplotlib, and what they need), and pyap itself. A Shiny app written as a single script only needs the first kind. An app-package needs both, because the root app.py imports from pyap.",
     "crumbs": [
       "Deployment",
-      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Posit Connect</span>"
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html#writing-requirements.txt",
+    "href": "connect_cloud.html#writing-requirements.txt",
+    "title": "19  Connect Cloud",
+    "section": "19.2 Writing requirements.txt",
+    "text": "19.2 Writing requirements.txt\nWe don’t write requirements.txt by hand. uv.lock already pins every package in the environment, and uv export writes those pins in the format pip reads:\nuv export --format requirements-txt --no-dev --no-editable --no-hashes \\\n  -o requirements.txt\nEach option trims the export to what a deployment server needs:\n\n--no-dev: leaves out the dev group (pytest, pytest-playwright, syrupy, and pdoc). The server runs the app, not the tests.\n--no-editable: writes the project as . instead of -e .. An editable install points back to the source folder, which is what we want on our own machine and not on a server.\n--no-hashes: leaves out the --hash lines. With hashes, pip checks every download against the lock file, but it also requires a hash for every line, and the . line can’t have one.\n\nThe top of the file is below. The first line after the header installs pyap from the repository, and the rest are the pinned dependencies (44 in all), each with a comment naming the package that needs it:\n\n\nrequirements.txt\n\n# This file was autogenerated by uv via the following command:\n#    uv export --format requirements-txt --no-hashes --no-dev --no-editable -o requirements.txt\n.\nannotated-types==0.8.0\n    # via pydantic\nanyio==4.15.1\n    # via\n    #   starlette\n    #   watchfiles\n...\nmatplotlib==3.11.2\n    # via pyap\n...\npandas==3.0.6\n    # via pyap\n...\nshiny==1.8.0\n    # via\n    #   pyap\n    #   shinychat\n...\n\n\n19.2.1 The . line\n. is a path, and pip reads it relative to the folder it runs in. When Connect Cloud installs from the root of the repository, . is the folder with pyproject.toml. pip builds pyap with the build backend named there (uv_build) and installs it like any other package. The root app.py then imports pyap from the environment, the same way it does on our machine.\n\n\n\n\n\n\n\nWarningDon’t drop the project line\n\n\n\n\n\n\nThe Connect Cloud docs export with --no-emit-project, which leaves the project out of requirements.txt. That works for an app written as scripts, because there is nothing to install. For an app-package it removes the only line that installs pyap, and the deployment fails on the first line of the root app.py:\n\nModuleNotFoundError: No module named 'pyap'\n\n\n\n\n\n\n\n\n19.2.2 Checking the file before we deploy\nA deployment takes minutes, so we check requirements.txt on our own machine first. The commands below make an empty environment outside the project, install from requirements.txt the way the server will, and start the root app.py with it:\nuv venv /tmp/pyap-check\nuv pip install --python /tmp/pyap-check/bin/python -r requirements.txt\n/tmp/pyap-check/bin/python -m shiny run app.py\nIf the app opens at http://127.0.0.1:8000, with the logo and the plot, the file installs everything pyap needs. The data and the www/ folder come along because they’re inside src/pyap/, and the wheel includes them (see the Data and Resources chapters).\n\n\n19.2.3 Keeping the file current\nrequirements.txt is a copy of uv.lock, and nothing updates it for us. After uv add or uv remove changes a dependency, run uv export again and commit both files together. If we forget, Connect Cloud installs the old list, and the app fails on the server with an ImportError the tests never saw.",
+    "crumbs": [
+      "Deployment",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html#publishing-from-github",
+    "href": "connect_cloud.html#publishing-from-github",
+    "title": "19  Connect Cloud",
+    "section": "19.3 Publishing from GitHub",
+    "text": "19.3 Publishing from GitHub\nConnect Cloud can publish straight from a GitHub repository. On the free plan, the repository must be public. In Connect Cloud:\n\nClick Publish and choose Shiny.\nPick the pyap repository and the 19_connect-cloud branch.\nChoose app.py as the primary file. This is the root app.py, not src/pyap/app.py.\nUnder Advanced settings, pick Python 3.12, the version in .python-version.\nLeave Automatically publish on push on, and click Publish.\n\n\nConnect Cloud clones the branch, installs requirements.txt, and starts the app. The build log shows each package as pip installs it, ending with pyap built from the repository.\nBecause automatic publishing is on, every push to 19_connect-cloud redeploys the app. That makes the tests from the Testing part more important, not less. A push that breaks the app is a push that breaks the deployed app. In the GitHub Actions chapter, we’ll run the tests before a deployment instead of after.",
+    "crumbs": [
+      "Deployment",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html#publishing-from-the-terminal",
+    "href": "connect_cloud.html#publishing-from-the-terminal",
+    "title": "19  Connect Cloud",
+    "section": "19.4 Publishing from the terminal",
+    "text": "19.4 Publishing from the terminal\nrsconnect-python is the command line tool for publishing to Posit Connect and Connect Cloud. It’s a tool we run, not a package pyap imports, so we install it with uv tool instead of adding it to pyproject.toml:\nuv tool install rsconnect-python\nConnect Cloud publishing needs version 1.31.0 or later. The first command saves our Connect Cloud account under a short name (cloud):\nrsconnect add --connect-cloud --account &lt;your-account&gt; --name cloud\nFrom the project root, rsconnect deploy shiny bundles the folder, uploads it, and publishes it:\nrsconnect deploy shiny . --name cloud\nrsconnect looks for an app object in app.py by default, which is what the root app.py holds. It also reads requirements.txt from the same folder, so the terminal and GitHub routes install the same packages.\n\nThe terminal route uploads the files in our working folder, not a branch on GitHub. It publishes changes we haven’t committed or pushed yet, so run the tests first.\n\n\n\n\n\n\n\nTipPublishing without a browser\n\n\n\n\n\n\nrsconnect deploy shiny can also sign in with a client id and secret instead of a browser, read from the CONNECT_CLOUD_CLIENT_ID and CONNECT_CLOUD_CLIENT_SECRET environment variables. That’s how a GitHub Actions workflow publishes, and we’ll use it in the GitHub Actions chapter.",
+    "crumbs": [
+      "Deployment",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html#deployment-metadata",
+    "href": "connect_cloud.html#deployment-metadata",
+    "title": "19  Connect Cloud",
+    "section": "19.5 Deployment metadata",
+    "text": "19.5 Deployment metadata\nBoth publishing tools write a record of where the app went, so the next deployment updates the same app instead of making a new one:\n\nrsconnect deploy writes a JSON file in rsconnect-python/.\nPosit Publisher (the VS Code and Positron extension) writes its settings in .posit/.\n\nThese records belong to one account on one machine, like the rsconnect/ folder in an R app-package. 19_connect-cloud adds both folders to .gitignore:\n\n\n.gitignore\n\n# Deployment metadata (rsconnect-python, Posit Publisher)\nrsconnect-python/\n.posit/\n\nIf one of them was committed before the .gitignore change, remove it from git without deleting it on disk:\ngit rm -r --cached rsconnect-python/\ngit commit -m \"Stop tracking rsconnect-python deployment metadata\"",
+    "crumbs": [
+      "Deployment",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html#logs-on-connect-cloud",
+    "href": "connect_cloud.html#logs-on-connect-cloud",
+    "title": "19  Connect Cloud",
+    "section": "19.6 Logs on Connect Cloud",
+    "text": "19.6 Logs on Connect Cloud\nThe root app.py calls configure_logging() before it imports the app (see the Logging chapter). With no PYAP_LOG_FILE set, the records go to the console, and Connect Cloud shows the console output in the app’s logs. The pyap lines from a session there look the same as they do in our terminal, so the logs are the first place to look when the deployed app misbehaves.\nWe don’t set PYAP_LOG_FILE on Connect Cloud. The server’s file system is not ours to keep, and a log file there disappears when the app restarts.",
+    "crumbs": [
+      "Deployment",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
+    ]
+  },
+  {
+    "objectID": "connect_cloud.html#recap",
+    "href": "connect_cloud.html#recap",
+    "title": "19  Connect Cloud",
+    "section": "19.7 Recap",
+    "text": "19.7 Recap\nThe 19_connect-cloud branch makes pyap deployable:\n\nConnect Cloud installs a Python app from requirements.txt with pip and serves the app object in the primary file, the root app.py.\nuv export --format requirements-txt --no-dev --no-editable --no-hashes -o requirements.txt writes the file from uv.lock. The . line installs pyap itself; --no-emit-project would drop it.\nA throwaway environment (uv venv, then uv pip install -r requirements.txt) checks the file before a deployment does.\nRun uv export again after every uv add or uv remove, and commit requirements.txt with uv.lock.\nPublishing from a public GitHub repository redeploys the app on every push. rsconnect deploy shiny . --name cloud publishes the working folder from the terminal.\nrsconnect-python/ and .posit/ hold deployment records for one account, and stay out of git.\n\nIn the Docker chapter, we’ll package pyap with its Python and dependencies in an image that runs the same way anywhere.\nFor more depth on the topics in this chapter, see:\n\nShiny for Python on Connect Cloud: the three ways to publish.\nPython dependencies on Connect Cloud: requirements.txt and uv export.\nPublishing from the terminal: rsconnect-python with Connect Cloud, including the client id and secret.\nuv export: the export formats and options.",
+    "crumbs": [
+      "Deployment",
+      "<span class='chapter-number'>19</span>  <span class='chapter-title'>Connect Cloud</span>"
     ]
   },
   {

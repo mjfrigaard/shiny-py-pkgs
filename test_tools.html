@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>16&nbsp; Test Tools – Shiny Python App-Packages</title>
@@ -507,8 +507,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./shinyappsio.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></span></a>
+  <a href="./connect_cloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -728,7 +728,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-07</p>
+      <p class="date">2026-12-09</p>
     </div>
   </div>
   
@@ -999,7 +999,7 @@ flowchart TD
 </div>
 <p><code>{**scatter_args, "alpha_var": 0.3, "size_var": 4}</code> builds a new dict, so the fixture’s dict stays as it was. pytest also builds a fresh <code>scatter_args</code> for each test, because a fixture’s default scope is a single test function.</p>
 <p>The file gains one scenario test, <code>test_scatter_plot_initial_inputs_on_movies()</code>. It asks for <code>movies</code> and checks the app’s starting variables on the real data, so it’s tied to S2 like the other axis tests. No test calls <code>plt.close()</code> anymore. The full file is below:</p>
-<div id="211d1e2e" class="cell" data-execution_count="2">
+<div id="d26b6e58" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>show/hide tests/test_utils.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Unit tests for `pyap.utils.scatter_plot()`."""</span></span>
@@ -1211,7 +1211,7 @@ flowchart TD
 <section id="the-make-script" class="level3" data-number="16.2.1">
 <h3 data-number="16.2.1" class="anchored" data-anchor-id="the-make-script"><span class="header-section-number">16.2.1</span> The make script</h3>
 <p>The sample comes from <code>make_movies_sample.py</code>. The script keeps <code>title</code> and the ten dropdown variables, then takes the first five movies (by title) for each MPAA rating:</p>
-<div id="f8fd72a3" class="cell" data-execution_count="4">
+<div id="235f8ec1" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>show/hide tests/data/make_movies_sample.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Make `tests/data/movies_sample.csv`, a small sample of the movies data.</span></span>
@@ -1687,7 +1687,7 @@ flowchart TD
 <section id="testing-configure_logging" class="level3" data-number="16.3.6">
 <h3 data-number="16.3.6" class="anchored" data-anchor-id="testing-configure_logging"><span class="header-section-number">16.3.6</span> Testing <code>configure_logging()</code></h3>
 <p><code>configure_logging()</code> changes global state. It adds handlers to the root logger and sets the <code>pyap</code> level, and the next test would inherit both. <code>tests/test_logs.py</code> defines a <code>restore_logging</code> fixture that undoes the changes after each test. It also uses two of pytest’s own fixtures. <code>monkeypatch</code> sets <code>PYAP_LOG_LEVEL</code> for one test, and <code>tmp_path</code> gives a test an empty folder for its log file:</p>
-<div id="e13ce61a" class="cell" data-execution_count="6">
+<div id="c05680c0" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>show/hide tests/test_logs.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Tests for `pyap.logs.configure_logging()` and the package's logging setup."""</span></span>
@@ -1848,7 +1848,7 @@ flowchart TD
 <section id="text_logo" class="level3" data-number="16.4.1">
 <h3 data-number="16.4.1" class="anchored" data-anchor-id="text_logo"><span class="header-section-number">16.4.1</span> <code>text_logo()</code></h3>
 <p><code>text_logo()</code> lives in <code>pyap/utils.py</code> with <code>scatter_plot()</code>. It returns the HTML for a small text logo, wrapped in a heading tag from <code>h1</code> to <code>h6</code>:</p>
-<div id="8f8db66b" class="cell" data-execution_count="7">
+<div id="0d1b881f" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>show/hide text_logo()</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> text_logo(size: <span class="bu">str</span> <span class="op">=</span> <span class="st">"h3"</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>

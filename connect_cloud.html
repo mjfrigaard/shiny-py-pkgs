@@ -6,10 +6,10 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
-<title>19&nbsp; Posit Connect – Shiny Python App-Packages</title>
+<title>19&nbsp; Connect Cloud – Shiny Python App-Packages</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -27,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -82,6 +117,10 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<meta name="mermaid-theme" content="neutral">
+<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 </head>
@@ -265,7 +304,7 @@ ul.task-list li input[type="checkbox"] {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./deploy.html">Deployment</a></li><li class="breadcrumb-item"><a href="./shinyappsio.html"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./deploy.html">Deployment</a></li><li class="breadcrumb-item"><a href="./connect_cloud.html"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></a></li></ol></nav>
         <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -468,8 +507,8 @@ ul.task-list li input[type="checkbox"] {
       <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./shinyappsio.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></span></a>
+  <a href="./connect_cloud.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -628,16 +667,33 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active" data-toc-expanded="99">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul>
+  <li><a href="#how-connect-cloud-runs-a-python-app" id="toc-how-connect-cloud-runs-a-python-app" class="nav-link active" data-scroll-target="#how-connect-cloud-runs-a-python-app"><span class="header-section-number">19.1</span> How Connect Cloud runs a Python app</a></li>
+  <li><a href="#writing-requirements.txt" id="toc-writing-requirements.txt" class="nav-link" data-scroll-target="#writing-requirements.txt"><span class="header-section-number">19.2</span> Writing <code>requirements.txt</code></a>
+  <ul>
+  <li><a href="#the-.-line" id="toc-the-.-line" class="nav-link" data-scroll-target="#the-.-line"><span class="header-section-number">19.2.1</span> The <code>.</code> line</a></li>
+  <li><a href="#checking-the-file-before-we-deploy" id="toc-checking-the-file-before-we-deploy" class="nav-link" data-scroll-target="#checking-the-file-before-we-deploy"><span class="header-section-number">19.2.2</span> Checking the file before we deploy</a></li>
+  <li><a href="#keeping-the-file-current" id="toc-keeping-the-file-current" class="nav-link" data-scroll-target="#keeping-the-file-current"><span class="header-section-number">19.2.3</span> Keeping the file current</a></li>
+  </ul></li>
+  <li><a href="#publishing-from-github" id="toc-publishing-from-github" class="nav-link" data-scroll-target="#publishing-from-github"><span class="header-section-number">19.3</span> Publishing from GitHub</a></li>
+  <li><a href="#publishing-from-the-terminal" id="toc-publishing-from-the-terminal" class="nav-link" data-scroll-target="#publishing-from-the-terminal"><span class="header-section-number">19.4</span> Publishing from the terminal</a></li>
+  <li><a href="#deployment-metadata" id="toc-deployment-metadata" class="nav-link" data-scroll-target="#deployment-metadata"><span class="header-section-number">19.5</span> Deployment metadata</a></li>
+  <li><a href="#logs-on-connect-cloud" id="toc-logs-on-connect-cloud" class="nav-link" data-scroll-target="#logs-on-connect-cloud"><span class="header-section-number">19.6</span> Logs on Connect Cloud</a></li>
+  <li><a href="#recap" id="toc-recap" class="nav-link" data-scroll-target="#recap"><span class="header-section-number">19.7</span> Recap</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/connect_cloud.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 
-<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./deploy.html">Deployment</a></li><li class="breadcrumb-item"><a href="./shinyappsio.html"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></a></li></ol></nav>
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./deploy.html">Deployment</a></li><li class="breadcrumb-item"><a href="./connect_cloud.html"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></h1>
+<h1 class="title"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></h1>
 </div>
 
 
@@ -648,7 +704,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-07</p>
+      <p class="date">2026-12-09</p>
     </div>
   </div>
   
@@ -660,9 +716,284 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This chapter covers deploying a Shiny for Python app-package to Posit Connect (and shinyapps.io) using <code>rsconnect-python</code>, including setting up credentials and automating deployment.</p>
+<p>In the <a href="./launch.html">Launch</a> chapter, we added a three line <code>app.py</code> to the project root so a deployment server would have an <code>app</code> object to serve. That file starts with <code>from pyap.app import app</code>, and the import only works where <code>pyap</code> is installed. This chapter deploys <code>pyap</code> to <a href="https://connect.posit.cloud/">Posit Connect Cloud</a>, and most of the work is telling Connect Cloud how to install our package.</p>
+<div id="co_box_comparison_to_r_connect_cloud" class="cell" data-execution_count="1">
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span><span style="font-weight: bold; font-size: 1.05em;">Comparison to R deployment</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>If you’ve read the <a href="https://mjfrigaard.github.io/shiny-app-pkgs/connect_cloud.html">Connect Cloud</a> chapter of <a href="https://mjfrigaard.github.io/shiny-app-pkgs/">Shiny App-Packages</a>, the steps are the same, but the tools change:</p>
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>R</th>
+<th>Python</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rsconnect</code> R package</td>
+<td><code>rsconnect-python</code> command line tool</td>
+</tr>
+<tr class="even">
+<td><code>rsconnect::connectUser()</code></td>
+<td><code>rsconnect add --connect-cloud</code></td>
+</tr>
+<tr class="odd">
+<td><code>rsconnect::deployApp()</code></td>
+<td><code>rsconnect deploy shiny</code></td>
+</tr>
+<tr class="even">
+<td><code>renv.lock</code>, or a scan of the code</td>
+<td><code>requirements.txt</code> (required)</td>
+</tr>
+<tr class="odd">
+<td>root <code>app.R</code> calls <code>launch_app()</code></td>
+<td>root <code>app.py</code> imports <code>app</code></td>
+</tr>
+<tr class="even">
+<td><code>rsconnect/</code> folder</td>
+<td><code>rsconnect-python/</code> folder (and <code>.posit/</code> from Posit Publisher)</td>
+</tr>
+</tbody>
+</table>
+<p>The biggest difference is the dependency file. R deployments find the packages an app needs on their own; Connect Cloud deploys a Python app only when the repository has a <code>requirements.txt</code>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Check out the <code>19_connect-cloud</code> branch and sync the environment:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 19_connect-cloud</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="how-connect-cloud-runs-a-python-app" class="level2" data-number="19.1">
+<h2 data-number="19.1" class="anchored" data-anchor-id="how-connect-cloud-runs-a-python-app"><span class="header-section-number">19.1</span> How Connect Cloud runs a Python app</h2>
+<p>Connect Cloud doesn’t run <code>uv</code> or read <code>pyproject.toml</code> when it builds an app from GitHub. It creates a fresh Python environment, installs the packages in <code>requirements.txt</code> with <code>pip</code>, and serves the <code>app</code> object in the primary file we pick (for <code>pyap</code>, the root <code>app.py</code>). The diagram below follows the files from the repository to the running app:</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    subgraph Repo["&lt;strong&gt;pyap repository&lt;/strong&gt;"]
+        Req("&lt;code&gt;requirements.txt&lt;/code&gt;")
+        Src("&lt;code&gt;pyproject.toml&lt;/code&gt;&lt;br/&gt;&lt;code&gt;src/pyap/&lt;/code&gt;")
+        Root("root &lt;code&gt;app.py&lt;/code&gt;")
+    end
+    subgraph Cloud["&lt;strong&gt;Connect Cloud&lt;/strong&gt;"]
+        Env("new Python environment")
+        Pip("&lt;code&gt;pip install -r requirements.txt&lt;/code&gt;")
+        Serve(["serve &lt;code&gt;app&lt;/code&gt;&lt;br/&gt;from &lt;code&gt;app.py&lt;/code&gt;"])
+        Env --&gt; Pip --&gt; Serve
+    end
+
+    Req --&gt; Pip
+    Src --&gt;|"the &lt;code&gt;.&lt;/code&gt; line&lt;br/&gt;builds &lt;code&gt;pyap&lt;/code&gt;"| Pip
+    Root --&gt; Serve
+
+    style Repo fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Cloud fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+    style Req fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Src fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Root fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Env fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style Pip fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+    style Serve fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px
+</pre>
+</div>
+<p></p><figcaption> How Connect Cloud builds and serves pyap</figcaption> </figure><p></p>
+</div>
+</div>
+</div>
+<p><code>requirements.txt</code> has to install two kinds of things: the packages <code>pyap</code> depends on (<code>shiny</code>, <code>pandas</code>, <code>matplotlib</code>, and what they need), and <code>pyap</code> itself. A Shiny app written as a single script only needs the first kind. An app-package needs both, because the root <code>app.py</code> imports from <code>pyap</code>.</p>
+</section>
+<section id="writing-requirements.txt" class="level2" data-number="19.2">
+<h2 data-number="19.2" class="anchored" data-anchor-id="writing-requirements.txt"><span class="header-section-number">19.2</span> Writing <code>requirements.txt</code></h2>
+<p>We don’t write <code>requirements.txt</code> by hand. <code>uv.lock</code> already pins every package in the environment, and <code>uv export</code> writes those pins in the format <code>pip</code> reads:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> export <span class="at">--format</span> requirements-txt <span class="at">--no-dev</span> <span class="at">--no-editable</span> <span class="at">--no-hashes</span> <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-o</span> requirements.txt</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Each option trims the export to what a deployment server needs:</p>
+<ul>
+<li><code>--no-dev</code>: leaves out the <code>dev</code> group (<code>pytest</code>, <code>pytest-playwright</code>, <code>syrupy</code>, and <code>pdoc</code>). The server runs the app, not the tests.</li>
+<li><code>--no-editable</code>: writes the project as <code>.</code> instead of <code>-e .</code>. An editable install points back to the source folder, which is what we want on our own machine and not on a server.</li>
+<li><code>--no-hashes</code>: leaves out the <code>--hash</code> lines. With hashes, <code>pip</code> checks every download against the lock file, but it also requires a hash for every line, and the <code>.</code> line can’t have one.</li>
+</ul>
+<p>The top of the file is below. The first line after the header installs <code>pyap</code> from the repository, and the rest are the pinned dependencies (44 in all), each with a comment naming the package that needs it:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>requirements.txt</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" data-filename="requirements.txt"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a># This file was autogenerated by uv via the following command:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>#    uv export --format requirements-txt --no-hashes --no-dev --no-editable -o requirements.txt</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>.</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>annotated-types==0.8.0</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    # via pydantic</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>anyio==4.15.1</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    # via</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    #   starlette</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    #   watchfiles</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>matplotlib==3.11.2</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    # via pyap</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>pandas==3.0.6</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    # via pyap</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>...</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>shiny==1.8.0</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    # via</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    #   pyap</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    #   shinychat</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>...</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="the-.-line" class="level3" data-number="19.2.1">
+<h3 data-number="19.2.1" class="anchored" data-anchor-id="the-.-line"><span class="header-section-number">19.2.1</span> The <code>.</code> line</h3>
+<p><code>.</code> is a path, and <code>pip</code> reads it relative to the folder it runs in. When Connect Cloud installs from the root of the repository, <code>.</code> is the folder with <code>pyproject.toml</code>. <code>pip</code> builds <code>pyap</code> with the build backend named there (<code>uv_build</code>) and installs it like any other package. The root <code>app.py</code> then imports <code>pyap</code> from the environment, the same way it does on our machine.</p>
+<div id="co_box_no_emit_project" class="cell" data-execution_count="2">
+<div class="callout callout-style-default callout-warning no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span><span style="font-weight: bold; font-size: 1.05em;">Don’t drop the project line</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p>The Connect Cloud docs export with <code>--no-emit-project</code>, which leaves the project out of <code>requirements.txt</code>. That works for an app written as scripts, because there is nothing to install. For an app-package it removes the only line that installs <code>pyap</code>, and the deployment fails on the first line of the root <code>app.py</code>:</p>
+<div style="font-style: italic;">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ModuleNotFoundError: No module named 'pyap'</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="checking-the-file-before-we-deploy" class="level3" data-number="19.2.2">
+<h3 data-number="19.2.2" class="anchored" data-anchor-id="checking-the-file-before-we-deploy"><span class="header-section-number">19.2.2</span> Checking the file before we deploy</h3>
+<p>A deployment takes minutes, so we check <code>requirements.txt</code> on our own machine first. The commands below make an empty environment outside the project, install from <code>requirements.txt</code> the way the server will, and start the root <code>app.py</code> with it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> venv /tmp/pyap-check</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> pip install <span class="at">--python</span> /tmp/pyap-check/bin/python <span class="at">-r</span> requirements.txt</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">/tmp/pyap-check/bin/python</span> <span class="at">-m</span> shiny run app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If the app opens at <code>http://127.0.0.1:8000</code>, with the logo and the plot, the file installs everything <code>pyap</code> needs. The data and the <code>www/</code> folder come along because they’re inside <code>src/pyap/</code>, and the wheel includes them (see the <a href="./data.html">Data</a> and <a href="./resources.html">Resources</a> chapters).</p>
+</section>
+<section id="keeping-the-file-current" class="level3" data-number="19.2.3">
+<h3 data-number="19.2.3" class="anchored" data-anchor-id="keeping-the-file-current"><span class="header-section-number">19.2.3</span> Keeping the file current</h3>
+<p><code>requirements.txt</code> is a copy of <code>uv.lock</code>, and nothing updates it for us. After <code>uv add</code> or <code>uv remove</code> changes a dependency, run <code>uv export</code> again and commit both files together. If we forget, Connect Cloud installs the old list, and the app fails on the server with an <code>ImportError</code> the tests never saw.</p>
+</section>
+</section>
+<section id="publishing-from-github" class="level2" data-number="19.3">
+<h2 data-number="19.3" class="anchored" data-anchor-id="publishing-from-github"><span class="header-section-number">19.3</span> Publishing from GitHub</h2>
+<p>Connect Cloud can publish straight from a GitHub repository. On the free plan, the repository must be public. In <a href="https://connect.posit.cloud/">Connect Cloud</a>:</p>
+<ol type="1">
+<li>Click <strong>Publish</strong> and choose <strong>Shiny</strong>.</li>
+<li>Pick the <code>pyap</code> repository and the <code>19_connect-cloud</code> branch.</li>
+<li>Choose <code>app.py</code> as the primary file. This is the root <code>app.py</code>, not <code>src/pyap/app.py</code>.</li>
+<li>Under <strong>Advanced settings</strong>, pick Python 3.12, the version in <code>.python-version</code>.</li>
+<li>Leave <strong>Automatically publish on push</strong> on, and click <strong>Publish</strong>.</li>
+</ol>
+<!-- TODO: add the build log and app URL from the test deploy -->
+<p>Connect Cloud clones the branch, installs <code>requirements.txt</code>, and starts the app. The build log shows each package as <code>pip</code> installs it, ending with <code>pyap</code> built from the repository.</p>
+<p>Because automatic publishing is on, every push to <code>19_connect-cloud</code> redeploys the app. That makes the tests from the Testing part more important, not less. A push that breaks the app is a push that breaks the deployed app. In the <a href="./gha.html">GitHub Actions</a> chapter, we’ll run the tests before a deployment instead of after.</p>
+</section>
+<section id="publishing-from-the-terminal" class="level2" data-number="19.4">
+<h2 data-number="19.4" class="anchored" data-anchor-id="publishing-from-the-terminal"><span class="header-section-number">19.4</span> Publishing from the terminal</h2>
+<p><code>rsconnect-python</code> is the command line tool for publishing to Posit Connect and Connect Cloud. It’s a tool we run, not a package <code>pyap</code> imports, so we install it with <code>uv tool</code> instead of adding it to <code>pyproject.toml</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> tool install rsconnect-python</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Connect Cloud publishing needs version 1.31.0 or later. The first command saves our Connect Cloud account under a short name (<code>cloud</code>):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rsconnect</span> add <span class="at">--connect-cloud</span> <span class="at">--account</span> <span class="op">&lt;</span>your-account<span class="op">&gt;</span> --name cloud</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>From the project root, <code>rsconnect deploy shiny</code> bundles the folder, uploads it, and publishes it:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">rsconnect</span> deploy shiny . <span class="at">--name</span> cloud</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>rsconnect</code> looks for an <code>app</code> object in <code>app.py</code> by default, which is what the root <code>app.py</code> holds. It also reads <code>requirements.txt</code> from the same folder, so the terminal and GitHub routes install the same packages.</p>
+<!-- TODO: add the rsconnect deploy output from the test deploy -->
+<p>The terminal route uploads the files in our working folder, not a branch on GitHub. It publishes changes we haven’t committed or pushed yet, so run the tests first.</p>
+<div id="co_box_rsconnect_ci" class="cell" data-execution_count="3">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="true" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span><span style="font-weight: bold; font-size: 1.05em;">Publishing without a browser</span>
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse show">
+<div class="callout-body-container callout-body">
+<div style="font-size: 0.95em; color: #282b2d;">
+<p><code>rsconnect deploy shiny</code> can also sign in with a client id and secret instead of a browser, read from the <code>CONNECT_CLOUD_CLIENT_ID</code> and <code>CONNECT_CLOUD_CLIENT_SECRET</code> environment variables. That’s how a GitHub Actions workflow publishes, and we’ll use it in the <a href="./gha.html">GitHub Actions</a> chapter.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="deployment-metadata" class="level2" data-number="19.5">
+<h2 data-number="19.5" class="anchored" data-anchor-id="deployment-metadata"><span class="header-section-number">19.5</span> Deployment metadata</h2>
+<p>Both publishing tools write a record of where the app went, so the next deployment updates the same app instead of making a new one:</p>
+<ul>
+<li><code>rsconnect deploy</code> writes a JSON file in <code>rsconnect-python/</code>.</li>
+<li>Posit Publisher (the VS Code and Positron extension) writes its settings in <code>.posit/</code>.</li>
+</ul>
+<p>These records belong to one account on one machine, like the <code>rsconnect/</code> folder in an R app-package. <code>19_connect-cloud</code> adds both folders to <code>.gitignore</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>.gitignore</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename=".gitignore"><pre class="sourceCode default code-with-copy"><code class="sourceCode default"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a># Deployment metadata (rsconnect-python, Posit Publisher)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>rsconnect-python/</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>.posit/</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>If one of them was committed before the <code>.gitignore</code> change, remove it from git without deleting it on disk:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> rm <span class="at">-r</span> <span class="at">--cached</span> rsconnect-python/</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Stop tracking rsconnect-python deployment metadata"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="logs-on-connect-cloud" class="level2" data-number="19.6">
+<h2 data-number="19.6" class="anchored" data-anchor-id="logs-on-connect-cloud"><span class="header-section-number">19.6</span> Logs on Connect Cloud</h2>
+<p>The root <code>app.py</code> calls <code>configure_logging()</code> before it imports the app (see the <a href="./logging.html">Logging</a> chapter). With no <code>PYAP_LOG_FILE</code> set, the records go to the console, and Connect Cloud shows the console output in the app’s logs. The <code>pyap</code> lines from a session there look the same as they do in our terminal, so the logs are the first place to look when the deployed app misbehaves.</p>
+<p>We don’t set <code>PYAP_LOG_FILE</code> on Connect Cloud. The server’s file system is not ours to keep, and a log file there disappears when the app restarts.</p>
+</section>
+<section id="recap" class="level2" data-number="19.7">
+<h2 data-number="19.7" class="anchored" data-anchor-id="recap"><span class="header-section-number">19.7</span> Recap</h2>
+<p>The <code>19_connect-cloud</code> branch makes <code>pyap</code> deployable:</p>
+<ol type="1">
+<li>Connect Cloud installs a Python app from <code>requirements.txt</code> with <code>pip</code> and serves the <code>app</code> object in the primary file, the root <code>app.py</code>.</li>
+<li><code>uv export --format requirements-txt --no-dev --no-editable --no-hashes -o requirements.txt</code> writes the file from <code>uv.lock</code>. The <code>.</code> line installs <code>pyap</code> itself; <code>--no-emit-project</code> would drop it.</li>
+<li>A throwaway environment (<code>uv venv</code>, then <code>uv pip install -r requirements.txt</code>) checks the file before a deployment does.</li>
+<li>Run <code>uv export</code> again after every <code>uv add</code> or <code>uv remove</code>, and commit <code>requirements.txt</code> with <code>uv.lock</code>.</li>
+<li>Publishing from a public GitHub repository redeploys the app on every push. <code>rsconnect deploy shiny . --name cloud</code> publishes the working folder from the terminal.</li>
+<li><code>rsconnect-python/</code> and <code>.posit/</code> hold deployment records for one account, and stay out of git.</li>
+</ol>
+<p>In the <a href="./docker.html">Docker</a> chapter, we’ll package <code>pyap</code> with its Python and dependencies in an image that runs the same way anywhere.</p>
+<p>For more depth on the topics in this chapter, see:</p>
+<ul>
+<li><a href="https://docs.posit.co/connect-cloud/how-to/python/shiny-python.html">Shiny for Python on Connect Cloud</a>: the three ways to publish.</li>
+<li><a href="https://docs.posit.co/connect-cloud/how-to/python/dependencies.html">Python dependencies on Connect Cloud</a>: <code>requirements.txt</code> and <code>uv export</code>.</li>
+<li><a href="https://docs.posit.co/connect-cloud/user/publish/console-or-terminal.html">Publishing from the terminal</a>: <code>rsconnect-python</code> with Connect Cloud, including the client id and secret.</li>
+<li><a href="https://docs.astral.sh/uv/concepts/projects/export/">uv export</a>: the export formats and options.</li>
+</ul>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1246,4 +1577,4 @@ ul.task-list li input[type="checkbox"] {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/shinyappsio.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/edit/main/connect_cloud.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mjfrigaard/shiny-py-pkgs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div></div></footer></body></html>

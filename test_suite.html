@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>14&nbsp; Test Suite – Shiny Python App-Packages</title>
@@ -507,8 +507,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./shinyappsio.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></span></a>
+  <a href="./connect_cloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -709,7 +709,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-07</p>
+      <p class="date">2026-12-09</p>
     </div>
   </div>
   
@@ -913,7 +913,7 @@ flowchart TD
 <section id="unit-tests-for-scatter_plot" class="level2" data-number="14.5">
 <h2 data-number="14.5" class="anchored" data-anchor-id="unit-tests-for-scatter_plot"><span class="header-section-number">14.5</span> Unit tests for <code>scatter_plot()</code></h2>
 <p><code>scatter_plot()</code> is a good first target. It’s plain <code>matplotlib</code> code with no Shiny in it: it takes a data frame and three column names and returns a <code>Figure</code>. A unit test is just a function that calls the code and uses <code>assert</code> to check the result. The full test file is below:</p>
-<div id="cd452a8a" class="cell" data-execution_count="2">
+<div id="6b67571c" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>show/hide tests/test_utils.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Unit tests for `pyap.utils.scatter_plot()`."""</span></span>

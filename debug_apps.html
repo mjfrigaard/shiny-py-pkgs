@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="dcterms.date" content="2026-12-07">
+<meta name="dcterms.date" content="2026-12-09">
 <meta name="description" content="Getting your Shiny for Python app into a Python package">
 
 <title>12&nbsp; Debugging Shiny Apps – Shiny Python App-Packages</title>
@@ -507,8 +507,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./shinyappsio.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Posit Connect</span></span></a>
+  <a href="./connect_cloud.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Connect Cloud</span></span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -717,7 +717,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">2026-12-07</p>
+      <p class="date">2026-12-09</p>
     </div>
   </div>
   
@@ -857,7 +857,7 @@ flowchart TD
 </div>
 </div>
 <p>The new module has the sliders, the title text box, and the button. The title text box has the bare id <code>x</code>, the same bare id as the x axis dropdown in the variable module. I kept that on purpose (the R app does the same), because it’s the kind of name clash modules are supposed to make safe. The module also renders its own inputs in a <code>vals</code> output, which replaces the <code>print()</code> effect from the last chapter:</p>
-<div id="129b4ab7" class="cell" data-execution_count="2">
+<div id="4dfd77b6" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>show/hide src/pyap/mod_aes_input.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Input module: the aesthetics (alpha, size, and title) for the scatter plot."""</span></span>
@@ -1230,7 +1230,7 @@ flowchart TD
 </div>
 </div>
 <p>A module server can’t run on its own; it needs a server function to call it. The script below wraps each module in a small server function. <code>export_test_values()</code> from <code>shiny.testmode</code> hands the calc a module returns to the test, and <code>ts.get_export()</code> reads it back. The display module gets plain functions in place of the two input modules, so we can test it with values we choose:</p>
-<div id="4e2458c4" class="cell" data-execution_count="5">
+<div id="19501bf8" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>show/hide ts_12_1.py</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""test_server() checks of each module server on 12.1_debug-mods (scratch, not committed)."""</span></span>
