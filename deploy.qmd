@@ -1,3 +1,125 @@
 # Deployment {.unnumbered}
 
-This part covers the main routes for getting a Shiny for Python app-package into production: Posit Connect via `rsconnect-python`, Docker containers, GitHub Actions CI/CD, and publishing the package itself to PyPI.
+The Testing part of the book ended with the `18_test-system` branch, where a browser started driving `pyap`. Expand the callout boxes below to review what we covered in the last five chapters:
+
+````{python}
+#| label: co_box_review_chapters_14_to_18
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='g',
+    look='default',
+    header='Review Chapters 14 to 18',
+    contents=r'''
+::: {.callout-note collapse="true"}
+
+#### Test Suite (Chapter 14)
+
+The [Test Suite](test_suite.qmd) chapter made `pytest` a dev dependency, created the `tests/` folder, and set `testpaths` and `addopts` in `pyproject.toml` (`14_test-suite`).
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Specifications (Chapter 15)
+
+The [Specifications](test_specs.qmd) chapter wrote down what the app should do in `tests/specs.md`, tied tests to it with a `spec` marker, and fixed the `KeyError` in the display module (`15_specs`).
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Test Tools (Chapter 16)
+
+The [Test Tools](test_tools.qmd) chapter covered four `pytest` tools:
+
+* `16.1_test-help`: shared fixtures in `tests/conftest.py`
+* `16.2_test-data`: a sample of the movies data in `tests/data/`
+* `16.3_test-logger`: the `caplog` fixture
+* `16.4_test-snapshots`: `syrupy` snapshots of `text_logo()`
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### Testing Modules (Chapter 17)
+
+The [Testing Modules](test_modules.qmd) chapter tested the three module servers with `shiny.testserver.test_server()` and added smoke tests for `create_app()` (`17_test-modules`).
+
+:::
+
+::: {.callout-note collapse="true"}
+
+#### System Tests (Chapter 18)
+
+The [System Tests](test_system.qmd) chapter drove the root `app.py` in Chromium with `pytest-playwright` and the `shiny.playwright` controllers, and kept the browser tests out of the default run with an `e2e` marker (`18_test-system`).
+
+:::
+''',
+    fold=True,
+)
+````
+
+`pyap` now installs, launches, logs, and passes its tests, but it only runs on our machine. This part of the book gets it running somewhere else. Each chapter covers one route out of the repository: a hosting service, a container, an automated workflow, and a package index.
+
+````{python}
+#| label: co_box_comparison_to_r_deploy
+#| echo: false
+#| output: asis
+#| eval: true
+from _common import co_box
+co_box(
+    color='b',
+    look='default',
+    header='Comparison to R deployment',
+    contents=r'''
+If you've read the [Deploy](https://mjfrigaard.github.io/shiny-app-pkgs/deploy.html) section of [Shiny App-Packages](https://mjfrigaard.github.io/shiny-app-pkgs/), most of the routes have a direct Python match:
+
+* `rsconnect::deployApp()` becomes `rsconnect deploy shiny` from the `rsconnect-python` command line tool
+* `renv.lock` (or the `DESCRIPTION` file) becomes a `requirements.txt` exported from `uv.lock`
+* The `rocker` base images in a `Dockerfile` become the official `python` images (or a `uv` image)
+* The `r-lib/actions` workflows become `astral-sh/setup-uv` and plain `uv run` steps
+* Publishing to PyPI has no exact R match; it's closest to a CRAN release, but we do it ourselves with `uv build` and `uv publish`
+''',
+    fold=True,
+)
+````
+
+## Where we are
+
+At the end of `18_test-system`, the repository has two ways to start the app. `uv run pyap` calls `run()` on our machine, and the root `app.py` gives a deployment server an `app` object to serve. The [Launch](launch.qmd) chapter added that root file, but we haven't deployed it yet. A server can't import `pyap` until it installs it, and nothing in the repository tells the server how.
+
+The first chapter in this part fills that gap.
+
+## The branches
+
+The diagram below shows the branch this part starts with:
+
+```{mermaid}
+%%| fig-cap: 'The pyap branches in the Deployment part'
+%%| fig-align: center
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'monospace', 'darkMode': false}}}%%
+
+flowchart TD
+    B18("<strong>18_test-system</strong><br/>end of Testing")
+    B19("<strong>19_connect-cloud</strong><br/><code>requirements.txt</code>")
+
+    B18 --> B19
+
+    style B18 fill:#FFFFFF,color:#000000,stroke:#333,stroke-width:1px,rx:5,ry:5
+    style B19 fill:#4CBB9D,color:#FFFFFF,rx:5,ry:5
+```
+
+`19_connect-cloud` adds no dependencies, so `uv sync` after the checkout changes nothing in `.venv/`. The new file is `requirements.txt`, which `uv` writes for us from `uv.lock`.
+
+## What's ahead
+
+[Connect Cloud](connect_cloud.qmd) deploys `pyap` to [Posit Connect Cloud](https://connect.posit.cloud/). On `19_connect-cloud`, `uv export` writes a `requirements.txt` that installs the dependencies and `pyap` itself, and the root `app.py` is the file Connect Cloud runs. We'll publish from a GitHub repository (so every push redeploys the app) and from the terminal with `rsconnect-python`.
+
+[Docker](docker.qmd) builds an image that holds Python, the dependencies, and `pyap`, and runs the app in a container.
+
+[GitHub Actions](gha.qmd) runs the checks from the Testing part on every push, including the browser tests, and deploys the app when they pass.
+
+[PyPI](pypi.qmd) builds a wheel with `uv build` and publishes `pyap` so anyone can install it with `uv tool install pyap` and launch it with the `pyap` command.

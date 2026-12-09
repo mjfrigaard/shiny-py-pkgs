@@ -830,7 +830,7 @@ The `18_test-system` branch adds a browser to the test suite:
 5. `create_app_fixture("../../app.py")` starts the root `app.py` in test mode. Controllers like `InputSelect` and `OutputPlot` drive the page by full id, and `AppTestValues` reads the exports as Python values.
 6. `expect_*()` methods wait for the page, and `to_have_count(0)` on `.shiny-output-error` catches an output in error. When a test fails, the aria snapshot, the trace, and the screenshot show what the user would have seen.
 
-This chapter closes the Testing part. In the [Deployment](deploy.qmd) part, we'll take `pyap` from a tested package to a running app, starting with [Posit Connect](shinyappsio.qmd).
+This chapter closes the Testing part. In the [Deployment](deploy.qmd) part, we'll take `pyap` from a tested package to a running app, starting with [Connect Cloud](connect_cloud.qmd).
 
 For more depth on the topics in this chapter, see:
 
